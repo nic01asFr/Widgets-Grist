@@ -57,6 +57,9 @@ export const ACTIONS_PLUS = Object.freeze([
   { id: 'enregistrer', texte: 'Télécharger le projet' },
   { id: 'charger', texte: 'Ouvrir un projet' },
   { id: 'exporter', texte: 'Exporter…' },
+  { id: 'annuler', texte: 'Annuler' },
+  { id: 'retablir', texte: 'Rétablir' },
+  { id: 'droits', texte: 'Droits' },
 ]);
 
 /**
@@ -67,20 +70,16 @@ export const COMMANDES = Object.freeze([
   { id: 'btn-posture', texte: 'Posture', modes: TOUS_MODES, hotes: TOUS_HOTES, S: 'En-tête, à droite', M: 'En-tête, à droite', L: 'En-tête, à droite' },
   { id: 'hote-edition', texte: 'Changer de posture', modes: [C], hotes: ['appli'], S: 'Bouton de la carte', M: 'Bouton de la carte', L: 'Bouton de la carte',
     note: 'Application en lecture : la barre du haut est retirée, la bascule passe sur la carte.' },
-  { id: 'user-badge', texte: 'Droits sur ce document', modes: TOUS_MODES, hotes: ['grist'], aTrancher: true,
-    note: 'Badge des initiales et des droits : aucune place dans la maquette.' },
+  { id: 'user-badge', texte: 'Droits sur ce document', modes: TOUS_MODES, hotes: ['grist'], S: 'En-tête, rond (toucher : le détail) ; aussi Plus › Projet › Droits', M: 'En-tête, rond avec initiales', L: 'En-tête, rond avec initiales' },
   { id: 'cmdk-trigger', texte: 'Rechercher', modes: TOUS_MODES, hotes: TOUS_HOTES, S: 'Loupe de l’en-tête', M: 'Loupe de l’en-tête', L: 'Barre de l’en-tête, Ctrl K' },
   { id: 'hote-recherche', texte: 'Rechercher un objet, une couche, un lieu', modes: TOUS_MODES, hotes: ['appli'], S: 'Bouton de la carte', M: 'Bouton de la carte', L: 'Bouton de la carte',
     note: 'Barre retirée (application) : la recherche passe sur la carte.' },
-  { id: 'btn-annuler', texte: 'Annuler', modes: [M], hotes: TOUS_HOTES, S: null, M: 'En-tête (icône)', L: 'En-tête (icône)', aTrancher: true,
-    note: 'Sur téléphone, aujourd’hui : l’en-tête n’a pas la place, aucun autre accès que Ctrl+Z.' },
-  { id: 'btn-retablir', texte: 'Rétablir', modes: [M], hotes: TOUS_HOTES, S: null, M: 'En-tête (icône)', L: 'En-tête (icône)', aTrancher: true,
-    note: 'Idem Annuler.' },
+  { id: 'btn-annuler', texte: 'Annuler', modes: [M], hotes: TOUS_HOTES, S: 'En-tête (icône) ; aussi Plus › Projet', M: 'En-tête (icône)', L: 'En-tête (icône)' },
+  { id: 'btn-retablir', texte: 'Rétablir', modes: [M], hotes: TOUS_HOTES, S: 'En-tête (icône) ; aussi Plus › Projet', M: 'En-tête (icône)', L: 'En-tête (icône)' },
   { id: 'btn-load', texte: 'Ouvrir un projet ou un GeoJSON', modes: [M, R], hotes: ['navigateur', 'appli'], S: 'Plus › Projet', M: 'En-tête (icône)', L: 'En-tête (bouton)' },
   { id: 'btn-save', texte: 'Télécharger le projet (.json)', modes: [M], hotes: ['navigateur'], S: 'Plus › Projet', M: 'En-tête (icône)', L: 'En-tête (bouton)' },
   { id: 'btn-export', texte: 'Exporter (GeoJSON, CSV, KML, GPX, image)', modes: [M, R], hotes: TOUS_HOTES, S: 'Plus › Projet', M: 'En-tête (icône)', L: 'En-tête (bouton)' },
-  { id: 'btn-enreg', texte: 'Enregistrement', modes: [M], hotes: ['grist'], aTrancher: true,
-    note: 'Etat « Enregistré à hh:mm » et panneau d’enregistrement : la maquette ne le montre pas.' },
+  { id: 'btn-enreg', texte: 'Enregistrement', modes: [M], hotes: ['grist'], S: 'En-tête, picto d’état seul ; l’heure et le panneau au toucher', M: 'En-tête, picto + « Enregistré à hh:mm »', L: 'En-tête, picto + « Enregistré à hh:mm »' },
   { id: 'btn-synchro', texte: 'Synchronisation', modes: [M, R], hotes: ['navigateur', 'appli'], S: 'Plus › Projet (appli : menu principal)', M: 'En-tête (icône)', L: 'En-tête (bouton)' },
   { id: 'hote-synchro', texte: 'Synchronisation', modes: [M, R, C], hotes: ['appli'], S: 'Bouton de la carte', M: 'Bouton de la carte', L: 'Bouton de la carte',
     note: 'Application, barre retirée.' },
@@ -110,6 +109,8 @@ export const PASTILLES = Object.freeze([
   { id: 'tournee', texte: 'Tournée', groupe: 'travail', modes: [R, C] },
   { id: 'releve', texte: 'Relevé', groupe: 'travail', modes: [R, C] },
   { id: 'recit', texte: 'Lire le récit', court: 'Récit', groupe: 'travail', modes: TOUS_MODES },
+  { id: 'reset-vue', texte: 'Réinitialiser la vue', groupe: 'rond', modes: TOUS_MODES,
+    note: 'Bouton rond sous la boussole, toutes tailles, tous modes.' },
   { id: 'localiser', texte: 'Me localiser', groupe: 'rond', modes: [M, R],
     note: 'Bouton rond de la carte (contre la boussole), seulement si la localisation est utilisable.' },
 ]);
@@ -152,15 +153,14 @@ export const PALETTE = Object.freeze([
   { texte: 'Télécharger le projet (.json)', va: 'btn-save' },
   { texte: 'Exporter… (GeoJSON, CSV, KML, GPX, image)', va: 'btn-export' },
   { texte: 'Ouvrir un projet ou un GeoJSON', va: 'btn-load' },
-  { texte: 'Exporter en GeoJSON', va: 'btn-export', aTrancher: true, note: 'Doublon de « Exporter… » ; reste dans la palette seulement.' },
-  { texte: 'Réinitialiser la vue', va: null, aTrancher: true, note: 'Aucun bouton hors palette : la maquette ne lui donne pas de place.' },
+  { texte: 'Exporter en GeoJSON', va: 'btn-export › GeoJSON (option du menu Exporter…)' },
+  { texte: 'Réinitialiser la vue', va: 'pastille reset-vue (bouton rond sous la boussole)' },
   { texte: 'Lancer le récit', va: 'pastille recit' },
 ]);
 
 /** Entrees de palette produites a l'execution : le test verifie leur existence dans le code, pas leur libelle. */
 export const PALETTE_CALCULEE = Object.freeze([
-  { motif: 'Importer depuis', va: 'module couches › sources d’import', aTrancher: true,
-    note: 'OSM et IGN : boutons du panneau Couches, absents du tableau de la maquette.' },
+  { motif: 'Importer depuis', va: 'module couches › Ajouter une couche › sources d’import (OSM, IGN), sur S, M et L' },
   { motif: 'Animer le trafic', va: 'module vues › Trafic simulé' },
   { motif: 'Arrêter le trafic simulé', va: 'module vues › Trafic simulé' },
   { motif: 'Cibler', va: 'légende (lecture)' },

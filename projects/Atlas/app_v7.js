@@ -674,6 +674,34 @@ async function retablirApparence() {
     if (await appliquerPas(pas, 'apres')) showToast(`Rétabli${nom ? ' · ' + nom : ''}`, 'info');
 }
 
+/**
+ * Qui je suis et ce que je peux faire : le détail du badge de la barre (initiales). Au toucher sur téléphone, où le survol
+ * n'existe pas ; aussi l'entrée « Droits » de Plus › Projet.
+ */
+function ouvrirPanneauDroits(ancre = null) {
+    if (document.getElementById('panneau-droits')) { document.getElementById('panneau-droits').remove(); return; }
+    const avatar = $('user-badge');
+    const qui = avatar?.dataset.qui || CONFIG.grist.user?.name || CONFIG.grist.user?.email || '';
+    const droit = avatar?.dataset.droit || (CONFIG.viewMode ? 'Lecture seule' : 'Édition autorisée');
+    const p = document.createElement('div');
+    p.id = 'panneau-droits';
+    p.className = 'posture-menu panneau-enreg';
+    p.setAttribute('role', 'dialog');
+    p.setAttribute('aria-label', 'Droits sur ce document');
+    p.innerHTML = `<div class="posture-titre">Droits sur ce document</div>
+        <div class="posture-choix" style="cursor:default"><span class="posture-nom">${echapper(qui || 'Personne connectée inconnue')}</span><span class="posture-aide">${echapper(droit)}</span></div>`;
+    document.body.appendChild(p);
+    if (ancre && !surTelephone()) {
+        const r = ancre.getBoundingClientRect();
+        p.style.top = `${r.bottom + 8}px`;
+        p.style.left = `${Math.max(12, Math.min(r.right - p.offsetWidth, window.innerWidth - p.offsetWidth - 12))}px`;
+    }
+    setTimeout(() => document.addEventListener('click', function f(e) {
+        if (p.contains(e.target)) return;
+        p.remove(); document.removeEventListener('click', f, true);
+    }, true), 0);
+}
+
 function fermerPanneauEnreg() {
     document.getElementById('panneau-enreg')?.remove();
     document.removeEventListener('pointerdown', _fermeturePanneauEnreg, true);
@@ -692,6 +720,7 @@ function ouvrirPanneauEnreg(ancre) {
     p.setAttribute('aria-label', 'Enregistrement');
     const auto = autoActif();
     p.innerHTML = `<div class="posture-titre">Enregistrement</div>
+        <div class="enreg-etat-ligne">${echapper($('btn-enreg')?.querySelector('.enreg-lib')?.textContent || '')}</div>
         <label class="enreg-reglage"><input type="checkbox" id="enreg-auto" ${auto ? 'checked' : ''}>
             <span>Enregistrer automatiquement<small>L’apparence des couches s’écrit dans le document 2 s après le dernier réglage. Les couches copiées (sans table) s’enregistrent par « Enregistrer l’apparence ».</small></span></label>
         <button type="button" class="btn btn-soft btn-full" id="enreg-maintenant">Enregistrer maintenant</button>`;
@@ -6871,6 +6900,15 @@ function listDockPills() {
             action: () => _geoloc?.trigger(),
         });
     }
+    // « Réinitialiser la vue » : un bouton rond sous la boussole, sur toutes les tailles et dans tous les modes.
+    pills.push({
+        id: 'reset-vue',
+        kind: 'action',
+        icon: icTrait(IC.rafraichir, 17),
+        label: 'Réinitialiser la vue',
+        epingle: true,
+        action: () => A.resetView(),
+    });
     return pills;
 }
 
@@ -13380,6 +13418,8 @@ function updateUserBadge() {
         if (u?.initiales) {
             avatar.textContent = u.initiales;
             avatar.title = `${u.name || u.email} — ${droit}`;
+            avatar.dataset.qui = u.name || u.email || '';
+            avatar.dataset.droit = droit;
         }
         avatar.classList.toggle('ro', lecture);
     }
@@ -13421,6 +13461,7 @@ function wireBasculeLectureEdition() {
     $('hote-edition')?.addEventListener('click', (e) => basculerLectureEditionSession(e.currentTarget));
     $('btn-synchro')?.addEventListener('click', (e) => ouvrirPanneauSynchro(e.currentTarget, e));
     $('btn-enreg')?.addEventListener('click', (e) => ouvrirPanneauEnreg(e.currentTarget));
+    $('user-badge')?.addEventListener('click', (e) => ouvrirPanneauDroits(e.currentTarget));
     $('btn-annuler')?.addEventListener('click', () => annulerApparence());
     $('btn-retablir')?.addEventListener('click', () => retablirApparence());
     $('hote-synchro')?.addEventListener('click', (e) => ouvrirPanneauSynchro(e.currentTarget, e));
@@ -13908,7 +13949,13 @@ function ouvrirFeuilleModules() {
         enregistrer: () => saveProject(),
         charger: () => $('file-input')?.click(),
         exporter: () => exportProject(),
+        annuler: () => annulerApparence(),
+        retablir: () => retablirApparence(),
+        droits: () => ouvrirPanneauDroits(),
     };
+    // Annuler et Rétablir n'existent qu'en Modifier : la règle de l'en-tête (`majBoutonsAnnuler`), pas une de plus.
+    const peutAnnuler = !!CONFIG.grist.ready && !CONFIG.viewMode;
+    f.querySelectorAll('[data-action-plus="annuler"], [data-action-plus="retablir"]').forEach((b) => { b.hidden = !peutAnnuler; });
     f.querySelectorAll('[data-action-plus]').forEach((b) => {
         b.onclick = () => { fermer(); actions[b.dataset.actionPlus]?.(); };
     });

@@ -403,6 +403,7 @@
             font-size: 12px; font-weight: 600;
         }
         .avatar.bascule-session { cursor: pointer; }
+        .avatar:not([hidden]) { cursor: pointer; }
 
         /* ============================================
            MAIN LAYOUT
@@ -1943,12 +1944,13 @@
                projet passent dans le panneau Couches, ou elles sont a leur
                place — on ne charge pas la barre d'un telephone. */
             body.mobile-layout .header-actions .posture-lib { display: none; }
+            /* Annuler et Rétablir restent dans l'en-tête, en Modifier seulement (le script les masque ailleurs) ; ils sont aussi dans
+               Plus › Projet. L'enregistrement n'est qu'un picto d'état : le texte et l'heure se lisent au toucher. */
             body.mobile-layout .header-actions #btn-annuler,
-            body.mobile-layout .header-actions #btn-retablir { display: none; }
-            body.mobile-layout .enreg-etat:not([data-etat="propre"]) .enreg-lib { display: none; }
-            body.mobile-layout .enreg-lib { font-size: 10.5px; }
+            body.mobile-layout .header-actions #btn-retablir { width: 32px; height: 32px; }
+            body.mobile-layout .enreg-etat .enreg-lib { display: none; }
             body.mobile-layout .btn-posture { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
-            body.mobile-layout .avatar { display: none; }
+            body.mobile-layout .avatar { width: 30px; height: 30px; font-size: 11px; flex: none; }
             body.mobile-layout .header-actions #btn-load,
             body.mobile-layout .header-actions #btn-save { display: none; }
             body.mobile-layout .synchro-lib { display: none; }
@@ -2373,6 +2375,9 @@
             <button type="button" data-action-plus="enregistrer"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"/></svg><span>Télécharger le projet</span></button>
             <button type="button" data-action-plus="charger"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H3z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg><span>Ouvrir un projet</span></button>
             <button type="button" data-action-plus="exporter"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 21h14"/></svg><span>Exporter…</span></button>
+            <button type="button" data-action-plus="annuler"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Annuler</span></button>
+            <button type="button" data-action-plus="retablir"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg><span>Rétablir</span></button>
+            <button type="button" data-action-plus="droits"><svg class="ic-trait" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Droits</span></button>
         </div>
     </div>
 

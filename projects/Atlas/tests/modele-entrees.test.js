@@ -86,7 +86,7 @@ test('chaque commande de l’en-tête et de la carte a une place, ou une décisi
 test('chaque pastille du dock est dans le modèle', () => {
   const debut = app.indexOf('function listDockPills()');
   const corps = app.slice(debut, app.indexOf('\n}\n', debut));
-  const vues = unique(tous(corps, /\bid: '([a-z0-9]+)'/g));
+  const vues = unique(tous(corps, /\bid: '([a-z0-9-]+)'/g));
   // 'data' : les pastilles de contrôles publiés ont un identifiant calculé (dockPillId).
   const attendues = vues.includes('data') ? vues : [...vues, 'data'];
   manquantes(attendues, PASTILLES.map((p) => p.id), 'pastilles');
@@ -125,18 +125,19 @@ test('chaque ligne du menu principal de l’application est dans le modèle', ()
   perimees(MENU_PRINCIPAL.map((m) => m.id), vus, 'menu principal');
 });
 
-test('la liste des entrées sans place décidée est exactement celle qu’on a dite à l’équipe', () => {
-  // Ajouter une entrée « à trancher » est un geste volontaire : il passe par ce test, donc par une décision.
-  assert.deepEqual(ATRANCHER.map((a) => `${a.famille}:${a.id}`).sort(), [
-    'commande:btn-annuler',
-    'commande:btn-enreg',
-    'commande:btn-retablir',
-    'commande:user-badge',
-    'palette:Exporter en GeoJSON',
-    'palette:Importer depuis',
-    'palette:Réinitialiser la vue',
-  ]);
-  for (const a of ATRANCHER) assert.ok(a.note, `${a.id} : dire pourquoi la place manque`);
+test('plus aucune entrée sans place : chacune a la sienne, ou une absence voulue qui se dit', () => {
+  assert.deepEqual(ATRANCHER, [], 'une entrée « à trancher » de plus est un choix à faire, pas un état stable');
+  for (const c of COMMANDES) assert.ok(c.S === null ? c.raison || c.note : typeof c.S === 'string', `${c.id} : place sur S`);
+});
+
+test('Annuler, Rétablir et Droits : dans l’en-tête sur téléphone et dans Plus › Projet', () => {
+  for (const id of ['annuler', 'retablir', 'droits']) assert.ok(ACTIONS_PLUS.some((a) => a.id === id), id);
+  assert.doesNotMatch(html, /body\.mobile-layout \.header-actions #btn-annuler,\s*body\.mobile-layout \.header-actions #btn-retablir \{ display: none; \}/);
+  assert.doesNotMatch(html, /body\.mobile-layout \.avatar \{ display: none; \}/);
+  assert.match(html, /body\.mobile-layout \.enreg-etat \.enreg-lib \{ display: none; \}/);
+  assert.match(app, /function ouvrirPanneauDroits\(/);
+  assert.match(app, /\$\('user-badge'\)\?\.addEventListener\('click'/);
+  assert.match(app, /id: 'reset-vue',[^}]*epingle: true,/s);
 });
 
 test('le seuil du téléphone suit la largeur du widget : 600 px, dans le modèle, le CSS et le JS', () => {
