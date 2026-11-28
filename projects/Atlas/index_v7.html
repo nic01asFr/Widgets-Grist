@@ -1775,6 +1775,16 @@
             font-family: inherit; box-shadow: 0 8px 28px rgba(30,20,10,0.16);
         }
         .atlas-popup { overflow-y: auto; overscroll-behavior: contain; }
+        /* La croix de la fiche : celle de MapLibre est un « × » de quelques pixels. Un rond de 30 px dans le coin, une zone de 44 px au doigt. */
+        .maplibregl-popup.atlas-view-popup .maplibregl-popup-close-button {
+            top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+            font-size: 20px; line-height: 30px; color: var(--ink, #1e140a); background: var(--surface-muted, rgba(0,0,0,0.06));
+            transition: background .12s ease;
+        }
+        .maplibregl-popup.atlas-view-popup .maplibregl-popup-close-button::after { content: ''; position: absolute; inset: -7px; }
+        .maplibregl-popup.atlas-view-popup .maplibregl-popup-close-button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+        .maplibregl-popup.atlas-view-popup .maplibregl-popup-close-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .atlas-popup-title { padding-right: 30px; }
         .atlas-popup-title {
             font-size: 13px; font-weight: 700; margin-bottom: 8px;
             color: var(--ink, #1e140a);

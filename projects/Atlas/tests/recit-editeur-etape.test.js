@@ -59,3 +59,24 @@ test('la fiche simple d’un objet reste entière dans la carte, comme la bulle 
   assert.ok(app.slice(j, j + 1500).includes("el.querySelector('.atlas-bulle, .atlas-popup')"), 'la fiche simple se raccourcit aussi');
   assert.match(html, /\.atlas-popup \{ overflow-y: auto;/);
 });
+
+test('le panneau ouvert d’une pastille s’arrête au-dessus de la légende au lieu de la recouvrir', () => {
+  const i = app.indexOf('function bornerPanneauDock()');
+  const corps = app.slice(i, app.indexOf('\n}\n', i));
+  assert.match(corps, /panel\.style\.setProperty\('--haut-panneau', Math\.max\(160, dispo\) \+ 'px'\)/);
+  assert.match(corps, /rl\.right <= rp\.left \|\| rl\.left >= rp\.right/);
+  const j = app.indexOf('function renderDockSlotHost()');
+  const rendu = app.slice(j, app.indexOf('\n}\n', j));
+  assert.ok(rendu.includes('bornerPanneauDock();') && rendu.includes('suivreBornePanneauDock();'));
+  assert.match(app, /new ResizeObserver\(\(\) => bornerPanneauDock\(\)\)\.observe\(leg\)/);
+});
+
+test('la croix de la fiche simple est un rond de 30 px avec une zone de 44 px au doigt', () => {
+  assert.match(html, /\.atlas-view-popup \.maplibregl-popup-close-button \{\s*top: 6px; right: 6px; width: 30px; height: 30px;/);
+  assert.match(html, /popup-close-button::after \{ content: ''; position: absolute; inset: -7px; \}/);
+});
+
+test('un contexte actif retire la pastille « Lire le récit » : un cadrage de travail n’est pas une visite', () => {
+  assert.match(app, /contexteActif: !!_contexteCle,/);
+  assert.match(app, /if \(STATE\.currentModule === 'recit'\) renderRecit\(\);\n    \},\n    storyReleve/);
+});

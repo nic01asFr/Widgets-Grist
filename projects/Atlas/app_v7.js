@@ -6789,6 +6789,7 @@ function listDockPills() {
         lecture: CONFIG.viewMode,
         nbEtapes: etapesDeRecit,
         enPresentation: lecteurRecitActif(),
+        contexteActif: !!_contexteCle,
     })) {
         pills.unshift({
             id: 'recit',
@@ -6987,6 +6988,34 @@ function renderBasemapDockSlotHtml() {
     </div>`;
 }
 
+/**
+ * Le panneau ouvert d'une pastille (liste d'une tournée, contrôle de champ, relevé) s'arrête au-dessus de la légende : à hauteur fixe
+ * (62 % de la fenêtre), il la recouvrait dès que la légende était posée dessous — « Légende » coupée en deux par la liste de la tournée.
+ * On lui retire la place que la légende occupe, sans descendre sous 160 px ; sans légende dessous, il reprend sa hauteur d'origine.
+ */
+function bornerPanneauDock() {
+    const panel = $('dock-panel');
+    if (!panel) return;
+    panel.style.removeProperty('--haut-panneau');
+    if (!panel.classList.contains('dock-panel-tall') || !panel.getClientRects().length) return;
+    const leg = $('legend');
+    if (!leg || !leg.getClientRects().length) return;
+    const rp = panel.getBoundingClientRect();
+    const rl = leg.getBoundingClientRect();
+    if (rl.right <= rp.left || rl.left >= rp.right || rl.top <= rp.top) return;
+    const dispo = Math.floor(rl.top - rp.top - 10);
+    if (rp.height > dispo) panel.style.setProperty('--haut-panneau', Math.max(160, dispo) + 'px');
+}
+let _bornePanneauSuivi = false;
+function suivreBornePanneauDock() {
+    if (_bornePanneauSuivi) return;
+    _bornePanneauSuivi = true;
+    window.addEventListener('resize', () => bornerPanneauDock());
+    const leg = $('legend');
+    // La légende se plie et se déplie : sa hauteur change, la place du panneau avec elle.
+    if (leg && typeof ResizeObserver !== 'undefined') new ResizeObserver(() => bornerPanneauDock()).observe(leg);
+}
+
 function renderDockSlotHost() {
     const slotHost = $('dock-slot-host');
     const panel = $('dock-panel');
@@ -7028,6 +7057,8 @@ function renderDockSlotHost() {
             <div class="dock-slot-body">${renderControlBody(pill.layer, pill.control, { dock: true })}</div>
         </div>`;
     }
+    bornerPanneauDock();
+    suivreBornePanneauDock();
 }
 
 /** Une pastille du dock, en HTML. `actif` : allumée (réglage ouvert, ou suivi en cours). */
@@ -17354,6 +17385,8 @@ const A = {
         etape.state = avecUsage(etape.state, { contexte: !!oui });
         markDirty();
         persistStory();
+        // Les relevés et la tournée du contexte apparaissent (ou disparaissent) tout de suite, dans l'éditeur de l'étape.
+        if (STATE.currentModule === 'recit') renderRecit();
     },
     storyReleve(i, cle, oui) {
         if (!assertCanWrite('régler les relevés d’un contexte')) return;

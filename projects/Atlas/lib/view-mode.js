@@ -356,8 +356,11 @@ export function barreRetiree({ navbarParam = true, application = false, lecture 
  * Elle ne paraît qu'en lecture — en édition, le module Récit du rail en tient
  * lieu — et se retire pendant la présentation, où la bulle porte la navigation.
  *
- * @param {{lecture?: boolean, nbEtapes?: number, enPresentation?: boolean}} etat
+ * Elle se retire aussi dans un contexte : un contexte est un cadrage de travail, pas une visite — « Lire le récit » à côté de
+ * « Contexte · Luminaires à remplacer » proposait de quitter son travail pour une visite guidée. Quitter le contexte la rend.
+ *
+ * @param {{lecture?: boolean, nbEtapes?: number, enPresentation?: boolean, contexteActif?: boolean}} etat
  */
-export function pastilleRecitRequise({ lecture, nbEtapes, enPresentation } = {}) {
-  return !!lecture && Number(nbEtapes) > 0 && !enPresentation;
+export function pastilleRecitRequise({ lecture, nbEtapes, enPresentation, contexteActif } = {}) {
+  return !!lecture && Number(nbEtapes) > 0 && !enPresentation && !contexteActif;
 }

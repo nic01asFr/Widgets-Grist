@@ -286,6 +286,11 @@ describe('pastilleRecitRequise — le récit garde une entrée sans barre', () =
     assert.equal(pastilleRecitRequise({ ...base, mobile: true }), true);
   });
 
+  it('se retire dans un contexte : un cadrage de travail n’est pas une visite', () => {
+    assert.equal(pastilleRecitRequise({ ...base, contexteActif: true }), false);
+    assert.equal(pastilleRecitRequise({ ...base, contexteActif: false }), true);
+  });
+
   it('ne promet rien quand il n’y a rien à lire', () => {
     assert.equal(pastilleRecitRequise({ ...base, nbEtapes: 0 }), false);
     assert.equal(pastilleRecitRequise({ ...base, nbEtapes: undefined }), false);
