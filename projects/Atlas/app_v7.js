@@ -7388,7 +7388,10 @@ function renderControlBody(layer, c, { dock = false } = {}) {
         ? `<button class="btn btn-soft btn-full" style="margin-top:6px" onclick="A.playTime('${lid}','${fid}')">${icLigne(IC.lecture)} Animer dans le temps</button>`
         : '';
     if (c.variant === 'time_between' || c.variant === 'range_between') {
-        return `<div class="range-info" style="margin-top:6px">${valeur('min')} → ${valeur('max')}</div>${curseur('min')}${curseur('max', true)}${animer}${note}`;
+        // Un seul trait, deux poignées : la plage se lit d'un coup d'œil, au lieu de deux curseurs empilés.
+        const part = (v) => (c.dataMax > c.dataMin ? Math.min(100, Math.max(0, ((v - c.dataMin) / (c.dataMax - c.dataMin)) * 100)) : 0);
+        return `<div class="range-info" style="margin-top:6px">${valeur('min')} → ${valeur('max')}</div>`
+            + `<div class="rng-double" style="--a:${part(c.min).toFixed(2)}%;--b:${part(c.max).toFixed(2)}%">${curseur('min')}${curseur('max', true)}</div>${animer}${note}`;
     }
     if (c.variant === 'range_min') {
         return `<div class="range-info" style="margin-top:6px">≥ ${valeur('min')}</div>${curseur('min')}${note}`;
@@ -7478,6 +7481,14 @@ function majAffichageControle(layer, c) {
         } else if (el.dataset.input && el !== document.activeElement) {
             el.value = el.dataset.input === 'min' ? c.min : c.max;
         }
+    });
+    // Le trait plein entre les deux poignées suit les bornes, quelle que soit l'origine du changement (curseur, animation, remise à zéro).
+    document.querySelectorAll('.rng-double').forEach((bloc) => {
+        const entree = bloc.querySelector('input[data-ctl]');
+        if (!entree || entree.dataset.ctl !== cle || !(c.dataMax > c.dataMin)) return;
+        const part = (v) => Math.min(100, Math.max(0, ((v - c.dataMin) / (c.dataMax - c.dataMin)) * 100));
+        bloc.style.setProperty('--a', part(c.min).toFixed(2) + '%');
+        bloc.style.setProperty('--b', part(c.max).toFixed(2) + '%');
     });
 }
 

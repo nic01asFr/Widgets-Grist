@@ -56,3 +56,12 @@ test('un contrôle ouvert garde les pastilles et pose son panneau dessous, comme
   assert.match(app, /b\.classList\.toggle\('active', b\.dataset\.pill === _openDockPill/);
   assert.match(app, /\$\('dock-collapse'\)\?\.addEventListener\('click', \(\) => \{ apply\(true\); refreshControlsDock\(\); \}\)/);
 });
+
+test('une plage « entre » est un seul trait à deux poignées, dont le trait plein suit les bornes', () => {
+  const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
+  assert.match(app, /<div class="rng-double" style="--a:[^"]*--b:[^"]*">\$\{curseur\('min'\)\}\$\{curseur\('max', true\)\}<\/div>/);
+  assert.match(app, /bloc\.style\.setProperty\('--a'/);
+  assert.match(html, /\.rng-double::after \{ left: var\(--a\); width: calc\(var\(--b\) - var\(--a\)\)/);
+  assert.match(html, /\.rng-double input\[type=range\]\.rng::-webkit-slider-thumb \{ pointer-events: auto;/);
+});

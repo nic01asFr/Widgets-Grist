@@ -1233,6 +1233,18 @@
         input[type=range].rng::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 7px; background: white; border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.15); cursor: pointer; }
         input[type=range].rng.acc::-webkit-slider-thumb { border-color: var(--accent); }
         input[type=range].rng::-moz-range-thumb { width: 14px; height: 14px; border-radius: 7px; background: white; border: 2px solid var(--ink); cursor: pointer; }
+        /* Plage « entre » : UN trait, deux poignées. Deux curseurs natifs se superposent ; seuls leurs pouces captent le doigt, le trait plein
+           entre eux (--a, --b : parts en %) montre la plage retenue. */
+        .rng-double { position: relative; height: 24px; margin: 8px 8px 0; --a: 0%; --b: 100%; }
+        .rng-double::before, .rng-double::after { content: ""; position: absolute; top: 10px; height: 4px; border-radius: 2px; pointer-events: none; }
+        .rng-double::before { left: 0; right: 0; background: var(--hairline); }
+        .rng-double::after { left: var(--a); width: calc(var(--b) - var(--a)); background: var(--accent); }
+        .rng-double input[type=range].rng, .dock-slot-data .rng-double input[type=range].rng, .dock-slot-data .rng-double input[type=range].rng + input[type=range].rng {
+            position: absolute; left: 0; top: 0; width: 100%; height: 24px; margin: 0; background: transparent; pointer-events: none; }
+        .rng-double input[type=range].rng::-webkit-slider-thumb { pointer-events: auto; position: relative; z-index: 1; }
+        .rng-double input[type=range].rng::-moz-range-thumb { pointer-events: auto; }
+        .rng-double input[type=range].rng::-moz-range-track { background: transparent; }
+        .rng-double input[type=range].rng:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
 
         /* Palette */
         .palette-list { display: flex; flex-direction: column; gap: 6px; }
