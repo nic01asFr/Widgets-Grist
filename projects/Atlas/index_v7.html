@@ -168,6 +168,7 @@
             --hairline: #d8dbdd;
             --hairline-strong: #bbbdc1;
             --accent: #3e5de7;
+            --danger: #c62828;
             /*
              * Atlas est une interface claire, et ne le disait a personne. Sans
              * ce jeton, le navigateur peint TOUS les controles natifs — cases,
@@ -1261,7 +1262,7 @@
         .table-item:hover .table-plus { color: var(--accent); }
         .actions-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .menu-couche-item .posture-nom { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-        .menu-couche-item.danger { color: var(--accent); }
+        .menu-couche-item.danger { color: var(--danger, #c62828); }
         .menu-couche-item { min-height: 40px; }
         /* Action destructive : séparée des actions courantes, et plus haute au doigt. */
         .menu-couche-item + .menu-couche-item.danger { margin-top: 6px; border-top: 1px solid var(--hairline); border-radius: 0 0 8px 8px; padding-top: 10px; }
