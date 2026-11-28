@@ -1108,3 +1108,44 @@ test('idem pour une ligne liee qui porte sa position', async () => {
   await assert.rejects(() => pont.addRow('Desordre', { Gravite: 'Mineur' }), /Posez la position/);
   assert.equal(ecrit.length, 1);
 });
+
+/* ---------- 4a : deux envois qui se chevauchent, et un echec qui rend la position ---------- */
+
+test('deux envois simultanes ne creent qu\'un objet : la position est prise avant l\'ecriture', async () => {
+  const ecrit = [];
+  let liberer;
+  const attente = new Promise((r) => { liberer = r; });
+  const docApi = { applyUserActions: async (a) => { ecrit.push(...a); await attente; return { retValues: [7] }; } };
+  const creation = { cellules: { latitude: 43.3, longitude: 5.39 } };
+  const pont = pontFormulaire({ couche: { sourceTable: 'Ouvrages' }, docApi, peutEcrire: () => true, creation });
+  const premier = pont.addRow('Ouvrages', { nom: 'A' });
+  const second = pont.addRow('Ouvrages', { nom: 'B' });
+  liberer();
+  const [r1, r2] = await Promise.allSettled([premier, second]);
+  assert.equal(ecrit.length, 1);
+  assert.equal([r1, r2].filter((r) => r.status === 'fulfilled').length, 1);
+});
+
+test('un echec d\'ecriture rend la position : on peut reessayer sans retoucher la carte', async () => {
+  let essais = 0;
+  const docApi = { applyUserActions: async () => { essais += 1; if (essais === 1) throw new Error('HTTP 500'); return { retValues: [7] }; } };
+  const creation = { cellules: { latitude: 43.3, longitude: 5.39 } };
+  const pont = pontFormulaire({ couche: { sourceTable: 'Ouvrages' }, docApi, peutEcrire: () => true, creation });
+  await assert.rejects(() => pont.addRow('Ouvrages', { nom: 'A' }), /500/);
+  assert.deepEqual(creation.cellules, { latitude: 43.3, longitude: 5.39 });
+  await pont.addRow('Ouvrages', { nom: 'A' });
+  assert.equal(essais, 2);
+  assert.equal(creation.cellules, null);
+});
+
+test('idem pour une ligne liee : echec rend la position, chevauchement n\'ecrit qu\'une fois', async () => {
+  let essais = 0;
+  const docApi = { applyUserActions: async () => { essais += 1; if (essais === 1) throw new Error('HTTP 500'); return { retValues: [3] }; } };
+  const creation = { cellules: { latitude: 1, longitude: 2 } };
+  const pont = pontFormulaire({
+    couche: { sourceTable: 'Ouvrages' }, rowId: 12, docApi, peutEcrire: () => true, creation,
+    formulaire: { surLaCouche: false, tableId: 'Desordre', via: 'Objet' },
+  });
+  await assert.rejects(() => pont.addRow('Desordre', { Gravite: 'x' }), /500/);
+  assert.deepEqual(creation.cellules, { latitude: 1, longitude: 2 });
+});

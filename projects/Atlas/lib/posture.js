@@ -18,14 +18,15 @@
  * propose. Grist refuse ce qui n'est pas permis, et Atlas l'apprend.
  */
 import { POSTURES } from './droits-tables.js?v=20261002f';
+import { POSTURES_PUBLIQUES as MOTS } from './vocabulaire.js?v=20261128a';
 
 export { POSTURES };
 
 /** Le nom et le sens de chaque posture, dits comme on les dit à l'écran. */
 export const LIBELLES = Object.freeze({
-  preparer: { nom: 'Préparer', badge: 'Édition', aide: 'Régler les couches, les formulaires, les contrôles et le récit' },
-  exploiter: { nom: 'Exploiter', badge: 'Exploitation', aide: 'Relever sur le terrain : choisir un objet, ajouter une visite' },
-  lecture: { nom: 'Lecture', badge: 'Lecture', aide: 'Consulter la carte, sans rien écrire' },
+  preparer: { nom: MOTS.preparer, badge: 'Édition', aide: 'Régler les couches, les formulaires, les contrôles et le récit' },
+  exploiter: { nom: MOTS.exploiter, badge: 'Exploitation', aide: 'Relever sur le terrain : choisir un objet, ajouter une visite' },
+  lecture: { nom: MOTS.lecture, badge: 'Lecture', aide: 'Consulter la carte, sans rien écrire' },
 });
 
 /** La posture que disent les deux booléens. */
@@ -75,5 +76,5 @@ export function postureParDefaut({ offertes = [], memorisee = null, initiale = n
  */
 export function raisonAucunFormulairePropose(tactile) {
   const ou = tactile ? 'Plus, puis Formulaires' : 'le module Formulaires';
-  return `Aucun formulaire de relevé n’est proposé. En Préparer : ${ou}, puis « Modifiable sur le terrain ».`;
+  return `Aucun formulaire de relevé n’est proposé. En mode ${MOTS.preparer} : ${ou}, puis « Modifiable sur le terrain ».`;
 }

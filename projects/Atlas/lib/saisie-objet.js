@@ -304,11 +304,30 @@ export function pointAccroche(curseur, geometries, projeter, tolerance = 10) {
   return null;
 }
 
-/** Coordonnées lisibles d'un point : « 43.3049123° N · 5.3947456° E ». */
+/** Coordonnées lisibles d'un point, à quatre décimales (environ 11 m, assez pour se situer) : « 43.3049° N · 5.3947° E ». La valeur écrite garde ses sept décimales. */
 export function libellePoint(geometrie) {
   const [lon, lat] = geometrie?.coordinates || [];
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
   const ns = lat >= 0 ? 'N' : 'S';
   const eo = lon >= 0 ? 'E' : 'O';
-  return `${Math.abs(lat).toFixed(7)}° ${ns} · ${Math.abs(lon).toFixed(7)}° ${eo}`;
+  return `${Math.abs(lat).toFixed(4)}° ${ns} · ${Math.abs(lon).toFixed(4)}° ${eo}`;
+}
+
+/**
+ * L'ecran de fin du moteur de formulaires dit « Votre reponse est enregistree » et propose « Remplir une autre
+ * reponse » : des mots de questionnaire, et une boucle que la serie d'Atlas fait deja (la saisie suivante est armee).
+ * Le moteur est partage avec Form Builder et ne se touche pas : Atlas retouche SA copie du rendu, une fois affichee
+ * (hook `surEnvoi`), sans rien changer a ce que le moteur ecrit ni a son comportement ailleurs.
+ *
+ * @param {{querySelector: (s: string) => any}} racine le conteneur de la fiche
+ * @returns {{titre: boolean, bouton: boolean}} ce qui a ete retouche
+ */
+export function adapterEcranDeFin(racine, { titre = 'Objet créé' } = {}) {
+  const fait = { titre: false, bouton: false };
+  if (!racine || typeof racine.querySelector !== 'function') return fait;
+  const t = racine.querySelector('.fr-form__success-titre');
+  if (t) { t.textContent = titre; fait.titre = true; }
+  const suite = racine.querySelector('.fr-form__success-suite');
+  if (suite && typeof suite.remove === 'function') { suite.remove(); fait.bouton = true; }
+  return fait;
 }

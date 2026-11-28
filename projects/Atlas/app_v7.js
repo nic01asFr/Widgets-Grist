@@ -46,7 +46,7 @@ import {
   gesteDEnregistrement, idFormulaireLibre, titreLibre,
   formDefCadre, nbChampsDef, champsDuFormulaire, champsDependants, colonnesHorsFormulaire,
   departsPossibles, LIBELLES_DEPART, valeursDeDepart, aRetenir, phrasePreremplis, moiDansTable, tableDePersonnes,
-} from './lib/fiche-formulaire.js?v=20261128a';
+} from './lib/fiche-formulaire.js?v=20261128b';
 import { chargerSchema, typeColonneDepuisValeurs, tablesReferencant } from './lib/schema-grist.js?v=20261002b';
 import { lireFormulairesDuDocument } from './lib/formulaires-document.js?v=20261010a';
 import { pointFallbackZoom, centroidCollection, featureCentroid } from './lib/point-fallback.js?v=20260802a';
@@ -87,6 +87,7 @@ import { idLigne, retrouverEntite } from './lib/selection-grist.js?v=20261031a';
 import { creerAccesDalles } from './lib/dalles3d-acces.js?v=20261031a';
 import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=20261128a';
 import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=20261128a';
+import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=20261128a';
 import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=20261003g';
 import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=20261002g';
 import { edgeScrollStep } from './lib/edge-scroll.js?v=20260806a';
@@ -123,10 +124,10 @@ import {
   phraseAjoutChamp, phraseReleveLie, messageRefusChamp, SOURCES_PAR_GEOMETRIE, libelleSource, sourcesRetenues, indexDatePrincipale, champSymbolisable,
 } from './lib/champ-formulaire.js?v=20261004a';
 import {
-  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint,
+  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint, adapterEcranDeFin,
   formeValidee, libelleMesures, pointAccroche, actionInverse,
   modificationPossible, aDesAltitudes, ligneDepuisTable, cellulesDeLigne, decisionModification, actionModification,
-} from './lib/saisie-objet.js?v=20261001a';
+} from './lib/saisie-objet.js?v=20261128a';
 import {
   colonnesGeometrie,
   nomsColonnesGeometrie,
@@ -536,7 +537,8 @@ function majIndicateurEnregistrement() {
     b.hidden = !visible;
     if (!visible) return;
     const auto = autoActif();
-    const textes = { propre: 'Enregistré', modifie: auto ? 'Modifié…' : 'Non enregistré', envoi: 'Enregistrement…', erreur: 'Échec · réessayer' };
+    const heure = _enregDernier ? ' à ' + new Date(_enregDernier).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const textes = { propre: 'Enregistré' + heure, modifie: auto ? 'Modifié…' : 'Non enregistré', envoi: 'Enregistrement…', erreur: 'Échec · réessayer' };
     b.dataset.etat = _enregEtat;
     b.querySelector('.enreg-lib').textContent = textes[_enregEtat];
     const quand = _enregDernier ? ' · ' + new Date(_enregDernier).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -6121,12 +6123,11 @@ function renderLayersPanel(mode) {
         wireDrop();
         return;
     }
-    const allVis = STATE.layers.every((l) => l.visible !== false);
     body.innerHTML = `
         <div class="layer-bulk">
             <span class="layer-bulk-compte">${STATE.layers.length} couche${STATE.layers.length > 1 ? 's' : ''}</span>
-            <button type="button" class="btn-lien" ${allVis ? 'aria-pressed="true"' : ''} onclick="A.toggleAllLayers(true)">Tout afficher</button>
-            <button type="button" class="btn-lien" ${!STATE.layers.some((l) => l.visible !== false) ? 'aria-pressed="true"' : ''} onclick="A.toggleAllLayers(false)">Tout masquer</button>
+            <button type="button" class="btn-lien" onclick="A.toggleAllLayers(true)">Tout afficher</button>
+            <button type="button" class="btn-lien" onclick="A.toggleAllLayers(false)">Tout masquer</button>
         </div>
         <div class="layer-list">
             ${displayOrder(STATE.layers).map((l) => {
@@ -7191,6 +7192,9 @@ async function persistScenePrefs() {
     }
 }
 
+/** Ce que fait chaque interrupteur de contrôle, dit sur chaque ligne plutôt que dans une bulle d'aide. */
+const TEXTE_PUBLIE_PASTILLE = 'Publie une pastille pour les lecteurs.';
+
 function renderEnvControlsSection() {
     const list = STATE.viewerControls || createDefaultViewerControls();
     const esc = (s) => String(s).replace(/'/g, "\\'");
@@ -7215,6 +7219,7 @@ function renderEnvControlsSection() {
                 <span class="tlabel">${echapper(vc.label)}</span>
                 <div class="toggle ${on ? 'on' : ''}" onclick="A.setViewerExposed('${chaineJs(vc.id)}', ${!on})" role="switch" tabindex="0" aria-checked="${on}" aria-label="Exposer ${echapper(vc.label || vc.id)} en lecture" title="Visible en lecture"></div>
             </div>
+            <div class="layer-meta ctl-publie">${TEXTE_PUBLIE_PASTILLE}</div>
             ${sub}
         </div>`;
     }).join('');
@@ -7244,6 +7249,7 @@ function renderDataControlRow(layer, field, type, c, profil) {
                 <span class="ctl-type">${controlTypeLabel(typeActuel).toLowerCase()}</span>${sim}</span>
             <div class="toggle ${active ? 'on' : ''}" onclick="A.toggleControl('${chaineJs(layer.id)}','${chaineJs(field)}','${typeActuel}')" role="switch" tabindex="0" aria-checked="${active}" aria-label="Publier le contrôle ${escapeHtml(field)}" title="Afficher en lecture"></div>
         </div>
+        <div class="layer-meta ctl-publie">${TEXTE_PUBLIE_PASTILLE}</div>
         <div class="control-variant-row">
             <select id="${idVar}" class="input control-variant-select" aria-label="Type de contrôle" onchange="A.setControlVariant('${chaineJs(layer.id)}','${chaineJs(field)}',this.value)">
                 ${options}
@@ -7554,7 +7560,7 @@ function renderFormulaires() {
     }
 
     const couches = STATE.layers.filter((l) => l.sourceTable);
-    let html = `<p class="fm-intro">Ce que l’équipe peut saisir, couche par couche. Un formulaire « sur le terrain » s’ouvre en onglet sur l’objet, en Exploiter.</p>`;
+    let html = `<p class="fm-intro">Ce que l’équipe peut saisir, couche par couche. Un formulaire « sur le terrain » s’ouvre en onglet sur l’objet, en mode ${POSTURES_PUBLIQUES.exploiter}.</p>`;
 
     if (!couches.length) {
         body.innerHTML = html + `<div class="empty" style="margin-top:12px"><div class="ic">${icTrait(IC.formulaire, 40)}</div>
@@ -7667,7 +7673,7 @@ function ligneFormulaire(couche, f, esc, tous = []) {
     const libTerrain = f.surLaCouche ? 'Modifiable sur le terrain' : 'Sur le terrain';
     const bascule = (clic, actif) => `<div class="fm-terrain" role="switch" tabindex="0" aria-checked="${actif}"
             aria-label="${echapper(libTerrain)} : ${echapper(f.titre)}"
-            title="S’ouvre en onglet sur l’objet, en Exploiter"
+            title="S’ouvre en onglet sur l’objet, en mode ${POSTURES_PUBLIQUES.exploiter}"
             onclick="${clic}"
             onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();this.click()}"><div class="toggle ${actif ? 'on' : ''}"></div><span>${libTerrain}</span></div>`;
     // Un formulaire déduit n'existe pas en base, donc ne peut pas être proposé : l'activer l'enregistre d'abord, en un
@@ -10760,7 +10766,7 @@ function boutonNouvelObjet(layer) {
     const propose = creationProposeeEnExploitation(layer);
     const reglage = CONFIG.viewMode ? '' : `<label class="insp-act-reglage">
         <input type="checkbox" ${propose ? 'checked' : ''} onchange="A.setCreationExploiter('${layer.id}', this.checked)">
-        <span>Ajout possible aussi en <b>Exploiter</b>${infoBulle('Les agents peuvent ajouter un objet sur le terrain. Le document décide toujours : sans droit d’écriture sur la table, le bouton n’apparaît pas.')}</span></label>`;
+        <span>Ajout possible aussi en mode <b>${POSTURES_PUBLIQUES.exploiter}</b>${infoBulle('Les agents peuvent ajouter un objet sur le terrain. Le document décide toujours : sans droit d’écriture sur la table, le bouton n’apparaît pas.')}</span></label>`;
     return `<button class="btn btn-soft insp-act" onclick="A.nouvelObjet('${layer.id}')">${icTrait(IC.plus, 16)} Nouvel objet</button>${reglage}`;
 }
 
@@ -13318,7 +13324,7 @@ function enterViewModeOnWriteFail(err) {
     const repli = posturesDisponibles().includes('exploiter') ? 'exploiter' : 'lecture';
     appliquerPosture(repli);
     const msg = err?.message || String(err || '');
-    showToast(`Écriture refusée — passage en ${repli === 'exploiter' ? 'exploitation' : 'lecture'}` + (msg ? ` (${msg})` : ''), 'warning');
+    showToast(`Écriture refusée — passage en mode ${POSTURES_PUBLIQUES[repli]}` + (msg ? ` (${msg})` : ''), 'warning');
     return true;
 }
 
@@ -13646,6 +13652,7 @@ function ajusterFicheSaisie() {
  * se replie en compacte ; la confirmation reste lisible dessous.
  */
 function apresEnvoiFicheSaisie() {
+    adapterEcranDeFin($('insp-body'));
     $('saisie-rappel')?.remove();
     if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
     if (fichePosition !== 'compacte') poserFiche('compacte');
@@ -13799,7 +13806,7 @@ async function cablerMenuPrincipal() {
     const marque = document.querySelector('.brand');
     if (!marque) return;
     let hote;
-    try { hote = await import('./lib/hote-ui.js?v=20261002g'); } catch (_) { return; }
+    try { hote = await import('./lib/hote-ui.js?v=20261128a'); } catch (_) { return; }
     let caps;
     try {
         const dc = await import('./lib/data-client.js?v=20261001a');
@@ -13817,9 +13824,9 @@ async function cablerMenuPrincipal() {
     marque.setAttribute('tabindex', '0');
     marque.setAttribute('aria-label', 'Menu principal');
     const ouvrir = () => {
-        // En lecture, la barre est retirée et sa bascule avec elle : le menu
-        // offre le retour à l'édition, quand la personne peut écrire.
-        const bascule = CONFIG.viewMode && peutChangerDePosture();
+        // Le choix de posture est dans le menu quelle que soit la posture : la barre peut être retirée (lecture),
+        // et il ne doit exister qu'UN sélecteur, dit pareil partout, dès que la personne peut changer.
+        const bascule = peutChangerDePosture();
         hote.ouvrirMenuPrincipal({
             scene: { nom: STATE.projectName || 'Scène en cours' },
             modifie: dirty,
@@ -16174,7 +16181,7 @@ const A = {
         lieuChoisi();
         map.flyTo({ center: [lng, lat], zoom: 16, duration: 1000 }); renderLieu();
     },
-    setProjectName(v) { STATE.projectName = v; $('project-name').textContent = v || 'Nouveau projet'; markDirty(); },
+    setProjectName(v) { STATE.projectName = v; $('project-name').textContent = v || 'Nouvelle scène'; markDirty(); },
 
     // Couches
     openOSM, runOSM,
@@ -17029,7 +17036,7 @@ const A = {
     /** Envoyer la scène faite sur l'appareil dans un document Grist neuf (écran de l'accueil, `ouvrirEnvoi`). */
     async envoyerSceneLocale() {
         fermerPanneauSynchro();
-        try { (await import('./lib/hote-ui.js?v=20261002g')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
+        try { (await import('./lib/hote-ui.js?v=20261128a')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
     },
     async synchroReessayer(id) { await clientHorsLigne()?.reessayer(id); },
     async synchroAbandonner(id) {
@@ -18116,7 +18123,7 @@ const A = {
         sym.creation = { ...(sym.creation || {}), exploiter: !!on };
         markDirty(); saveLayerPrefIfSynced(l);
         refreshControlsDock();
-        showToast(on ? 'Les agents pourront ajouter un objet à cette couche, en Exploiter' : 'Ajout d’objet réservé à la préparation', 'info');
+        showToast(on ? 'Les agents pourront ajouter un objet à cette couche, en mode ' + POSTURES_PUBLIQUES.exploiter : 'Ajout d’objet réservé au mode ' + POSTURES_PUBLIQUES.preparer, 'info');
     },
     /** Regrouper les objets proches : réglage par couche, source reconstruite. */
     setGrappes(id, patch) {
@@ -18749,7 +18756,7 @@ async function demarrer() {
     try {
         const { capacites } = await import('./lib/data-client.js?v=20261001a');
         if (capacites().mode === 'grist') return init();
-        const { accueillir } = await import('./lib/hote-ui.js?v=20261002g');
+        const { accueillir } = await import('./lib/hote-ui.js?v=20261128a');
         const pret = await accueillir();
         if (!pret) return;          // l'accueil garde l'ecran : rien a demarrer
     } catch (e) {

@@ -45,7 +45,7 @@ test('une seule action : les champs, puis la géométrie qui fait foi', () => {
   assert.equal(rowIdCree([null]), null);
   assert.deepEqual(actionInverse(['AddRecord', 'Arbres', null, {}], 12), ['RemoveRecord', 'Arbres', 12]);
   assert.equal(actionInverse(['UpdateRecord', 'Arbres', 3, {}], 3), null);
-  assert.equal(libellePoint({ type: 'Point', coordinates: [5.3947456, 43.3049124] }), '43.3049124° N · 5.3947456° E');
+  assert.equal(libellePoint({ type: 'Point', coordinates: [5.3947456, 43.3049124] }), '43.3049° N · 5.3947° E');
 });
 
 function fauxDocApi(retour = 12) {

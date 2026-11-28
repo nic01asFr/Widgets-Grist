@@ -363,7 +363,6 @@
         .enreg-etat[hidden] { display: none; }
         .enreg-etat:hover { background: var(--surface-muted); color: var(--ink); }
         .enreg-etat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        .enreg-etat[data-etat="propre"] .enreg-lib { display: none; }
         .enreg-etat[data-etat="propre"] { color: var(--muted-light); }
         .enreg-etat[data-etat="modifie"] .ic, .enreg-etat[data-etat="envoi"] .ic { color: var(--accent); }
         .enreg-etat[data-etat="envoi"] .ic { animation: enreg-pulse 1s ease-in-out infinite; }
@@ -503,7 +502,7 @@
         .insp-head { padding: 16px 48px 14px 20px; border-bottom: 1px solid var(--hairline); flex-shrink: 0; }
         .insp-eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
         .insp-title { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
-        .insp-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-family: var(--mono); }
+        .insp-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
         /* Etat d'un luminaire a l'heure de la scene : un point, un mot, la raison. */
         .etat-eclairage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; margin-top: 8px; font-size: 12.5px; color: var(--ink); }
         .etat-eclairage-point { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; margin-top: 5px; background: var(--muted-light); }
@@ -1898,14 +1897,18 @@
             body.mobile-layout .header-actions .posture-lib { display: none; }
             body.mobile-layout .header-actions #btn-annuler,
             body.mobile-layout .header-actions #btn-retablir { display: none; }
-            body.mobile-layout .enreg-lib { display: none; }
+            body.mobile-layout .enreg-etat:not([data-etat="propre"]) .enreg-lib { display: none; }
+            body.mobile-layout .enreg-lib { font-size: 10.5px; }
             body.mobile-layout .btn-posture { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
             body.mobile-layout .avatar { display: none; }
             body.mobile-layout .header-actions #btn-load,
             body.mobile-layout .header-actions #btn-save { display: none; }
             body.mobile-layout .synchro-lib { display: none; }
             body.mobile-layout .synchro-pastille { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: 50%; }
-            body.mobile-layout .brand-project { max-width: 8rem; overflow: hidden;
+            /* Le nom de la scène prend la place que les autres lui laissent : il ne se réduisait qu'à trois lettres. */
+            body.mobile-layout .brand { min-width: 0; flex: 1 1 auto; overflow: hidden; gap: 6px; }
+            body.mobile-layout .brand-name, body.mobile-layout .brand-logo { flex: 0 0 auto; }
+            body.mobile-layout .brand-project { flex: 1 1 auto; min-width: 4rem; overflow: hidden;
                 text-overflow: ellipsis; white-space: nowrap; }
             /* L'attribution de gauche passait SOUS la legende : chacune son etage. */
             body.mobile-layout .maplibregl-ctrl-bottom-left {
@@ -2001,17 +2004,25 @@
             body.mobile-layout .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 98px); }
             body.mobile-layout.commandes-hote-visibles .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 164px); }
             body.mobile-layout .map-frame { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+            /* LA pile du bas, en un seul endroit. `--pile-socle` : ce qui est sous la carte (barre d'onglets en édition, presque
+               rien en lecture) ; `--pile-bas` : le premier étage libre AU-DESSUS de l'attribution (OpenStreetMap, que la
+               licence impose de laisser lisible), dont `--bande-attrib` est la hauteur MESURÉE. La légende, la bulle du récit et
+               tout ce qui se pose en bas la lisent : un changement de hauteur se règle ici, pas en six endroits. */
+            body.mobile-layout { --pile-socle: calc(64px + env(safe-area-inset-bottom, 0px)); }
+            /* Sur le cadre de la carte : c'est là que `--bande-attrib` est posée (et mesurée), un jeton calculé plus haut ne la verrait pas. */
+            body.mobile-layout .map-frame { --pile-bas: calc(var(--pile-socle) + 10px + var(--bande-attrib) + 8px); }
+            body.view-mode.mobile-layout { --pile-socle: calc(12px + env(safe-area-inset-bottom, 0px)); }
             /* La légende se pose au-dessus de l'attribution, comme la bulle du
                récit : à 72 px (édition) ou 16 px (lecture), elle en recouvrait le
                début — « …penMapTiles » —, que la licence impose de laisser lisible.
                Le bouton flottant du récit occupait ce coin et le masquait. */
-            body.mobile-layout .legend { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px); left: 12px; width: auto; max-width: calc(100% - 24px); }
+            body.mobile-layout .legend { bottom: var(--pile-bas); left: 12px; width: auto; max-width: calc(100% - 24px); }
             /* Les messages passent en haut : en bas, ils recouvraient les boutons de la feuille (« Abandonner », « Envoyer »). Sans prise : un message n'est jamais un obstacle. */
             body.mobile-layout .toasts { top: calc(var(--header-h) + 8px); bottom: auto; right: 12px; left: 12px; pointer-events: none; }
-            body.mobile-layout .maplibregl-ctrl-bottom-right { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+            body.mobile-layout .maplibregl-ctrl-bottom-right { bottom: var(--pile-socle); }
             /* Lecture : pas de bottom nav — carte plein écran */
             body.view-mode.mobile-layout .map-frame { padding-bottom: env(safe-area-inset-bottom, 0px); }
-            body.view-mode.mobile-layout .legend { bottom: calc(12px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px); }
+            body.view-mode.mobile-layout .legend { bottom: var(--pile-bas); }
             /* Récit sur petit écran : la bulle occupe le bas, la légende aussi, et
                il n'y a pas la place pour les deux côte à côte. La légende part
                repliée (`enterStoryPresentation`) et se pose sur le haut de la
@@ -2026,8 +2037,7 @@
                 top: auto; bottom: var(--etage-recit, 240px); left: 6%;
             }
             body.story-presenting.mobile-layout .legend-body { max-height: min(220px, 30vh); }
-            body.view-mode.mobile-layout .toasts { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-            body.view-mode.mobile-layout .maplibregl-ctrl-bottom-right { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+            body.view-mode.mobile-layout .maplibregl-ctrl-bottom-right { bottom: var(--pile-socle); }
             /* La bulle du récit se pose au-dessus de l'attribution, comme au
                bureau : ancrée à 24 px, elle recouvrait la mention dépliée à
                l'ouverture. Les deux hauteurs d'attribution sont celles des
@@ -2035,10 +2045,10 @@
                lecture), plus la marge de 10 px que MapLibre laisse sous elle
                — gardée ici, d'autres ancrages mobiles s'y alignent. */
             body.mobile-layout #story-present {
-                bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px);
+                bottom: var(--pile-bas);
             }
             body.view-mode.mobile-layout #story-present {
-                bottom: calc(12px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px);
+                bottom: var(--pile-bas);
             }
             body.view-mode.mobile-layout #viewer-controls {
                 left: 8px; right: 8px; top: auto;
@@ -2082,7 +2092,7 @@
                 <span class="brand-name">Atlas</span>
                 <span class="brand-chevron" aria-hidden="true">▾</span>
                 <span class="brand-sep">/</span>
-                <span class="brand-project" id="project-name">Nouveau projet</span>
+                <span class="brand-project" id="project-name">Nouvelle scène</span>
                 <span class="dirty-dot"></span>
             </div>
             <button type="button" class="enreg-etat" id="btn-enreg" hidden aria-haspopup="dialog" data-etat="propre" title="Enregistrement" aria-label="Enregistrement">
