@@ -12245,7 +12245,8 @@ function enterSelectionMode(layerId, idx, { consultation = false } = {}) {
     $('map-frame').classList.add('select-mode');
     $('selection-bar').classList.add('open');
     const layer = STATE.layers.find((l) => l.id === layerId);
-    showToast(`Mode sélection : ${layer?.name || ''}`, 'info');
+    // Un objet touche ouvre sa fiche : c'est le message. « Mode sélection » ne se dit que pour une sélection sans objet (outil).
+    if (idx == null) showToast(`Mode sélection : ${layer?.name || ''}`, 'info');
     afterSelectionChange();
     if (idx != null && !lecteurRecitActif()) flyToFeature(layer, idx);
 }
