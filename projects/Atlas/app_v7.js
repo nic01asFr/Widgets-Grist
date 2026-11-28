@@ -88,7 +88,7 @@ import { creerAccesDalles } from './lib/dalles3d-acces.js?v=20261031a';
 import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=20261128a';
 import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=20261128a';
 import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=20261128a';
-import { groupeDePastille, GROUPES_DOCK, DISPOSITIONS } from './lib/modele-entrees.js?v=20261128c';
+import { groupeDePastille, GROUPES_DOCK, DISPOSITIONS } from './lib/modele-entrees.js?v=20261129a';
 import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=20261003g';
 import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=20261002g';
 import { edgeScrollStep } from './lib/edge-scroll.js?v=20260806a';
@@ -14032,7 +14032,7 @@ async function cablerMenuPrincipal() {
     const marque = document.querySelector('.brand');
     if (!marque) return;
     let hote;
-    try { hote = await import('./lib/hote-ui.js?v=20261128b'); } catch (_) { return; }
+    try { hote = await import('./lib/hote-ui.js?v=20261129a'); } catch (_) { return; }
     let caps;
     try {
         const dc = await import('./lib/data-client.js?v=20261001a');
@@ -14062,6 +14062,9 @@ async function cablerMenuPrincipal() {
                     libelle: 'Changer de posture',
                     aide: `En cours : ${LIBELLES[postureDepuis(CONFIG)].nom}`,
                     action: () => basculerLectureEditionSession(null),
+                    // Le mode en trois boutons (Modifier, Relever, Consulter) : choisi d'un geste, comme le sélecteur de la carte.
+                    postures: POSTURES.map((p) => ({ id: p, nom: LIBELLES[p].nom, offerte: posturesDisponibles().includes(p), courante: p === postureDepuis(CONFIG) })),
+                    choisir: (p) => { appliquerPosture(p, { memoriser: true }); showToast(`${LIBELLES[p].nom} — ${LIBELLES[p].aide}`, 'info'); },
                 }
                 : null,
         });
@@ -17301,7 +17304,7 @@ const A = {
     /** Envoyer la scène faite sur l'appareil dans un document Grist neuf (écran de l'accueil, `ouvrirEnvoi`). */
     async envoyerSceneLocale() {
         fermerPanneauSynchro();
-        try { (await import('./lib/hote-ui.js?v=20261128b')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
+        try { (await import('./lib/hote-ui.js?v=20261129a')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
     },
     async synchroReessayer(id) { await clientHorsLigne()?.reessayer(id); },
     async synchroAbandonner(id) {
@@ -19023,7 +19026,7 @@ async function demarrer() {
     try {
         const { capacites } = await import('./lib/data-client.js?v=20261001a');
         if (capacites().mode === 'grist') return init();
-        const { accueillir } = await import('./lib/hote-ui.js?v=20261128b');
+        const { accueillir } = await import('./lib/hote-ui.js?v=20261129a');
         const pret = await accueillir();
         if (!pret) return;          // l'accueil garde l'ecran : rien a demarrer
     } catch (e) {

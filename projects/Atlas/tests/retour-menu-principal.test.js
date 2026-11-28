@@ -17,3 +17,14 @@ test('le retour d’Android ferme le menu principal avant tout le reste', () => 
 test('le menu principal dit le nom que l’en-tête affiche', () => {
   assert.match(app, /scene: \{ nom: STATE\.projectName \|\| \$\('project-name'\)\?\.textContent\?\.trim\(\) \|\| 'Scène en cours' \}/);
 });
+
+test('le menu principal donne le mode en trois boutons (maquette « Depuis la carte »), sans ligne « Revenir à la carte »', () => {
+  const hote = readFileSync(new URL('../lib/hote-ui.js', import.meta.url), 'utf8');
+  assert.match(hote, /<div class="hote-etiquette">Mode<\/div><div class="hote-seg" role="group" aria-label="Mode">/);
+  assert.match(hote, /edition\.choisir\(b\.dataset\.posture\)/);
+  assert.ok(!hote.includes('id="m-fermer"'), 'la croix ferme le menu');
+  assert.match(hote, /<span>Toutes les scènes<small>/);
+  assert.match(hote, /!\(scene\?\.nom && s\.nom === scene\.nom\)/);
+  assert.match(app, /postures: POSTURES\.map\(\(p\) => \(\{ id: p, nom: LIBELLES\[p\]\.nom, offerte: posturesDisponibles\(\)\.includes\(p\), courante: p === postureDepuis\(CONFIG\) \}\)\)/);
+  assert.match(app, /choisir: \(p\) => \{ appliquerPosture\(p, \{ memoriser: true \}\)/);
+});

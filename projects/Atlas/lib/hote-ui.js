@@ -126,6 +126,14 @@ html[data-marque="icone"] .hote-marque span { display: none; }
   background: var(--surface, #fff); border: 1px solid var(--hairline, #E2DBC8); }
 .hote-courante b { display: block; font-size: 1.05rem; color: var(--ink, #1F1B14); }
 .hote-courante span { font-size: .8rem; color: var(--muted, #7A6F5E); }
+.hote-etiquette { margin: .5rem .2rem 0; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7A6F5E); }
+.hote-seg { display: flex; border: 1px solid var(--hairline-strong, #C9C0A8); border-radius: 10px; overflow: hidden; }
+.hote-menu .hote-seg button { flex: 1; min-height: 44px; padding: 0 .5rem; justify-content: center; background: transparent; border: 0; border-radius: 0;
+  font: inherit; font-size: .9rem; color: var(--ink, #1F1B14); cursor: pointer; }
+.hote-menu .hote-seg button + button { border-left: 1px solid var(--hairline-strong, #C9C0A8); }
+.hote-menu .hote-seg button[aria-pressed="true"] { background: var(--ink, #1F1B14); color: var(--surface, #fff); font-weight: 600; }
+.hote-menu .hote-seg button:disabled { opacity: .4; cursor: default; }
+.hote-menu .hote-seg button:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: -2px; }
 .hote-menu { display: flex; flex-direction: column; gap: .4rem; }
 .hote-menu button { display: flex; align-items: center; gap: .75rem;
   width: 100%; padding: .9rem .8rem; font: inherit; font-size: 1rem;
@@ -848,7 +856,7 @@ export function ouvrirMenuPrincipal({
   // Les scènes déjà vues, les plus récentes d'abord : passer de l'une à l'autre sans repasser par la liste entière.
   const memoire = changeable ? lireScenesMemorisees(stockage) : null;
   const recentes = memoire
-    ? trierScenes(memoire.scenes.filter((s) => s.id !== config?.docId), 'recent').slice(0, 3)
+    ? trierScenes(memoire.scenes.filter((s) => s.id !== config?.docId && !(scene?.nom && s.nom === scene.nom)), 'recent').slice(0, 3)
     : [];
 
   boite.innerHTML = `${MARQUE}
@@ -858,24 +866,23 @@ export function ouvrirMenuPrincipal({
       ${situation ? `<span>${echapper(situation)}</span>` : ''}
     </div>` : ''}
     <div class="hote-menu">
-      ${edition ? `<button id="m-edition">${IC.crayon}<span>${echapper(edition.libelle)}<small>${echapper(edition.aide || 'Les outils d’auteur reviennent sur la carte')}</small></span></button>` : ''}
+      ${edition?.postures?.length ? `<div class="hote-etiquette">Mode</div><div class="hote-seg" role="group" aria-label="Mode">${edition.postures.map((p) => `<button type="button" data-posture="${echapper(p.id)}" aria-pressed="${!!p.courante}"${p.offerte ? '' : ' disabled'}>${echapper(p.nom)}</button>`).join('')}</div>` : ''}
+      ${edition && !edition.postures?.length ? `<button id="m-edition">${IC.crayon}<span>${echapper(edition.libelle)}<small>${echapper(edition.aide || 'Les outils d’auteur reviennent sur la carte')}</small></span></button>` : ''}
       ${synchro ? `<button id="m-synchro">${IC.synchro}<span>Synchronisation<small>${echapper(phraseSynchro(synchro))}</small></span></button>` : ''}
       ${local ? `<button id="m-envoyer">${IC.hors}<span>Envoyer vers Grist<small>Scène sur cet appareil seulement : à envoyer dans un document</small></span></button>` : ''}
       ${hl && typeof hl.preparerHorsLigne === 'function' ? `<button id="m-hors">${IC.hors}<span>Disponible hors ligne<small id="m-hors-etat">…</small></span></button>
       <button id="m-hors-liberer" hidden>${IC.corbeille}<span>Libérer l’espace<small>La scène demandera de nouveau le réseau pour s’ouvrir</small></span></button>` : ''}
       ${recentes.length ? `<div class="hote-sous-titre">Scènes récentes</div>${recentes.map((s) => `<button data-recente="${echapper(s.id)}">${IC.scenes}<span>${echapper(s.nom || 'Sans titre')}<small>${echapper([libelleRole(s.acces), depuis(s.maj)].filter(Boolean).join(' — '))}</small></span></button>`).join('')}` : ''}
       ${changeable ? `<button id="m-nouvelle">${IC.crayon}<span>Nouvelle scène<small>Dans Grist, ou sur cet appareil</small></span></button>` : ''}
-      ${changeable ? `<button id="m-scenes">${IC.scenes}<span>Changer de scène<small>${
+      ${changeable ? `<button id="m-scenes">${IC.scenes}<span>Toutes les scènes<small>${
         modifie ? 'Des modifications ne sont pas enregistrées' : 'Revenir à la liste de vos projets'
       }</small></span></button>` : ''}
       ${changeable ? `<button id="m-connexion">${IC.cle}<span>Instance et clé<small>${
         echapper(config?.baseUrl || '')}</small></span></button>` : ''}
       ${changeable ? `<button id="m-deconnexion">${IC.sortie}<span>Se déconnecter<small>Efface la clé de cet appareil</small></span></button>` : ''}
-      <button id="m-fermer">${IC.retour}<span>Revenir à la carte</span></button>
     </div>
     ${version ? `<p class="hote-version">Version ${echapper(version)}</p>` : ''}`;
 
-  boite.querySelector('#m-fermer').onclick = fermer;
   boite.querySelector('#m-x').onclick = fermer;
 
   const sy = boite.querySelector('#m-synchro');
@@ -931,6 +938,9 @@ export function ouvrirMenuPrincipal({
     });
   };
 
+  boite.querySelectorAll('.hote-seg [data-posture]').forEach((b) => {
+    b.onclick = () => { if (b.getAttribute('aria-pressed') === 'true') return; fermer(); edition.choisir(b.dataset.posture); };
+  });
   const ed = boite.querySelector('#m-edition');
   if (ed) ed.onclick = () => { fermer(); edition.action(); };
 

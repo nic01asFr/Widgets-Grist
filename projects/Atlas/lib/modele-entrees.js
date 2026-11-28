@@ -183,10 +183,9 @@ export const MENU_PRINCIPAL = Object.freeze([
   { id: 'm-hors', texte: 'Disponible hors ligne' },
   { id: 'm-hors-liberer', texte: 'Libérer l’espace' },
   { id: 'm-nouvelle', texte: 'Nouvelle scène' },
-  { id: 'm-scenes', texte: 'Changer de scène' },
+  { id: 'm-scenes', texte: 'Toutes les scènes' },
   { id: 'm-connexion', texte: 'Instance et clé' },
   { id: 'm-deconnexion', texte: 'Se déconnecter' },
-  { id: 'm-fermer', texte: 'Revenir à la carte' },
 ]);
 
 /** Les entrees dont la place sur la nouvelle disposition reste a decider avec Nicolas. */
