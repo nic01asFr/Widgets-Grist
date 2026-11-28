@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
 
 test("la pile du bas est definie une fois, sur le cadre de la carte ou --bande-attrib est mesuree", () => {
-  assert.match(html, /body\.mobile-layout \.map-frame \{ --pile-bas: calc\(var\(--pile-socle\) \+ 10px \+ var\(--bande-attrib\) \+ 8px\); \}/);
+  assert.match(html, /body\.mobile-layout \.map-frame \{ --pile-bas: calc\(var\(--pile-socle\) \+ 10px \+ var\(--bande-attrib\) \+ 10px\); \}/);
   assert.match(html, /body\.mobile-layout \{ --pile-socle: calc\(64px/);
   assert.match(html, /body\.view-mode\.mobile-layout \{ --pile-socle: calc\(12px/);
 });

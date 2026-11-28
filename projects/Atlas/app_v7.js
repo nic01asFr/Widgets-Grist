@@ -8381,11 +8381,19 @@ function suivreBandeAttribution() {
     const frame = $('map-frame');
     const attrib = map?.getContainer()?.querySelector('.maplibregl-ctrl-attrib');
     if (!frame || !attrib || typeof ResizeObserver === 'undefined') return;
-    new ResizeObserver(() => {
-        const h = Math.ceil(attrib.getBoundingClientRect().height);
+    // La bande est ce qui se VOIT : la boîte de l'attribution et le bouton « i » qui peut la dépasser (29 px contre 24 px de boîte).
+    const mesurer = () => {
+        const bouton = attrib.querySelector('button');
+        const h = Math.ceil(Math.max(attrib.getBoundingClientRect().height, bouton ? bouton.getBoundingClientRect().height : 0));
         if (h > 0) frame.style.setProperty('--bande-attrib', h + 'px');
         if (_storyPresenting) mesurerEtageRecit();
-    }).observe(attrib);
+    };
+    const obs = new ResizeObserver(mesurer);
+    obs.observe(attrib);
+    const bouton = attrib.querySelector('button');
+    if (bouton) obs.observe(bouton);
+    new MutationObserver(mesurer).observe(attrib, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    mesurer();
 }
 
 /**

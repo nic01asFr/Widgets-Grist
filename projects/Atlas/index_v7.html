@@ -1722,6 +1722,10 @@
         @media (pointer: coarse) {
             .legend:has(.legend-clickable) .legend-head .t::after { content: " · touchez pour cibler"; }
         }
+        /* Petit écran : la légende repliée est un titre court ; l'indication ne vient qu'une fois dépliée, là où les lignes ciblables se voient.
+           Repliée, elle ne tient plus tête à l'attribution dans la même bande. */
+        body.mobile-layout .legend.collapsed .legend-head .t::after { content: none; }
+        body.mobile-layout .legend.collapsed .legend-head { border-bottom: 0; gap: 8px; }
         .maplibregl-popup.atlas-view-popup .maplibregl-popup-content {
             padding: 10px 12px; border-radius: 10px;
             font-family: inherit; box-shadow: 0 8px 28px rgba(30,20,10,0.16);
@@ -2071,7 +2075,7 @@
                tout ce qui se pose en bas la lisent : un changement de hauteur se règle ici, pas en six endroits. */
             body.mobile-layout { --pile-socle: calc(64px + env(safe-area-inset-bottom, 0px)); }
             /* Sur le cadre de la carte : c'est là que `--bande-attrib` est posée (et mesurée), un jeton calculé plus haut ne la verrait pas. */
-            body.mobile-layout .map-frame { --pile-bas: calc(var(--pile-socle) + 10px + var(--bande-attrib) + 8px); }
+            body.mobile-layout .map-frame { --pile-bas: calc(var(--pile-socle) + 10px + var(--bande-attrib) + 10px); }
             body.view-mode.mobile-layout { --pile-socle: calc(12px + env(safe-area-inset-bottom, 0px)); }
             /* La légende se pose au-dessus de l'attribution, comme la bulle du
                récit : à 72 px (édition) ou 16 px (lecture), elle en recouvrait le
