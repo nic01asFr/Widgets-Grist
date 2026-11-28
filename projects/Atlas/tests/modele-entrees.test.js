@@ -151,3 +151,13 @@ test('à la taille M, le panneau recouvre la carte et le dock se décale à sa d
   assert.match(html, /\.module-panel\.open, \.inspector\.open \{ position: absolute; top: 0; bottom: 0; z-index: 25; \}/);
   assert.match(html, /body:has\(#module-panel\.open\) \.map-controls-dock \{ left: calc\(var\(--module-w\) \+ 10px\)/);
 });
+
+test('la recherche de la barre : une loupe et son texte, sans cadre ni raccourci écrit, jamais sur deux lignes', () => {
+  const i = corpsHtml.indexOf('id="cmdk-trigger"');
+  const bloc = corpsHtml.slice(i, corpsHtml.indexOf('</div>', i));
+  assert.ok(!bloc.includes('⌘K') && !bloc.includes('class="kbd"'), 'aucun raccourci affiché');
+  assert.match(html, /\.cmdk \{[^}]*border: 0;/);
+  assert.match(html, /\.cmdk > span \{[^}]*white-space: nowrap;/);
+  assert.match(html, /@container recherche \(max-width: 150px\) \{ \.cmdk > span \{ display: none; \} \}/);
+  assert.ok(app.includes("addEventListener('click', openCmd)"), 'le clic ouvre la palette');
+});

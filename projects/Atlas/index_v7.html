@@ -312,18 +312,19 @@
         .dirty-dot { width: 6px; height: 6px; border-radius: 3px; background: var(--accent); margin-left: 4px; display: none; }
         .dirty .dirty-dot { display: inline-block; }
 
+        /* La recherche fait partie de la barre : une loupe et son texte, sans cadre ni fond ni raccourci écrit. Jamais sur deux
+           lignes : le texte se coupe par des points de suite, puis disparaît (il reste la loupe) quand la place manque.
+           Le raccourci clavier (Ctrl K) existe toujours, il ne s'affiche plus. */
         .cmdk {
-            margin-left: auto; display: flex; align-items: center; gap: 8px;
-            background: var(--surface-muted); padding: 6px 12px; border-radius: 8px;
-            border: 1px solid var(--hairline); font-size: 12.5px; color: var(--muted);
-            min-width: 280px; cursor: pointer; transition: var(--t-fast);
+            margin-left: auto; flex: 0 1 340px; min-width: 36px; display: flex; align-items: center; gap: 8px;
+            padding: 6px 8px; border-radius: 8px; background: transparent; border: 0;
+            font-size: 12.5px; color: var(--muted); cursor: pointer; transition: var(--t-fast);
+            container-type: inline-size; container-name: recherche;
         }
-        .cmdk:hover { border-color: var(--hairline-strong); }
-        .cmdk .kbd {
-            margin-left: auto; font-family: var(--mono); font-size: 10.5px;
-            padding: 2px 6px; background: var(--surface); border-radius: 4px;
-            color: var(--muted-light); border: 1px solid var(--hairline);
-        }
+        .cmdk:hover { color: var(--ink); background: var(--surface-muted); }
+        .cmdk .ic { flex: none; }
+        .cmdk > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @container recherche (max-width: 150px) { .cmdk > span { display: none; } }
 
         .header-actions { display: flex; align-items: center; gap: 6px; }
         /* Au doigt, les boutons de la barre du haut (32 px, 34 px en mise en page mobile, 26 px pour
@@ -1912,7 +1913,6 @@
         /* En M, l'en-tête n'a plus la place d'un nom de scène sur plusieurs lignes : il tient sur une, avec des points de suite. */
         @media (min-width: 601px) and (max-width: 1099px) {
             .brand-project { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            .app-header .cmdk { min-width: 0; flex: 1 1 120px; overflow: hidden; }
             .module-panel .panel-body { overflow-x: hidden; }
         }
         @media (max-width: 600px) {
@@ -2164,7 +2164,6 @@
             <div class="cmdk" id="cmdk-trigger">
                 <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3"/></svg>
                 <span>Rechercher un objet, une couche, un lieu…</span>
-                <span class="kbd">⌘K</span>
             </div>
 
             <div class="header-actions">
