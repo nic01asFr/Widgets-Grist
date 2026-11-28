@@ -2004,17 +2004,25 @@
             body.mobile-layout .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 98px); }
             body.mobile-layout.commandes-hote-visibles .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 164px); }
             body.mobile-layout .map-frame { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+            /* LA pile du bas, en un seul endroit. `--pile-socle` : ce qui est sous la carte (barre d'onglets en édition, presque
+               rien en lecture) ; `--pile-bas` : le premier étage libre AU-DESSUS de l'attribution (OpenStreetMap, que la
+               licence impose de laisser lisible), dont `--bande-attrib` est la hauteur MESURÉE. La légende, la bulle du récit et
+               tout ce qui se pose en bas la lisent : un changement de hauteur se règle ici, pas en six endroits. */
+            body.mobile-layout { --pile-socle: calc(64px + env(safe-area-inset-bottom, 0px)); }
+            /* Sur le cadre de la carte : c'est là que `--bande-attrib` est posée (et mesurée), un jeton calculé plus haut ne la verrait pas. */
+            body.mobile-layout .map-frame { --pile-bas: calc(var(--pile-socle) + 10px + var(--bande-attrib) + 8px); }
+            body.view-mode.mobile-layout { --pile-socle: calc(12px + env(safe-area-inset-bottom, 0px)); }
             /* La légende se pose au-dessus de l'attribution, comme la bulle du
                récit : à 72 px (édition) ou 16 px (lecture), elle en recouvrait le
                début — « …penMapTiles » —, que la licence impose de laisser lisible.
                Le bouton flottant du récit occupait ce coin et le masquait. */
-            body.mobile-layout .legend { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px); left: 12px; width: auto; max-width: calc(100% - 24px); }
+            body.mobile-layout .legend { bottom: var(--pile-bas); left: 12px; width: auto; max-width: calc(100% - 24px); }
             /* Les messages passent en haut : en bas, ils recouvraient les boutons de la feuille (« Abandonner », « Envoyer »). Sans prise : un message n'est jamais un obstacle. */
             body.mobile-layout .toasts { top: calc(var(--header-h) + 8px); bottom: auto; right: 12px; left: 12px; pointer-events: none; }
-            body.mobile-layout .maplibregl-ctrl-bottom-right { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+            body.mobile-layout .maplibregl-ctrl-bottom-right { bottom: var(--pile-socle); }
             /* Lecture : pas de bottom nav — carte plein écran */
             body.view-mode.mobile-layout .map-frame { padding-bottom: env(safe-area-inset-bottom, 0px); }
-            body.view-mode.mobile-layout .legend { bottom: calc(12px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px); }
+            body.view-mode.mobile-layout .legend { bottom: var(--pile-bas); }
             /* Récit sur petit écran : la bulle occupe le bas, la légende aussi, et
                il n'y a pas la place pour les deux côte à côte. La légende part
                repliée (`enterStoryPresentation`) et se pose sur le haut de la
@@ -2029,7 +2037,7 @@
                 top: auto; bottom: var(--etage-recit, 240px); left: 6%;
             }
             body.story-presenting.mobile-layout .legend-body { max-height: min(220px, 30vh); }
-            body.view-mode.mobile-layout .maplibregl-ctrl-bottom-right { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+            body.view-mode.mobile-layout .maplibregl-ctrl-bottom-right { bottom: var(--pile-socle); }
             /* La bulle du récit se pose au-dessus de l'attribution, comme au
                bureau : ancrée à 24 px, elle recouvrait la mention dépliée à
                l'ouverture. Les deux hauteurs d'attribution sont celles des
@@ -2037,10 +2045,10 @@
                lecture), plus la marge de 10 px que MapLibre laisse sous elle
                — gardée ici, d'autres ancrages mobiles s'y alignent. */
             body.mobile-layout #story-present {
-                bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px);
+                bottom: var(--pile-bas);
             }
             body.view-mode.mobile-layout #story-present {
-                bottom: calc(12px + env(safe-area-inset-bottom, 0px) + 10px + var(--bande-attrib) + 8px);
+                bottom: var(--pile-bas);
             }
             body.view-mode.mobile-layout #viewer-controls {
                 left: 8px; right: 8px; top: auto;
