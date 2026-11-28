@@ -9100,8 +9100,14 @@ function openInspectorPanel() {
     // pendant la fiche (`_moduleImpose`) reste là.
     const ouverte = insp.classList.contains('open');
     const largeurFiche = (ouverte && insp.offsetWidth) || 360;
-    const largeurCarte = ($('map-frame')?.clientWidth || 0) + (ouverte ? largeurFiche : 0);
-    if (ficheObjet && !_moduleImpose && !surTelephone() && mp?.classList.contains('open')
+    // Taille M : le module et la fiche RECOUVRENT la carte (positionnés en absolu), la carte garde sa largeur : ce qui reste visible est
+    // la carte moins le module. Et c'est vrai de toute fiche, la symbolisation comprise — module + fiche laissaient 136 px de carte
+    // à 820 px, et la fiche recouvrait la boussole et les pastilles.
+    const recouvre = matchMedia(`(min-width: ${DISPOSITIONS.M.min}px) and (max-width: ${DISPOSITIONS.M.max}px)`).matches && !surTelephone();
+    const largeurCarte = recouvre
+        ? ($('map-frame')?.clientWidth || 0) - (mp?.classList.contains('open') ? (mp.offsetWidth || 0) : 0)
+        : ($('map-frame')?.clientWidth || 0) + (ouverte ? largeurFiche : 0);
+    if ((ficheObjet || recouvre) && !_moduleImpose && !surTelephone() && mp?.classList.contains('open')
         && !mp.classList.contains('module-cede') && moduleCedeALaFiche({ largeurCarte, largeurFiche })) {
         mp.classList.add('module-cede');
     }

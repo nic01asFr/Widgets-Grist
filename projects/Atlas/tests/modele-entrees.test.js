@@ -150,7 +150,7 @@ test('le seuil du téléphone suit la largeur du widget : 600 px, dans le modèl
 
 test('à la taille M, le panneau recouvre la carte et le dock se décale à sa droite', () => {
   assert.match(html, /\.module-panel\.open, \.inspector\.open \{ position: absolute; top: 0; bottom: 0; z-index: 25; \}/);
-  assert.match(html, /body:has\(#module-panel\.open\) \.map-controls-dock \{ left: calc\(var\(--module-w\) \+ 10px\)/);
+  assert.match(html, /body:has\(#module-panel\.open:not\(\.module-cede\)\) \.map-controls-dock \{ left: calc\(var\(--module-w\) \+ 10px\)/);
 });
 
 test('la recherche de la barre : une loupe et son texte, sans cadre ni raccourci écrit, jamais sur deux lignes', () => {
@@ -170,4 +170,13 @@ test('à la taille M, ce que le panneau et la fiche recouvrent entre dans la mar
   assert.match(corps, /left: \(m\.left \|\| 0\) \+ recouvre\('module-panel'\), right: \(m\.right \|\| 0\) \+ recouvre\('inspector'\)/);
   const j = app.indexOf('function resizeMapSoon()');
   assert.ok(app.slice(j, j + 900).includes('appliquerMarges()'), 'l’ouverture d’un panneau relance la marge');
+});
+
+test('à la taille M, la fiche ne recouvre ni la boussole ni les pastilles épinglées : ils se posent à sa gauche, le dock s’arrête avant', () => {
+  assert.match(html, /body:has\(#inspector\.open\) \.compass, body:has\(#inspector\.open\) \.dock-epingle \{ right: calc\(var\(--inspector-w\) \+ 16px\); \}/);
+  assert.match(html, /body:has\(#inspector\.open\) \.map-controls-dock \{ max-width: calc\(100% - var\(--inspector-w\) - 92px\); \}/);
+  // Le dock laisse 12 px d'écart à la boussole (54 px + 16 de marge) : 92 px, pas 76.
+  assert.match(html, /\.map-controls-dock \{[^}]*max-width: calc\(100% - 92px\)/);
+  // Une seule feuille à la fois : le module cède à toute fiche qui le recouvrirait, symbolisation comprise.
+  assert.match(app, /\(ficheObjet \|\| recouvre\) && !_moduleImpose/);
 });

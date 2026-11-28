@@ -593,7 +593,7 @@
             position: absolute; top: 10px; left: 10px; /* en haut à gauche ; la boussole est à droite */
             z-index: 9;
             display: flex; align-items: flex-start; justify-content: flex-start;
-            max-width: calc(100% - 76px); /* 10 + 54 (boussole) + 12 */
+            max-width: calc(100% - 92px); /* 10 + 70 (boussole : 54 + 16 de marge) + 12 d'écart */
         }
         .dock-fabs {
             display: none;
@@ -940,7 +940,7 @@
         /* Le dock en deux groupes : la carte (soleil, 2D / 3D, fonds, pastilles publiées) et le travail (contexte, tournée, relevé,
            récit). Plus de rangée qui défile : sur un bureau ou une tablette c'est une pilule qui passe à la ligne ; sur téléphone,
            des tuiles (icône et mot), une rangée par groupe. Le style vient de la maquette « toutes tailles », la structure est celle d'avant. */
-        body.commandes-hote-visibles .map-controls-dock { left: 80px; max-width: calc(100% - 146px); }
+        body.commandes-hote-visibles .map-controls-dock { left: 80px; max-width: calc(100% - 162px); }
         .dock-fabs {
             flex-wrap: wrap; overflow: visible; gap: 4px 8px; padding: 4px; max-width: 100%;
             background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--hairline);
@@ -1923,7 +1923,11 @@
             .module-panel.open, .inspector.open { position: absolute; top: 0; bottom: 0; z-index: 25; }
             .module-panel.open { left: var(--rail-w); box-shadow: 4px 0 14px rgba(20, 24, 40, 0.14); }
             .inspector.open { right: 0; box-shadow: -4px 0 14px rgba(20, 24, 40, 0.14); }
-            body:has(#module-panel.open) .map-controls-dock { left: calc(var(--module-w) + 10px); max-width: calc(100% - var(--module-w) - 76px); }
+            body:has(#module-panel.open:not(.module-cede)) .map-controls-dock { left: calc(var(--module-w) + 10px); max-width: calc(100% - var(--module-w) - 92px); }
+            /* La fiche recouvre le bord droit : la boussole et les pastilles épinglées se posent à sa gauche, et le dock s'arrête avant elles. */
+            body:has(#inspector.open) .compass, body:has(#inspector.open) .dock-epingle { right: calc(var(--inspector-w) + 16px); }
+            body:has(#inspector.open) .map-controls-dock { max-width: calc(100% - var(--inspector-w) - 92px); }
+            body:has(#module-panel.open:not(.module-cede)):has(#inspector.open) .map-controls-dock { max-width: calc(100% - var(--module-w) - var(--inspector-w) - 92px); }
         }
         /* Rail étroit : un widget de 601 à 760 px n'a pas la place des 64 px habituels. */
         @media (min-width: 601px) and (max-width: 760px) { :root { --rail-w: 56px; } .rail-item { font-size: 10px; } }
