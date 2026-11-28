@@ -304,11 +304,11 @@ export function pointAccroche(curseur, geometries, projeter, tolerance = 10) {
   return null;
 }
 
-/** Coordonnées lisibles d'un point : « 43.3049123° N · 5.3947456° E ». */
+/** Coordonnées lisibles d'un point, à quatre décimales (environ 11 m, assez pour se situer) : « 43.3049° N · 5.3947° E ». La valeur écrite garde ses sept décimales. */
 export function libellePoint(geometrie) {
   const [lon, lat] = geometrie?.coordinates || [];
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
   const ns = lat >= 0 ? 'N' : 'S';
   const eo = lon >= 0 ? 'E' : 'O';
-  return `${Math.abs(lat).toFixed(7)}° ${ns} · ${Math.abs(lon).toFixed(7)}° ${eo}`;
+  return `${Math.abs(lat).toFixed(4)}° ${ns} · ${Math.abs(lon).toFixed(4)}° ${eo}`;
 }
