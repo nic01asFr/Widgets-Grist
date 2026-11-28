@@ -1152,11 +1152,18 @@ export function pontFormulaire({
       // Une table liée qui est aussi une couche : la position se pose avant l'envoi, comme celle d'un objet, et vaut plus que
       // ce que le formulaire dirait (elle passe après les champs, la référence après elle).
       if (creation && !creation.cellules) throw new Error('Posez la position avant d’enregistrer');
-      const champs = { ...data, ...(creation?.cellules || {}), [formulaire.via]: rowId };
-      const r = await ecrireLigne(docApi, [['AddRecord', table, null, champs]]);
-      // La position est consommee : « Remplir une autre réponse » rejouerait sinon la meme, sans que la personne
-      // ait rien touche, et poserait un second objet au meme endroit.
+      // La position est PRISE avant l'ecriture, pas apres : deux envois qui se chevauchent (double toucher, moteur
+      // qui rejoue) ne l'utilisent qu'une fois. Elle est rendue si l'ecriture echoue, pour qu'on puisse reessayer.
+      const cellules = creation ? creation.cellules : null;
       if (creation) creation.cellules = null;
+      const champs = { ...data, ...(cellules || {}), [formulaire.via]: rowId };
+      let r;
+      try {
+        r = await ecrireLigne(docApi, [['AddRecord', table, null, champs]]);
+      } catch (e) {
+        if (creation && !creation.cellules) creation.cellules = cellules;
+        throw e;
+      }
       dire('Relevé ajouté', true);
       // L'appelant reçoit la ligne créée et ce qui a été écrit : de quoi
       // retenir une saisie pour la prochaine, et relire ce qui en dépend.
@@ -1179,9 +1186,16 @@ export function pontFormulaire({
       // Une fiche envoyée pendant qu'on retrace n'a pas de forme : refuser,
       // plutôt que de créer un objet sans géométrie.
       if (!creation.cellules) throw new Error('Tracez la forme avant d’enregistrer');
-      const r = await ecrireLigne(docApi, [['AddRecord', table, null, { ...data, ...creation.cellules }]]);
-      // Position consommee (voir plus haut) : un second envoi de la meme fiche doit redemander la forme.
+      // Prise avant l'ecriture, rendue en cas d'echec (voir plus haut).
+      const cellules = creation.cellules;
       creation.cellules = null;
+      let r;
+      try {
+        r = await ecrireLigne(docApi, [['AddRecord', table, null, { ...data, ...cellules }]]);
+      } catch (e) {
+        if (!creation.cellules) creation.cellules = cellules;
+        throw e;
+      }
       const id = Array.isArray(r?.retValues) ? r.retValues[0] : null;
       dire('Objet créé', true);
       if (typeof apresEcriture === 'function') apresEcriture(Number.isInteger(id) ? id : null);
