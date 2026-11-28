@@ -49,3 +49,13 @@ test('l’ordre se règle dans la liste : flèches sur chaque ligne et glisser-d
   assert.match(app, /for \(let k = de; k !== j; k \+= pas\) A\.storyMove\(k, pas\);/);
   assert.match(html, /\.etape-ligne\[draggable=true\] \{ cursor: grab; \}/);
 });
+
+test('la fiche simple d’un objet reste entière dans la carte, comme la bulle configurée (tournée en lecture)', () => {
+  const i = app.indexOf('function showViewFeaturePopup(');
+  const corps = app.slice(i, app.indexOf('\n}\n', i));
+  assert.match(corps, /garderBulleVisible\(fiche\.getElement\(\)\)/);
+  assert.match(corps, /if \(map\.isMoving\(\)\) map\.once\('moveend', garder\)/);
+  const j = app.indexOf('function garderBulleVisible(');
+  assert.ok(app.slice(j, j + 1500).includes("el.querySelector('.atlas-bulle, .atlas-popup')"), 'la fiche simple se raccourcit aussi');
+  assert.match(html, /\.atlas-popup \{ overflow-y: auto;/);
+});

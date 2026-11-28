@@ -12100,7 +12100,8 @@ function garderBulleVisible(el) {
     if (!el || !el.isConnected || !map) return;
     const c = map.getContainer();
     const carte = { largeur: c.clientWidth, hauteur: c.clientHeight };
-    const contenu = el.querySelector('.atlas-bulle');
+    // La bulle configurée et la fiche simple (couche sans bulle) : l'une comme l'autre se raccourcit et défile quand la carte est trop basse.
+    const contenu = el.querySelector('.atlas-bulle, .atlas-popup');
     if (contenu) contenu.style.maxHeight = '';
     // L'objet compte avec sa bulle : recaler la bulle seule poussait l'objet
     // contre le bord de la carte, à moitié caché (constaté le 01/10/2026).
@@ -12334,6 +12335,11 @@ function showViewFeaturePopup(layer, idx, lngLat, featureRendue = null, suite = 
         .setLngLat(coords)
         .setHTML(buildViewPopupHtml(layer, feature, idx))
         .addTo(map);
+    // La fiche entière dans la zone visible, comme la bulle configurée : en suivant une tournée, la caméra centre l'objet et la fiche,
+    // posée sous lui, sortait par le bas. Si la caméra vole encore, on attend son arrivée pour mesurer.
+    const fiche = _viewPopup;
+    const garder = () => { if (_viewPopup === fiche) garderBulleVisible(fiche.getElement()); };
+    if (map.isMoving()) map.once('moveend', garder); else requestAnimationFrame(garder);
 }
 
 function selectInBox(a, b) {
