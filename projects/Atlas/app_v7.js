@@ -16174,7 +16174,7 @@ const A = {
         lieuChoisi();
         map.flyTo({ center: [lng, lat], zoom: 16, duration: 1000 }); renderLieu();
     },
-    setProjectName(v) { STATE.projectName = v; $('project-name').textContent = v || 'Nouveau projet'; markDirty(); },
+    setProjectName(v) { STATE.projectName = v; $('project-name').textContent = v || 'Nouvelle scène'; markDirty(); },
 
     // Couches
     openOSM, runOSM,
