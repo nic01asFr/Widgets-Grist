@@ -22,7 +22,7 @@
  * ce qui a deja ete lu.
  */
 import { chargerMeta, schemaDepuisMeta } from './schema-grist.js?v=20261002b';
-import { lireFormulaires } from './fiche-formulaire.js?v=20261003g';
+import { lireFormulaires } from './fiche-formulaire.js?v=20261128a';
 
 /** Ce que rend la lecture quand il n'y a rien : pas de document, ou un document vide. */
 export function formulairesVides() {
