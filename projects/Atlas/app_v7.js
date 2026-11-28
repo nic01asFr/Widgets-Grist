@@ -87,6 +87,7 @@ import { idLigne, retrouverEntite } from './lib/selection-grist.js?v=20261031a';
 import { creerAccesDalles } from './lib/dalles3d-acces.js?v=20261031a';
 import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=20261128a';
 import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=20261128a';
+import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=20261128a';
 import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=20261003g';
 import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=20261002g';
 import { edgeScrollStep } from './lib/edge-scroll.js?v=20260806a';
@@ -7559,7 +7560,7 @@ function renderFormulaires() {
     }
 
     const couches = STATE.layers.filter((l) => l.sourceTable);
-    let html = `<p class="fm-intro">Ce que l’équipe peut saisir, couche par couche. Un formulaire « sur le terrain » s’ouvre en onglet sur l’objet, en Exploiter.</p>`;
+    let html = `<p class="fm-intro">Ce que l’équipe peut saisir, couche par couche. Un formulaire « sur le terrain » s’ouvre en onglet sur l’objet, en mode ${POSTURES_PUBLIQUES.exploiter}.</p>`;
 
     if (!couches.length) {
         body.innerHTML = html + `<div class="empty" style="margin-top:12px"><div class="ic">${icTrait(IC.formulaire, 40)}</div>
@@ -7672,7 +7673,7 @@ function ligneFormulaire(couche, f, esc, tous = []) {
     const libTerrain = f.surLaCouche ? 'Modifiable sur le terrain' : 'Sur le terrain';
     const bascule = (clic, actif) => `<div class="fm-terrain" role="switch" tabindex="0" aria-checked="${actif}"
             aria-label="${echapper(libTerrain)} : ${echapper(f.titre)}"
-            title="S’ouvre en onglet sur l’objet, en Exploiter"
+            title="S’ouvre en onglet sur l’objet, en mode ${POSTURES_PUBLIQUES.exploiter}"
             onclick="${clic}"
             onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();this.click()}"><div class="toggle ${actif ? 'on' : ''}"></div><span>${libTerrain}</span></div>`;
     // Un formulaire déduit n'existe pas en base, donc ne peut pas être proposé : l'activer l'enregistre d'abord, en un
@@ -10765,7 +10766,7 @@ function boutonNouvelObjet(layer) {
     const propose = creationProposeeEnExploitation(layer);
     const reglage = CONFIG.viewMode ? '' : `<label class="insp-act-reglage">
         <input type="checkbox" ${propose ? 'checked' : ''} onchange="A.setCreationExploiter('${layer.id}', this.checked)">
-        <span>Ajout possible aussi en <b>Exploiter</b>${infoBulle('Les agents peuvent ajouter un objet sur le terrain. Le document décide toujours : sans droit d’écriture sur la table, le bouton n’apparaît pas.')}</span></label>`;
+        <span>Ajout possible aussi en mode <b>${POSTURES_PUBLIQUES.exploiter}</b>${infoBulle('Les agents peuvent ajouter un objet sur le terrain. Le document décide toujours : sans droit d’écriture sur la table, le bouton n’apparaît pas.')}</span></label>`;
     return `<button class="btn btn-soft insp-act" onclick="A.nouvelObjet('${layer.id}')">${icTrait(IC.plus, 16)} Nouvel objet</button>${reglage}`;
 }
 
@@ -13323,7 +13324,7 @@ function enterViewModeOnWriteFail(err) {
     const repli = posturesDisponibles().includes('exploiter') ? 'exploiter' : 'lecture';
     appliquerPosture(repli);
     const msg = err?.message || String(err || '');
-    showToast(`Écriture refusée — passage en ${repli === 'exploiter' ? 'exploitation' : 'lecture'}` + (msg ? ` (${msg})` : ''), 'warning');
+    showToast(`Écriture refusée — passage en mode ${POSTURES_PUBLIQUES[repli]}` + (msg ? ` (${msg})` : ''), 'warning');
     return true;
 }
 
@@ -13822,9 +13823,9 @@ async function cablerMenuPrincipal() {
     marque.setAttribute('tabindex', '0');
     marque.setAttribute('aria-label', 'Menu principal');
     const ouvrir = () => {
-        // En lecture, la barre est retirée et sa bascule avec elle : le menu
-        // offre le retour à l'édition, quand la personne peut écrire.
-        const bascule = CONFIG.viewMode && peutChangerDePosture();
+        // Le choix de posture est dans le menu quelle que soit la posture : la barre peut être retirée (lecture),
+        // et il ne doit exister qu'UN sélecteur, dit pareil partout, dès que la personne peut changer.
+        const bascule = peutChangerDePosture();
         hote.ouvrirMenuPrincipal({
             scene: { nom: STATE.projectName || 'Scène en cours' },
             modifie: dirty,
@@ -18121,7 +18122,7 @@ const A = {
         sym.creation = { ...(sym.creation || {}), exploiter: !!on };
         markDirty(); saveLayerPrefIfSynced(l);
         refreshControlsDock();
-        showToast(on ? 'Les agents pourront ajouter un objet à cette couche, en Exploiter' : 'Ajout d’objet réservé à la préparation', 'info');
+        showToast(on ? 'Les agents pourront ajouter un objet à cette couche, en mode ' + POSTURES_PUBLIQUES.exploiter : 'Ajout d’objet réservé au mode ' + POSTURES_PUBLIQUES.preparer, 'info');
     },
     /** Regrouper les objets proches : réglage par couche, source reconstruite. */
     setGrappes(id, patch) {
