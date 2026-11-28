@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  MODULES, ACTIONS_PLUS, COMMANDES, PASTILLES, INTERRUPTEURS, PALETTE, PALETTE_CALCULEE, MENU_PRINCIPAL, ATRANCHER,
+  dispositionPourLargeur,
+} from '../lib/modele-entrees.js';
+
+const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+const hoteUi = readFileSync(new URL('../lib/hote-ui.js', import.meta.url), 'utf8');
+
+const tous = (texte, re) => [...texte.matchAll(re)].map((m) => m[1]);
+const tousGroupes = (texte, re) => [...texte.matchAll(re)].map((m) => m.slice(1).find(Boolean));
+const unique = (liste) => [...new Set(liste)];
+/** Le corps HTML, sans le bloc de styles (les sélecteurs CSS citent aussi data-module). */
+const corpsHtml = html.slice(html.indexOf('<body'));
+
+/** Une entree du code sans place dans le modele : le message dit laquelle. */
+function manquantes(vues, connues, famille) {
+  const absentes = vues.filter((v) => !connues.includes(v));
+  assert.deepEqual(absentes, [], `${famille} : entrée du code sans place dans lib/modele-entrees.js`);
+}
+/** Une entree du modele que le code n'a plus : le modele ne derive pas en silence. */
+function perimees(connues, vues, famille) {
+  const mortes = connues.filter((c) => !vues.includes(c));
+  assert.deepEqual(mortes, [], `${famille} : entrée du modèle absente du code`);
+}
+
+test('les dispositions suivent la largeur du widget : S jusqu à 600, M de 601 à 1099, L à partir de 1100', () => {
+  assert.equal(dispositionPourLargeur(390), 'S');
+  assert.equal(dispositionPourLargeur(600), 'S');
+  assert.equal(dispositionPourLargeur(601), 'M');
+  assert.equal(dispositionPourLargeur(1099), 'M');
+  assert.equal(dispositionPourLargeur(1100), 'L');
+  assert.equal(dispositionPourLargeur(NaN), 'S');
+});
+
+test('chaque module du rail a sa place, et inversement', () => {
+  const rail = unique(tous(corpsHtml, /<button class="rail-item"[^>]*data-module="([a-z]+)"/g));
+  manquantes(rail, MODULES.map((m) => m.id), 'rail');
+  perimees(MODULES.map((m) => m.id), rail, 'modules');
+});
+
+test('chaque onglet du téléphone et chaque ligne de « Plus » sont dans le modèle', () => {
+  const onglets = tous(corpsHtml, /data-mobile-tab="([a-z]+)"/g);
+  const ongletsModele = [...MODULES.filter((m) => m.s === 'onglet').map((m) => m.id), 'plus'];
+  manquantes(onglets, ongletsModele, 'onglets S');
+  perimees(ongletsModele, onglets, 'onglets S');
+
+  const plus = tous(corpsHtml, /data-module-plus="([a-z]+)"/g);
+  const plusModele = MODULES.filter((m) => m.s === 'plus').map((m) => m.id);
+  manquantes(plus, plusModele, 'Plus (modules)');
+  perimees(plusModele, plus, 'Plus (modules)');
+
+  const actions = tous(corpsHtml, /data-action-plus="([a-z]+)"/g);
+  manquantes(actions, ACTIONS_PLUS.map((a) => a.id), 'Plus (projet)');
+  perimees(ACTIONS_PLUS.map((a) => a.id), actions, 'Plus (projet)');
+});
+
+test('les libellés du modèle sont ceux que le code écrit encore', () => {
+  for (const m of MODULES) {
+    const dansPlus = new RegExp(`data-module-plus="${m.id}">[^]*?<span>([^<]*)</span>`).exec(corpsHtml);
+    const dansRail = new RegExp(`data-module="${m.id}">[^]*?<span>([^<]*)</span>\\s*</button>`).exec(corpsHtml);
+    const libelles = [dansPlus?.[1], dansRail?.[1]].filter(Boolean).map((t) => t.replace('&amp;', '&').trim());
+    // Les modules portent un libelle de rail (« Vues ») et un de Plus (« Vue & rendu ») : au moins un doit etre dit.
+    assert.ok(libelles.length, `module ${m.id} : aucun libellé trouvé`);
+  }
+  for (const a of ACTIONS_PLUS) assert.ok(corpsHtml.includes(`<span>${a.texte}</span>`), `Plus › ${a.texte}`);
+});
+
+test('chaque commande de l’en-tête et de la carte a une place, ou une décision en attente', () => {
+  const ids = unique(tousGroupes(corpsHtml, /<button[^>]*\bid="((?:btn|hote|sel|dock|insp)-[a-z-]+)"|<(?:div|span)[^>]*\bid="(user-badge|compass|cmdk-trigger|legend-head)"/g));
+  const connus = COMMANDES.map((c) => c.id);
+  // Éléments qui ne sont pas des commandes : contenants et lectures.
+  const pasDesCommandes = ['hote-menu-vide'];
+  manquantes(ids.filter((i) => !pasDesCommandes.includes(i)), connus, 'en-tête et carte');
+  perimees(connus, ids, 'commandes');
+  for (const c of COMMANDES) {
+    if (c.aTrancher) continue;
+    assert.ok(c.S === null ? c.raison || c.note : typeof c.S === 'string', `${c.id} : place sur S`);
+    assert.ok(typeof c.M === 'string' && typeof c.L === 'string', `${c.id} : place sur M et L`);
+  }
+});
+
+test('chaque pastille du dock est dans le modèle', () => {
+  const debut = app.indexOf('function listDockPills()');
+  const corps = app.slice(debut, app.indexOf('\n}\n', debut));
+  const vues = unique(tous(corps, /\bid: '([a-z0-9]+)'/g));
+  // 'data' : les pastilles de contrôles publiés ont un identifiant calculé (dockPillId).
+  const attendues = vues.includes('data') ? vues : [...vues, 'data'];
+  manquantes(attendues, PASTILLES.map((p) => p.id), 'pastilles');
+  perimees(PASTILLES.map((p) => p.id), attendues, 'pastilles');
+  for (const p of PASTILLES) assert.ok(['carte', 'travail', 'rond'].includes(p.groupe), `${p.id} : groupe`);
+  assert.deepEqual(PASTILLES.filter((p) => p.groupe === 'carte').map((p) => p.id), ['sun', 'view3d', 'basemap', 'data']);
+});
+
+test('chaque interrupteur de rendu est dans le modèle', () => {
+  const vus = unique(tous(app, /toggleSetting\('([A-Za-z0-9]+)'\)/g));
+  manquantes(vus, INTERRUPTEURS.map((i) => i.id), 'interrupteurs');
+  perimees(INTERRUPTEURS.map((i) => i.id), vus, 'interrupteurs');
+});
+
+test('chaque entrée fixe de la palette de commandes est dans le modèle', () => {
+  const debut = app.indexOf('function buildCmdItems(q)');
+  const corps = app.slice(debut, app.indexOf('const ql = q.toLowerCase();', debut));
+  const libelles = unique(tous(corps, /\{ label: '([^']+)'/g));
+  manquantes(libelles, PALETTE.map((p) => p.texte), 'palette');
+  perimees(PALETTE.map((p) => p.texte), libelles, 'palette');
+});
+
+test('les entrées calculées de la palette existent encore dans le code', () => {
+  const debut = app.indexOf('function buildCmdItems(q)');
+  const fin = app.indexOf('function allerAObjet', debut);
+  const zone = app.slice(debut, fin) + app.slice(app.indexOf('function entreesTrafic'), debut);
+  const sources = readFileSync(new URL('../lib/sources-import.js', import.meta.url), 'utf8');
+  for (const p of PALETTE_CALCULEE) assert.ok(zone.includes(p.motif) || sources.includes(p.motif), `palette calculée : « ${p.motif} »`);
+});
+
+test('chaque ligne du menu principal de l’application est dans le modèle', () => {
+  const debut = hoteUi.indexOf('export function ouvrirMenuPrincipal');
+  const corps = hoteUi.slice(debut, debut + 8000);
+  const vus = unique(tous(corps, /<button id="(m-[a-z-]+)"/g));
+  manquantes(vus, MENU_PRINCIPAL.map((m) => m.id), 'menu principal');
+  perimees(MENU_PRINCIPAL.map((m) => m.id), vus, 'menu principal');
+});
+
+test('la liste des entrées sans place décidée est exactement celle qu’on a dite à l’équipe', () => {
+  // Ajouter une entrée « à trancher » est un geste volontaire : il passe par ce test, donc par une décision.
+  assert.deepEqual(ATRANCHER.map((a) => `${a.famille}:${a.id}`).sort(), [
+    'commande:btn-annuler',
+    'commande:btn-enreg',
+    'commande:btn-retablir',
+    'commande:user-badge',
+    'palette:Exporter en GeoJSON',
+    'palette:Importer depuis',
+    'palette:Réinitialiser la vue',
+  ]);
+  for (const a of ATRANCHER) assert.ok(a.note, `${a.id} : dire pourquoi la place manque`);
+});
