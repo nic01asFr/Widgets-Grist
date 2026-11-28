@@ -76,3 +76,10 @@ test('l’écran de fin a son style : bloc neutre, carte verte avec pastille de 
   const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
   assert.ok(app.includes('class="btn btn-dark" data-fin="encore"'), 'le premier geste est mis en avant');
 });
+
+test('créer un objet en exploitation : la fiche écrit selon la même règle que celle qui l’a ouverte', () => {
+  const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+  assert.match(app, /peutEcrire: \(\) => creationPossible\(layer, contexteCreation\(layer\)\)\.ok,\n\s*signaler: \(msg, ok\) => showToast\(msg, ok \? 'success' : 'error'\),\n\s*apresEcriture: \(rowId\) => \{ apresCreationObjet\(layer, rowId\); \},/);
+  const i = app.indexOf('async enregistrerSaisieObjet()');
+  assert.ok(app.slice(i, i + 700).includes('creationPossible(layer, contexteCreation(layer)).ok'), 'le repli sans moteur suit la même règle');
+});

@@ -11258,7 +11258,9 @@ function renderSaisieObjet() {
                 formulaire,
                 valeurs: {},
                 creation: s.creation,
-                peutEcrire: () => canWrite(CONFIG.viewMode),
+                // Même règle qu'à l'ouverture de la fiche (`creationPossible`) : en exploitation, une couche dont l'auteur propose l'ajout
+                // laisse écrire. Avec `canWrite` seul, la fiche s'ouvrait puis « Envoyer » répondait « Mode lecture ».
+                peutEcrire: () => creationPossible(layer, contexteCreation(layer)).ok,
                 signaler: (msg, ok) => showToast(msg, ok ? 'success' : 'error'),
                 apresEcriture: (rowId) => { apresCreationObjet(layer, rowId); },
             });
@@ -16707,7 +16709,7 @@ const A = {
         const s = _saisieObjet;
         const layer = STATE.layers.find((l) => l.id === s?.layerId);
         if (!layer || !s.geometrie || !s.creation.cellules || s.enCours) return;
-        if (!assertCanWrite('créer un objet')) return;
+        if (!creationPossible(layer, contexteCreation(layer)).ok) { showToast('Mode lecture — créer un objet indisponible', 'warning'); return; }
         const champs = {};
         const nom = $('saisie-nom')?.value?.trim();
         if (nom) champs.nom = nom;
