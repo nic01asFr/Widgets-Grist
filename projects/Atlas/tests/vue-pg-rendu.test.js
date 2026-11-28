@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   htmlBase, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, listerTables,
   htmlCouchesPgPanneau, htmlManquantes,
@@ -273,5 +274,14 @@ describe('tables mémorisées mais introuvables', () => {
   it('un nom hostile est échappé', () => {
     const h = htmlManquantes([{ schema: '"><script>x</script>', table: '<img src=x onerror=1>' }]);
     assert.doesNotMatch(h, /<script>|<img src=x/);
+  });
+});
+
+describe('légende d’une couche PostgreSQL en tuiles', () => {
+  it('liste les catégories depuis les statistiques de la base quand Atlas n’a pas les entités', () => {
+    const src = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+    const i = src.indexOf('function buildLayerLegendHtml');
+    const corps = src.slice(i, i + 1800);
+    assert.match(corps, /valeursDepuisStats\(layer\?\._stats\?\.\[sym\.field\]/, 'sans cela, la légende affiche une pastille unique sous une carte catégorisée');
   });
 });

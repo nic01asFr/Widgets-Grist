@@ -9092,7 +9092,10 @@ function buildLayerLegendHtml(layer) {
 
     if (sym.mode === 'categorized' && sym.field) {
         syncColorCategoriesFromFeatures(layer);
-        const vals = filteredUniqueValues(layer, sym.field, 30);
+        let vals = filteredUniqueValues(layer, sym.field, 30);
+        // Une couche en tuiles n'a pas d'entités : la légende lit alors les statistiques que la base a calculées sur toute la table, comme l'inspecteur (sinon elle
+        // montrait une pastille unique sous une carte catégorisée).
+        if (!vals.length) vals = valeursDepuisStats(layer?._stats?.[sym.field], 30) || [];
         const fieldEsc = escLegend(sym.field);
         if (!vals.length) {
             // `total` et non zéro : sur une couche dont Atlas ne détient pas les
