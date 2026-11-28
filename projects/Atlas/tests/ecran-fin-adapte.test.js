@@ -83,3 +83,13 @@ test('créer un objet en exploitation : la fiche écrit selon la même règle qu
   const i = app.indexOf('async enregistrerSaisieObjet()');
   assert.ok(app.slice(i, i + 700).includes('creationPossible(layer, contexteCreation(layer)).ok'), 'le repli sans moteur suit la même règle');
 });
+
+test('le menu principal de l’application est un panneau ancré sous l’en-tête (maquette « toutes tailles »), avec sa croix', () => {
+  const hote = readFileSync(new URL('../lib/hote-ui.js', import.meta.url), 'utf8');
+  assert.match(hote, /\.hote\.hote-panneau \.hote-boite \{ position: absolute; top: var\(--header-h, 52px\); right: 0; width: min\(320px, 100%\);/);
+  assert.match(hote, /voile\.className = 'hote hote-panneau';/);
+  assert.match(hote, /<h2>Menu principal<\/h2><button type="button" class="hote-fermer" id="m-x" aria-label="Fermer le menu">\$\{IC\.fermer\}/);
+  assert.match(hote, /boite\.querySelector\('#m-x'\)\.onclick = fermer;/);
+  assert.match(hote, /if \(ev\.target === voile\) fermer\(\);/);
+  assert.match(hote, /\.hote-fermer \{ width: 44px; height: 44px;/);
+});

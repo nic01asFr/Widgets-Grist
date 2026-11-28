@@ -37,6 +37,19 @@ const CSS_BRUT = `
   font-family: var(--sans, system-ui, sans-serif); }
 .hote-boite { max-width: 30rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem;
   display: flex; flex-direction: column; gap: 1.1rem; }
+/* Le menu principal : un panneau ancré sous l'en-tête, à droite (maquette « toutes tailles »), sur S, M et L — plus un écran plein
+   centré dans 30 rem. Les écrans de connexion et de choix de scène, eux, gardent le plein écran. */
+.hote.hote-panneau { background: rgba(20, 24, 40, .28); overflow: hidden; }
+.hote.hote-panneau .hote-boite { position: absolute; top: var(--header-h, 52px); right: 0; width: min(320px, 100%); max-width: none;
+  max-height: calc(100% - var(--header-h, 52px)); overflow-y: auto; margin: 0; padding: 4px 14px 14px; gap: .5rem; box-sizing: border-box;
+  background: var(--surface, #fff); color: var(--text, #2D2820); border-radius: 0 0 0 14px; box-shadow: -4px 6px 18px rgba(20, 24, 40, .2); }
+.hote.hote-panneau .hote-marque { display: none; }
+.hote-entete { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 2px; }
+.hote.hote-panneau .hote-entete h2 { font-size: 1.05rem; font-weight: 600; font-family: var(--sans, system-ui, sans-serif); }
+.hote-fermer { width: 44px; height: 44px; margin-right: -10px; display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 50%; color: var(--ink, #1F1B14); cursor: pointer; }
+.hote-fermer:hover { background: var(--surface-muted, rgba(0,0,0,.06)); }
+.hote-fermer:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: -2px; }
 .hote-marque { display: flex; align-items: center; gap: .55rem;
   font-family: var(--serif, Georgia, serif); font-size: 1.35rem;
   color: var(--ink, #1F1B14); margin-bottom: .3rem; }
@@ -214,6 +227,7 @@ const IC = {
   // ses deux traits en croix se lisaient comme un symbole de genre.
   cle: trait('<circle cx="7" cy="12" r="4"/><path d="M11 12h10M15 12v2.5M18 12v3.5"/>'),
   retour: trait('<path d="M19 12H5m6-7-7 7 7 7"/>'),
+  fermer: trait('<path d="M18 6 6 18M6 6l12 12"/>'),
   // Une porte ouverte et une flèche qui en sort : se déconnecter.
   sortie: trait('<path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/>'),
   synchro: trait('<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/>'),
@@ -814,11 +828,14 @@ export function ouvrirMenuPrincipal({
   style.textContent = CSS;
   doc.head.appendChild(style);
   const voile = doc.createElement('div');
-  voile.className = 'hote';
+  voile.className = 'hote hote-panneau';
   voile.innerHTML = '<div class="hote-boite"></div>';
   doc.body.appendChild(voile);
   const boite = voile.querySelector('.hote-boite');
   const fermer = () => { voile.remove(); style.remove(); };
+  // Toucher à côté du panneau, ou Échap, le referme.
+  voile.addEventListener('click', (ev) => { if (ev.target === voile) fermer(); });
+  voile.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermer(); });
 
   const changeable = peutChangerDeScene(caps, config);
   // La synchronisation : ce qui est parti, ce qui attend, ce qui a été refusé. Ni dans un widget (Grist la tient),
@@ -835,6 +852,7 @@ export function ouvrirMenuPrincipal({
     : [];
 
   boite.innerHTML = `${MARQUE}
+    <div class="hote-entete"><h2>Menu principal</h2><button type="button" class="hote-fermer" id="m-x" aria-label="Fermer le menu">${IC.fermer}</button></div>
     ${scene ? `<div class="hote-courante">
       <b>${echapper(scene.nom || 'Scène en cours')}</b>
       ${situation ? `<span>${echapper(situation)}</span>` : ''}
@@ -858,6 +876,7 @@ export function ouvrirMenuPrincipal({
     ${version ? `<p class="hote-version">Version ${echapper(version)}</p>` : ''}`;
 
   boite.querySelector('#m-fermer').onclick = fermer;
+  boite.querySelector('#m-x').onclick = fermer;
 
   const sy = boite.querySelector('#m-synchro');
   if (sy) sy.onclick = async () => {
