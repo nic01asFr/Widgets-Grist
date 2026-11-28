@@ -343,23 +343,25 @@ function heureCourte(d) {
  * enregistrée », « Merci, votre réponse a bien été envoyée » et « Reçue le … » : des mots de questionnaire, pour une correction d'un
  * ouvrage qu'on vient de toucher. Atlas retouche SA copie du rendu, sans toucher au moteur partagé :
  * - le titre dit ce qui s'est passé : « Modifications enregistrées » ;
- * - la phrase par défaut du moteur devient « <objet> · <couche> est à jour » (un message écrit par l'auteur du formulaire reste) ;
+ * - la phrase par défaut du moteur (« Merci, votre réponse a bien été envoyée ») part : l'en-tête de la fiche dit déjà quel objet et quelle
+ *   couche, le titre dit ce qui s'est passé (un message écrit par l'auteur du formulaire reste) ;
  * - le nom du formulaire (« Fiche »), qui répète l'en-tête de la fiche, part ;
  * - « Reçue le 28 novembre à 23 h 01 » devient « Enregistré à 23 h 01 ».
  *
  * @param {{querySelector: (s: string) => any}} racine le conteneur de la fiche
- * @param {{nom?: string, couche?: string, quand?: Date}} [infos]
+ * @param {{quand?: Date}} [infos]
  * @returns {{titre: boolean, message: boolean, entete: boolean, heure: boolean}} ce qui a été retouché
  */
-export function adapterFinModification(racine, { nom = '', couche = '', quand = new Date() } = {}) {
+export function adapterFinModification(racine, { quand = new Date() } = {}) {
   const fait = { titre: false, message: false, entete: false, heure: false };
   if (!racine || typeof racine.querySelector !== 'function') return fait;
   const t = racine.querySelector('.fr-form__success-titre');
   if (t) { t.textContent = 'Modifications enregistrées'; fait.titre = true; }
   const m = racine.querySelector('.fr-alert--success p');
-  if (m && /^Merci, votre réponse a bien été envoyée\.?$/.test(String(m.textContent || '').trim())) {
-    const qui = [String(nom || '').trim(), String(couche || '').trim()].filter(Boolean).join(' · ');
-    m.textContent = `${qui || 'L’objet'} est à jour.`;
+  // La phrase par défaut du moteur ne dit rien de plus que le titre : elle part. Dire l'objet et la couche répéterait l'en-tête de la
+  // fiche, juste au-dessus. Un message écrit par l'auteur du formulaire, lui, reste.
+  if (m && /^Merci, votre réponse a bien été envoyée\.?$/.test(String(m.textContent || '').trim()) && typeof m.remove === 'function') {
+    m.remove();
     fait.message = true;
   }
   const e = racine.querySelector('.fr-form__success-form');

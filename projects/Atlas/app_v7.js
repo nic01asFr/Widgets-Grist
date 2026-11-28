@@ -128,7 +128,7 @@ import {
   creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint, adapterEcranDeFin, adapterFinModification,
   formeValidee, libelleMesures, pointAccroche, actionInverse,
   modificationPossible, aDesAltitudes, ligneDepuisTable, cellulesDeLigne, decisionModification, actionModification,
-} from './lib/saisie-objet.js?v=20261128b';
+} from './lib/saisie-objet.js?v=20261128c';
 import {
   colonnesGeometrie,
   nomsColonnesGeometrie,
@@ -10556,7 +10556,7 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
  */
 function finCorrectionObjet(hote, layer, props, { enfile = false } = {}) {
     if (!hote?.isConnected || enfile) return;
-    adapterFinModification(hote, { nom: nomObjet(props || {}) || '', couche: layer?.name || '' });
+    adapterFinModification(hote);
     const fin = hote.querySelector('.fr-form__success');
     if (!fin || fin.querySelector('.fin-gestes')) return;
     const gestes = document.createElement('div');

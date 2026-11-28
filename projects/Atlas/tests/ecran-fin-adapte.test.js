@@ -24,7 +24,7 @@ import { adapterFinModification } from '../lib/saisie-objet.js';
 
 function fauxModif({ message = 'Merci, votre réponse a bien été envoyée.' } = {}) {
   const titre = { textContent: 'Votre réponse est enregistrée' };
-  const msg = { textContent: message };
+  const msg = { textContent: message, retire: false, remove() { this.retire = true; } };
   const entete = { retire: false, remove() { this.retire = true; } };
   const quand = { textContent: 'Reçue le 28 novembre 2026 à 23 h 01.' };
   const table = { '.fr-form__success-titre': titre, '.fr-alert--success p': msg, '.fr-form__success-form': entete, '.fr-form__success-quand': quand };
@@ -33,22 +33,21 @@ function fauxModif({ message = 'Merci, votre réponse a bien été envoyée.' } 
 
 test('la correction d’un objet dit ce qui s’est passé, au lieu des mots d’un questionnaire', () => {
   const f = fauxModif();
-  const fait = adapterFinModification(f.racine, { nom: 'Lampadaire A', couche: 'Ouvrages', quand: new Date(2026, 10, 28, 23, 1) });
+  const fait = adapterFinModification(f.racine, { quand: new Date(2026, 10, 28, 23, 1) });
   assert.deepEqual(fait, { titre: true, message: true, entete: true, heure: true });
   assert.equal(f.titre.textContent, 'Modifications enregistrées');
-  assert.equal(f.msg.textContent, 'Lampadaire A · Ouvrages est à jour.');
+  // L'en-tête de la fiche dit déjà l'objet et la couche : la phrase par défaut du moteur part, sans les répéter.
+  assert.equal(f.msg.retire, true);
   assert.equal(f.entete.retire, true);
   assert.equal(f.quand.textContent, 'Enregistré à 23 h 01.');
 });
 
-test('le message écrit par l’auteur du formulaire reste ; sans nom, « L’objet est à jour »', () => {
+test('le message écrit par l’auteur du formulaire reste', () => {
   const f = fauxModif({ message: 'Merci pour votre contribution !' });
-  adapterFinModification(f.racine, { nom: 'X', couche: 'Y', quand: new Date(2026, 10, 28, 9, 5) });
+  adapterFinModification(f.racine, { quand: new Date(2026, 10, 28, 9, 5) });
+  assert.equal(f.msg.retire, false);
   assert.equal(f.msg.textContent, 'Merci pour votre contribution !');
   assert.equal(f.quand.textContent, 'Enregistré à 9 h 05.');
-  const g = fauxModif();
-  adapterFinModification(g.racine, { quand: new Date(2026, 10, 28, 9, 5) });
-  assert.equal(g.msg.textContent, 'L’objet est à jour.');
 });
 
 test('sans écran de fin dans le conteneur, rien n’est touché', () => {
@@ -63,14 +62,14 @@ test('la fiche d’un objet corrigé branche l’écran de fin retouché et ses 
   assert.match(app, /window\.FormEngine\.mount\(bloc, formDef, pont\);/);
   const i = app.indexOf('function finCorrectionObjet(');
   const corps = app.slice(i, app.indexOf('\n}\n', i));
-  assert.match(corps, /adapterFinModification\(hote, \{ nom: nomObjet\(props \|\| \{\}\) \|\| '', couche: layer\?\.name \|\| '' \}\)/);
+  assert.match(corps, /adapterFinModification\(hote\);/);
   assert.ok(corps.includes('data-fin="encore"') && corps.includes('data-fin="fermer"'));
 });
 
 test('l’écran de fin a son style : bloc neutre, carte verte avec pastille de validation, titre en encre, détail lisible', () => {
   const css = readFileSync(new URL('../lib/formulaire-atlas.css', import.meta.url), 'utf8');
   assert.match(css, /#insp-body \.fr-form__success \{[^}]*background: none;[^}]*color: var\(--ink\);/s);
-  assert.match(css, /#insp-body \.fr-form__success \.fr-alert--success::before \{\s*content: '\2713';/);
+  assert.match(css, /#insp-body \.fr-form__success \.fr-alert--success::before \{\s*content: '\\2713';/);
   assert.match(css, /\.fr-form__success-titre \{[^}]*color: var\(--ink\);/s);
   // L'ancienne règle teintait tout le bloc en vert, texte compris : plus de `.fr-form__success` dans la règle verte d'origine.
   assert.ok(!/#insp-body \.fr-alert--success,\s*#insp-body \.fr-form__success \{/.test(css));
