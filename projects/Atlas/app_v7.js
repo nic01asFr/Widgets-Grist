@@ -6122,12 +6122,11 @@ function renderLayersPanel(mode) {
         wireDrop();
         return;
     }
-    const allVis = STATE.layers.every((l) => l.visible !== false);
     body.innerHTML = `
         <div class="layer-bulk">
             <span class="layer-bulk-compte">${STATE.layers.length} couche${STATE.layers.length > 1 ? 's' : ''}</span>
-            <button type="button" class="btn-lien" ${allVis ? 'aria-pressed="true"' : ''} onclick="A.toggleAllLayers(true)">Tout afficher</button>
-            <button type="button" class="btn-lien" ${!STATE.layers.some((l) => l.visible !== false) ? 'aria-pressed="true"' : ''} onclick="A.toggleAllLayers(false)">Tout masquer</button>
+            <button type="button" class="btn-lien" onclick="A.toggleAllLayers(true)">Tout afficher</button>
+            <button type="button" class="btn-lien" onclick="A.toggleAllLayers(false)">Tout masquer</button>
         </div>
         <div class="layer-list">
             ${displayOrder(STATE.layers).map((l) => {
@@ -7192,6 +7191,9 @@ async function persistScenePrefs() {
     }
 }
 
+/** Ce que fait chaque interrupteur de contrôle, dit sur chaque ligne plutôt que dans une bulle d'aide. */
+const TEXTE_PUBLIE_PASTILLE = 'Publie une pastille pour les lecteurs.';
+
 function renderEnvControlsSection() {
     const list = STATE.viewerControls || createDefaultViewerControls();
     const esc = (s) => String(s).replace(/'/g, "\\'");
@@ -7216,6 +7218,7 @@ function renderEnvControlsSection() {
                 <span class="tlabel">${echapper(vc.label)}</span>
                 <div class="toggle ${on ? 'on' : ''}" onclick="A.setViewerExposed('${chaineJs(vc.id)}', ${!on})" role="switch" tabindex="0" aria-checked="${on}" aria-label="Exposer ${echapper(vc.label || vc.id)} en lecture" title="Visible en lecture"></div>
             </div>
+            <div class="layer-meta ctl-publie">${TEXTE_PUBLIE_PASTILLE}</div>
             ${sub}
         </div>`;
     }).join('');
@@ -7245,6 +7248,7 @@ function renderDataControlRow(layer, field, type, c, profil) {
                 <span class="ctl-type">${controlTypeLabel(typeActuel).toLowerCase()}</span>${sim}</span>
             <div class="toggle ${active ? 'on' : ''}" onclick="A.toggleControl('${chaineJs(layer.id)}','${chaineJs(field)}','${typeActuel}')" role="switch" tabindex="0" aria-checked="${active}" aria-label="Publier le contrôle ${escapeHtml(field)}" title="Afficher en lecture"></div>
         </div>
+        <div class="layer-meta ctl-publie">${TEXTE_PUBLIE_PASTILLE}</div>
         <div class="control-variant-row">
             <select id="${idVar}" class="input control-variant-select" aria-label="Type de contrôle" onchange="A.setControlVariant('${chaineJs(layer.id)}','${chaineJs(field)}',this.value)">
                 ${options}
