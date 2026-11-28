@@ -125,10 +125,10 @@ import {
   phraseAjoutChamp, phraseReleveLie, messageRefusChamp, SOURCES_PAR_GEOMETRIE, libelleSource, sourcesRetenues, indexDatePrincipale, champSymbolisable,
 } from './lib/champ-formulaire.js?v=20261004a';
 import {
-  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint, adapterEcranDeFin,
+  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint, adapterEcranDeFin, adapterFinModification,
   formeValidee, libelleMesures, pointAccroche, actionInverse,
   modificationPossible, aDesAltitudes, ligneDepuisTable, cellulesDeLigne, decisionModification, actionModification,
-} from './lib/saisie-objet.js?v=20261128a';
+} from './lib/saisie-objet.js?v=20261128b';
 import {
   colonnesGeometrie,
   nomsColonnesGeometrie,
@@ -10480,8 +10480,7 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
             notePrerempli.textContent = phrasePreremplis(preremplis);
             bloc.before(notePrerempli);
         }
-        window.FormEngine.mount(bloc, formDef,
-            pontFormulaire({
+        const pont = pontFormulaire({
                 couche: layer,
                 rowId,
                 docApi: grist.docApi,
@@ -10519,7 +10518,10 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
                         // En silence : « Relevé ajouté » suffit à l'écran.
                         if (isLinkedTableLayer(layer)) relireCouche(layer, lignesSelectionnees(layer)).catch(() => {});
                     },
-            }));
+            });
+        // La correction d'un objet existant : un écran de fin à la mesure de ce qu'on vient de faire, et la suite à portée.
+        if (formulaire.surLaCouche) pont.surEnvoi = ({ enfile } = {}) => finCorrectionObjet(hote, layer, props, { enfile });
+        window.FormEngine.mount(bloc, formDef, pont);
     };
     const echec = (e) => {
         console.error('[Atlas formulaire] mount', e);
@@ -10545,6 +10547,29 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
     } catch (e) {
         echec(e);
     }
+}
+
+/**
+ * Après la correction d'un objet : l'écran de fin du moteur est retouché (`adapterFinModification`) et deux gestes se posent dessous —
+ * corriger encore (la fiche se remonte avec les valeurs à jour) ou refermer la fiche. Hors terrain, la sélection reste : on peut aussi
+ * passer à l'objet suivant avec la barre de sélection.
+ */
+function finCorrectionObjet(hote, layer, props, { enfile = false } = {}) {
+    if (!hote?.isConnected || enfile) return;
+    adapterFinModification(hote, { nom: nomObjet(props || {}) || '', couche: layer?.name || '' });
+    const fin = hote.querySelector('.fr-form__success');
+    if (!fin || fin.querySelector('.fin-gestes')) return;
+    const gestes = document.createElement('div');
+    gestes.className = 'fin-gestes';
+    gestes.innerHTML = '<button type="button" class="btn btn-soft" data-fin="encore">Modifier encore</button>'
+        + '<button type="button" class="btn btn-soft" data-fin="fermer">Fermer la fiche</button>';
+    gestes.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-fin]');
+        if (!b) return;
+        if (b.dataset.fin === 'fermer') closeInspectorByUser();
+        else renderObjectInspector();
+    });
+    fin.appendChild(gestes);
 }
 
 /**

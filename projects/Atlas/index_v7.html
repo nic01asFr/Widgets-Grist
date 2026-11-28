@@ -577,6 +577,9 @@
 
         /* Récit : la liste des étapes est une liste (un rang, un titre), l'édition d'UNE étape a son propre éditeur — dans le panneau de
            droite en L, sous la ligne choisie en S et en M. Un titre ne se lisait plus, tronqué dans un champ de 130 px. */
+        /* Fin d'une correction d'objet : les deux gestes qui suivent, côte à côte, sans coller au message. */
+        .fin-gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .fin-gestes .btn { flex: 1 1 auto; }
         .etape-liste { display: flex; flex-direction: column; gap: 2px; }
         .etape-ligne { display: flex; align-items: center; gap: 4px; border-radius: 10px; border: 1px solid transparent; }
         .etape-ligne:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }

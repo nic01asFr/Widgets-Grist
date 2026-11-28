@@ -331,3 +331,41 @@ export function adapterEcranDeFin(racine, { titre = 'Objet créé' } = {}) {
   if (suite && typeof suite.remove === 'function') { suite.remove(); fait.bouton = true; }
   return fait;
 }
+
+/** « 23 h 01 » : l'heure de l'appareil, sans secondes. */
+function heureCourte(d) {
+  if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+  return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/**
+ * L'écran de fin quand on CORRIGE un objet existant (fiche de terrain, posture Relever). Le moteur dit « Fiche », « Votre réponse est
+ * enregistrée », « Merci, votre réponse a bien été envoyée » et « Reçue le … » : des mots de questionnaire, pour une correction d'un
+ * ouvrage qu'on vient de toucher. Atlas retouche SA copie du rendu, sans toucher au moteur partagé :
+ * - le titre dit ce qui s'est passé : « Modifications enregistrées » ;
+ * - la phrase par défaut du moteur devient « <objet> · <couche> est à jour » (un message écrit par l'auteur du formulaire reste) ;
+ * - le nom du formulaire (« Fiche »), qui répète l'en-tête de la fiche, part ;
+ * - « Reçue le 28 novembre à 23 h 01 » devient « Enregistré à 23 h 01 ».
+ *
+ * @param {{querySelector: (s: string) => any}} racine le conteneur de la fiche
+ * @param {{nom?: string, couche?: string, quand?: Date}} [infos]
+ * @returns {{titre: boolean, message: boolean, entete: boolean, heure: boolean}} ce qui a été retouché
+ */
+export function adapterFinModification(racine, { nom = '', couche = '', quand = new Date() } = {}) {
+  const fait = { titre: false, message: false, entete: false, heure: false };
+  if (!racine || typeof racine.querySelector !== 'function') return fait;
+  const t = racine.querySelector('.fr-form__success-titre');
+  if (t) { t.textContent = 'Modifications enregistrées'; fait.titre = true; }
+  const m = racine.querySelector('.fr-alert--success p');
+  if (m && /^Merci, votre réponse a bien été envoyée\.?$/.test(String(m.textContent || '').trim())) {
+    const qui = [String(nom || '').trim(), String(couche || '').trim()].filter(Boolean).join(' · ');
+    m.textContent = `${qui || 'L’objet'} est à jour.`;
+    fait.message = true;
+  }
+  const e = racine.querySelector('.fr-form__success-form');
+  if (e && typeof e.remove === 'function') { e.remove(); fait.entete = true; }
+  const q = racine.querySelector('.fr-form__success-quand');
+  const h = heureCourte(quand);
+  if (q && h) { q.textContent = `Enregistré à ${h}.`; fait.heure = true; }
+  return fait;
+}
