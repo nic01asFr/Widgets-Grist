@@ -106,5 +106,12 @@ export function creerRetour({
     return decision;
   }
 
-  return { armer, surRetour, get sentinelle() { return sentinelle; } };
+  /**
+   * A appeler sur un GESTE de la personne (relachement du doigt, clic, touche). Chromium saute au retour les
+   * entrees d'historique ajoutees sans geste (« history manipulation intervention ») : une sentinelle posee
+   * au demarrage, ou apres un retour, ne protege rien. On la repose donc au geste suivant, si elle manque.
+   */
+  function surGeste() { return armer(); }
+
+  return { armer, surGeste, surRetour, get sentinelle() { return sentinelle; } };
 }

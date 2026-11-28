@@ -13913,16 +13913,30 @@ function fermablesRetour() {
  */
 function brancherRetourAndroid() {
     if (_retour || !estApplicationNative()) return;
+    const appPlugin = window.Capacitor?.Plugins?.App;
+    const parPlugin = typeof appPlugin?.addListener === 'function';
     _retour = creerRetour({
         fermables: fermablesRetour,
         fermer: async (id) => (await fermablesRetour().find((f) => f.id === id)?.fermer()) !== false,
         avertir: () => showToast('Appuyez encore pour quitter', 'info'),
-        pousserSentinelle: () => history.pushState({ atlasRetour: true }, ''),
+        // Avec le plugin natif, aucune entrée d'historique : l'événement de retour est reçu directement.
+        pousserSentinelle: () => { if (!parPlugin) history.pushState({ atlasRetour: true }, ''); },
+        quitter: () => { if (parPlugin && typeof appPlugin.exitApp === 'function') appPlugin.exitApp(); },
     });
+    const surRetour = () => { _retour.surRetour().catch((e) => console.warn('[Atlas] retour :', e)); };
+    if (parPlugin) {
+        appPlugin.addListener('backButton', surRetour);
+        return;
+    }
+    // Sans plugin : l'historique. Une entrée posée sans geste est sautée au retour (Chromium) : on la pose
+    // au premier geste, et on la repose au geste suivant chaque fois qu'un retour l'a consommée.
     history.replaceState({ atlasBase: true }, '');
-    window.addEventListener('popstate', () => { _retour.surRetour().catch((e) => console.warn('[Atlas] retour :', e)); });
-    _retour.armer();
+    window.addEventListener('popstate', surRetour);
+    for (const evenement of ['pointerup', 'click', 'keydown']) {
+        document.addEventListener(evenement, () => _retour.surGeste(), true);
+    }
 }
+
 
 function wireMobileNav() {
     document.querySelectorAll('#mobile-nav [data-mobile-tab]').forEach((btn) => {
