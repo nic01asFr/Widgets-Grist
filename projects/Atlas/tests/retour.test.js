@@ -168,3 +168,9 @@ test("les menus se ferment avant les panneaux, et la fiche en dernier", () => {
   assert.ok(ordre.indexOf('saisie') < ordre.indexOf('module'));
   assert.equal(ordre.at(-1), 'fiche');
 });
+
+test("l'enveloppe native embarque le plugin @capacitor/app, aligne sur @capacitor/core 6", () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../../packages/atlas-app/package.json', import.meta.url), 'utf8'));
+  assert.match(pkg.dependencies['@capacitor/app'], /^\^6\./);
+  assert.match(pkg.dependencies['@capacitor/core'], /^\^6\./);
+});
