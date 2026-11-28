@@ -10561,7 +10561,7 @@ function finCorrectionObjet(hote, layer, props, { enfile = false } = {}) {
     if (!fin || fin.querySelector('.fin-gestes')) return;
     const gestes = document.createElement('div');
     gestes.className = 'fin-gestes';
-    gestes.innerHTML = '<button type="button" class="btn btn-soft" data-fin="encore">Modifier encore</button>'
+    gestes.innerHTML = '<button type="button" class="btn btn-dark" data-fin="encore">Modifier encore</button>'
         + '<button type="button" class="btn btn-soft" data-fin="fermer">Fermer la fiche</button>';
     gestes.addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-fin]');

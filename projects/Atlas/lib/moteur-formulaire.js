@@ -49,7 +49,7 @@ export const NOM_META = 'atlas-moteur-formulaire';
  * que dans un document Grist : elle se charge avec le moteur, plus en <head>, ou elle
  * bloquait l'affichage de toutes les pages.
  */
-export const URL_FEUILLE = new URL('./formulaire-atlas.css?v=20261003h', import.meta.url).href;
+export const URL_FEUILLE = new URL('./formulaire-atlas.css?v=20261128a', import.meta.url).href;
 
 /** Le moteur est-il deja la ? Meme critere que `moteurDisponible()` de `fiche-formulaire.js`. */
 export function moteurPresent(portee = globalThis) {

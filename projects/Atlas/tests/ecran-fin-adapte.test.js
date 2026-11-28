@@ -66,3 +66,14 @@ test('la fiche d’un objet corrigé branche l’écran de fin retouché et ses 
   assert.match(corps, /adapterFinModification\(hote, \{ nom: nomObjet\(props \|\| \{\}\) \|\| '', couche: layer\?\.name \|\| '' \}\)/);
   assert.ok(corps.includes('data-fin="encore"') && corps.includes('data-fin="fermer"'));
 });
+
+test('l’écran de fin a son style : bloc neutre, carte verte avec pastille de validation, titre en encre, détail lisible', () => {
+  const css = readFileSync(new URL('../lib/formulaire-atlas.css', import.meta.url), 'utf8');
+  assert.match(css, /#insp-body \.fr-form__success \{[^}]*background: none;[^}]*color: var\(--ink\);/s);
+  assert.match(css, /#insp-body \.fr-form__success \.fr-alert--success::before \{\s*content: '\2713';/);
+  assert.match(css, /\.fr-form__success-titre \{[^}]*color: var\(--ink\);/s);
+  // L'ancienne règle teintait tout le bloc en vert, texte compris : plus de `.fr-form__success` dans la règle verte d'origine.
+  assert.ok(!/#insp-body \.fr-alert--success,\s*#insp-body \.fr-form__success \{/.test(css));
+  const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+  assert.ok(app.includes('class="btn btn-dark" data-fin="encore"'), 'le premier geste est mis en avant');
+});
