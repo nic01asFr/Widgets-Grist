@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { groupeDePastille, GROUPES_DOCK, PASTILLES } from '../lib/modele-entrees.js';
+
+const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
+
+test('le groupe d’une pastille : la carte règle, le travail agit', () => {
+  assert.equal(groupeDePastille({ kind: 'sun' }), 'carte');
+  assert.equal(groupeDePastille({ kind: 'env' }), 'carte');
+  assert.equal(groupeDePastille({ kind: 'data' }), 'carte');
+  for (const kind of ['action', 'releve', 'contexte', 'tournee']) assert.equal(groupeDePastille({ kind }), 'travail');
+  assert.deepEqual([...GROUPES_DOCK], ['carte', 'travail']);
+});
+
+test('le modèle et le code donnent le même groupe à chaque pastille', () => {
+  const kindDe = { sun: 'sun', view3d: 'env', basemap: 'env', data: 'data', contexte: 'contexte', tournee: 'tournee', releve: 'releve', recit: 'action' };
+  for (const p of PASTILLES.filter((x) => x.groupe !== 'rond')) assert.equal(groupeDePastille({ kind: kindDe[p.id] }), p.groupe, p.id);
+});
+
+test('le dock rend deux groupes, sans séparateur ni rangée qui défile', () => {
+  const i = app.indexOf('function refreshControlsDock()');
+  const corps = app.slice(i, app.indexOf('\n}\n', i));
+  assert.ok(corps.includes('GROUPES_DOCK'));
+  assert.ok(corps.includes('class="dock-gp"'));
+  assert.ok(!corps.includes('dock-sep'), 'plus de séparateur : les groupes font le travail');
+});
+
+test('chaque pastille réglable porte un nom court, et le contexte et la tournée disent leur valeur', () => {
+  const i = app.indexOf('function listDockPills()');
+  const corps = app.slice(i, app.indexOf('\nfunction basemapChoicesForDock', i));
+  for (const nom of ["label: 'Soleil', court: 'Soleil'", "label: '2D / 3D', court: '2D / 3D'", "label: 'Fonds', court: 'Fonds'"]) assert.ok(corps.includes(nom), nom);
+  assert.match(corps, /valeur: courant \? courant\.titre : ''/);
+  assert.match(corps, /valeur: av \?/);
+});
+
+test('sur téléphone les pastilles sont des tuiles : une rangée par groupe, le mot court, la valeur dessous', () => {
+  assert.match(html, /body\.mobile-layout \.dock-gp \{ display: grid; grid-template-columns: repeat\(var\(--n, 4\)/);
+  assert.match(html, /body\.mobile-layout \.dock-fab-lib \.lg \{ display: none; \}/);
+  assert.match(html, /body\.mobile-layout \.dock-fab-val \{ display: block;/);
+  assert.ok(!html.includes('.dock-fabs { max-width: calc(100cqw - 98px)'), 'la rangée qui défile est retirée');
+});
+
+test('le dock est en haut à gauche, la boussole à droite : la barre de sélection se pose dessous, aussi sur téléphone', () => {
+  assert.match(html, /\.map-controls-dock \{\s*position: absolute; top: 10px; left: 10px;/);
+  assert.match(html, /body\.mobile-layout:has\(\.map-controls-dock\.has-pills\) \.selection-bar\.open \{ top: var\(--sel-top, 78px\); \}/);
+});

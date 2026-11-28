@@ -588,10 +588,10 @@
 
         /* Dock contrôles — ancré à gauche de la boussole (gap 12px) */
         .map-controls-dock {
-            position: absolute; top: 16px; right: 82px; /* 16 + 54 + 12 */
+            position: absolute; top: 10px; left: 10px; /* en haut à gauche ; la boussole est à droite */
             z-index: 9;
-            display: flex; align-items: center; justify-content: flex-end;
-            max-width: calc(100% - 98px);
+            display: flex; align-items: flex-start; justify-content: flex-start;
+            max-width: calc(100% - 76px); /* 10 + 54 (boussole) + 12 */
         }
         .dock-fabs {
             display: none;
@@ -935,6 +935,29 @@
            d'écran (`title`, `aria-label`), pas dans une forme ovale qui détonnait à côté des autres. */
         .dock-fab-lib { display: none; }
         .dock-sep { width: 1px; height: 26px; flex: 0 0 auto; margin: 0 2px; background: var(--hairline-strong); }
+        /* Le dock en deux groupes : la carte (soleil, 2D / 3D, fonds, pastilles publiées) et le travail (contexte, tournée, relevé,
+           récit). Plus de rangée qui défile : sur un bureau ou une tablette c'est une pilule qui passe à la ligne ; sur téléphone,
+           des tuiles (icône et mot), une rangée par groupe. Le style vient de la maquette « toutes tailles », la structure est celle d'avant. */
+        body.commandes-hote-visibles .map-controls-dock { left: 80px; max-width: calc(100% - 146px); }
+        .dock-fabs {
+            flex-wrap: wrap; overflow: visible; gap: 4px 8px; padding: 4px; max-width: 100%;
+            background: color-mix(in srgb, var(--surface) 95%, transparent); border: 1px solid var(--hairline);
+            border-radius: 22px; box-shadow: 0 2px 8px rgba(30, 20, 10, 0.15);
+            -webkit-mask-image: none; mask-image: none;
+        }
+        .map-controls-dock.collapsed::before, .map-controls-dock.collapsed::after { display: none; }
+        .dock-gp { display: flex; gap: 2px; }
+        .dock-gp + .dock-gp { padding-left: 8px; border-left: 1px solid var(--hairline-strong); }
+        .map-controls-dock .dock-fab.avec-lib {
+            width: auto; height: auto; min-height: 44px; padding: 0 12px; gap: 6px; border-radius: 999px;
+            background: transparent; border: 0; box-shadow: none; color: var(--ink);
+        }
+        .map-controls-dock .dock-fab.avec-lib:hover { background: var(--surface-muted); }
+        .map-controls-dock .dock-fab.avec-lib.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); transform: none; box-shadow: none; }
+        .map-controls-dock .dock-fab.avec-lib.alerte { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); }
+        .dock-fab-lib { display: inline-flex; font-size: 13px; font-weight: 500; line-height: 1.15; white-space: nowrap; color: inherit; }
+        .dock-fab-lib .ct, .dock-fab-val { display: none; }
+        @media (pointer: fine) { .map-controls-dock .dock-fab.avec-lib { min-height: 34px; } }
         /* Contenu des panneaux : pas de carte beige dans la capsule blanche. */
         .dock-slot-data .dock-slot-body { background: transparent; border: none; padding: 0 0 9px; }
         .dock-slot-data .cats { background: none; border: none; padding: 0; }
@@ -1017,7 +1040,7 @@
         /* `--sel-top` : le bas du dock, mesuré (`placerBarreSelection`) ; 82 px, la rangée de pastilles, tant qu'il n'est pas lu. */
         body:not(.mobile-layout):has(.map-controls-dock.has-pills) .selection-bar.open { top: var(--sel-top, 82px); }
         /* Téléphone : la règle d'avant, la barre se décale sous le dock quand son panneau est ouvert. */
-        body.mobile-layout:has(.map-controls-dock:not(.collapsed)) .selection-bar.open { top: 78px; }
+        body.mobile-layout:has(.map-controls-dock.has-pills) .selection-bar.open { top: var(--sel-top, 78px); }
         .selection-bar.sel-seule { display: none !important; }
         .selection-bar > * { white-space: nowrap; flex-shrink: 0; }
         .selection-bar.open { display: flex; }
@@ -2001,8 +2024,17 @@
             /* La rangée de pastilles prend toute la largeur que la carte lui laisse : de 16 px du bord gauche à la boussole (82 px + marge). Elle ne se
                limite plus à 240 px — sur un grand téléphone ou une tablette en portrait, elle laissait un vide à gauche et rognait ses pastilles.
                Quand la colonne de boutons de l'hôte est affichée à gauche (application, barre retirée), elle lui laisse 66 px de plus (sa colonne, 54 px, et un espace). */
-            body.mobile-layout .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 98px); }
-            body.mobile-layout.commandes-hote-visibles .map-controls-dock.collapsed .dock-fabs { max-width: calc(100cqw - 164px); }
+            /* Téléphone : des tuiles (icône et mot court), une rangée par groupe, sur toute la largeur que la boussole laisse. */
+            body.mobile-layout .map-controls-dock { right: 76px; max-width: none; }
+            body.mobile-layout.commandes-hote-visibles .map-controls-dock { left: 80px; right: 76px; max-width: none; }
+            body.mobile-layout .map-controls-dock.collapsed .dock-fabs { width: 100%; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 4px 4px 5px; border-radius: 16px; }
+            body.mobile-layout .dock-gp { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2px; }
+            body.mobile-layout .dock-gp + .dock-gp { padding: 4px 0 0; margin-top: 4px; border-left: 0; border-top: 1px solid var(--hairline-strong); }
+            body.mobile-layout .map-controls-dock .dock-fab.avec-lib { flex-direction: column; justify-content: center; gap: 2px; padding: 4px 2px; min-height: 50px; border-radius: 12px; min-width: 0; }
+            body.mobile-layout .dock-fab-lib { font-size: 11.5px; text-align: center; white-space: normal; }
+            body.mobile-layout .dock-fab-lib .lg { display: none; }
+            body.mobile-layout .dock-fab-lib .ct { display: inline; }
+            body.mobile-layout .dock-fab-val { display: block; font-size: 10.5px; opacity: 0.75; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             body.mobile-layout .map-frame { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
             /* LA pile du bas, en un seul endroit. `--pile-socle` : ce qui est sous la carte (barre d'onglets en édition, presque
                rien en lecture) ; `--pile-bas` : le premier étage libre AU-DESSUS de l'attribution (OpenStreetMap, que la

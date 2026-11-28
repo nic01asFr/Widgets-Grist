@@ -114,6 +114,18 @@ export const PASTILLES = Object.freeze([
     note: 'Bouton rond de la carte (contre la boussole), seulement si la localisation est utilisable.' },
 ]);
 
+/** Les groupes du dock, dans l'ordre de l'ecran. */
+export const GROUPES_DOCK = Object.freeze(['carte', 'travail']);
+
+/**
+ * Le groupe d'une pastille du code (`kind` de `listDockPills`) : les reglages de la carte (soleil, 2D / 3D, fonds, controles
+ * publies) font « carte » ; ce qui agit (recit, releve, contexte, tournee) fait « travail ».
+ */
+export function groupeDePastille(pastille) {
+  const kind = pastille?.kind;
+  return kind === 'sun' || kind === 'env' || kind === 'data' ? 'carte' : 'travail';
+}
+
 /** Les interrupteurs de rendu (`A.toggleSetting`) : module Vue & rendu, et pastille Soleil pour les ombres. */
 export const INTERRUPTEURS = Object.freeze([
   { id: 'buildings3D', texte: 'Bâti du fond de carte', module: 'vues' },

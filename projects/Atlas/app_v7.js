@@ -88,6 +88,7 @@ import { creerAccesDalles } from './lib/dalles3d-acces.js?v=20261031a';
 import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=20261128a';
 import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=20261128a';
 import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=20261128a';
+import { groupeDePastille, GROUPES_DOCK } from './lib/modele-entrees.js?v=20261128c';
 import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=20261003g';
 import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=20261002g';
 import { edgeScrollStep } from './lib/edge-scroll.js?v=20260806a';
@@ -6744,7 +6745,7 @@ function listDockPills() {
     // leur module dans le rail lateral. La pastille dit ce que le LECTEUR
     // verra ; c'est bien ce que le libelle promet sous chaque interrupteur.
     if (getViewerControl(vcs, 'sun')?.exposed) {
-        pills.push({ id: 'sun', kind: 'sun', icon: icTrait(IC.soleil, 16), label: 'Soleil' });
+        pills.push({ id: 'sun', kind: 'sun', icon: icTrait(IC.soleil, 16), label: 'Soleil', court: 'Soleil' });
     }
     // Le recit ne se lance que par cette pastille : le bouton de la barre et
     // le bouton flottant mobile sont retires (`pastilleRecitRequise`). Elle
@@ -6804,6 +6805,7 @@ function listDockPills() {
             icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
             label: courant ? `Contexte · ${courant.titre}` : 'Contexte',
             court: 'Contexte',
+            valeur: courant ? courant.titre : '',
         });
         // La tournée a son bouton quand le contexte en porte une : c'est une action (on la démarre), pas un réglage.
         if (tourneeActive()) {
@@ -6814,6 +6816,7 @@ function listDockPills() {
                 icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg>',
                 label: (av ? `Tournée · ${av.rang} / ${av.total}` : 'Démarrer la tournée') + (longueurDeTournee(tourneeActive()) ? ` · ${longueurDeTournee(tourneeActive())}` : ''),
                 court: 'Tournée',
+                valeur: av ? `${av.rang} / ${av.total}` : '',
                 active: !!av,
                 ...(av ? {} : { action: demarrerTournee }),
             });
@@ -6824,10 +6827,10 @@ function listDockPills() {
     // les polices système courantes, et un emoji sans sélecteur bascule en
     // rendu texte : dans les deux cas la pastille s'affiche vide, sans erreur.
     if (getViewerControl(vcs, 'view3d')?.exposed) {
-        pills.push({ id: 'view3d', kind: 'env', icon: icTrait(IC.cube, 16), label: '2D / 3D' });
+        pills.push({ id: 'view3d', kind: 'env', icon: icTrait(IC.cube, 16), label: '2D / 3D', court: '2D / 3D' });
     }
     if (getViewerControl(vcs, 'basemap')?.exposed) {
-        pills.push({ id: 'basemap', kind: 'env', icon: icTrait(IC.carte, 16), label: 'Fonds' });
+        pills.push({ id: 'basemap', kind: 'env', icon: icTrait(IC.carte, 16), label: 'Fonds', court: 'Fonds' });
     }
     for (const { layer, c } of collectPublishedControls()) {
         pills.push({
@@ -6835,6 +6838,7 @@ function listDockPills() {
             kind: 'data',
             icon: controlTypeIcon(c.type),
             label: (c.label || c.field).trim() || c.field,
+            court: (c.label || c.field).trim() || c.field,
             layer,
             control: c,
         });
@@ -6995,7 +6999,15 @@ function htmlPastille(p, { actif = false } = {}) {
     const ic = p.id === 'sun'
         ? '<span class="sun-dot" aria-hidden="true"></span>'
         : `<span class="dock-fab-ic" aria-hidden="true">${p.icon}</span>`;
-    const lib = p.court ? `<span class="dock-fab-lib">${String(p.court).replace(/</g, '&lt;')}</span>` : '';
+    const echapper = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // Le nom se lit sur la pastille : en long sur la pilule (bureau, tablette), en court sur la tuile (téléphone), avec en
+    // dessous, quand il y en a une, la valeur courante (le contexte actif, l'avancement de la tournée).
+    // Les pastilles de la carte portent leur nom court partout ; celles du travail disent leur état en long.
+    const long = groupeDePastille(p) === 'carte' ? (p.court || p.label) : p.label;
+    const lib = p.court
+        ? `<span class="dock-fab-lib"><span class="lg">${echapper(long)}</span><span class="ct">${echapper(p.court)}</span></span>`
+        + (p.valeur ? `<span class="dock-fab-val">${echapper(p.valeur)}</span>` : '')
+        : '';
     return `<button type="button" class="dock-fab ${p.court ? 'avec-lib' : ''} ${actif ? 'active' : ''} ${p.alerte ? 'alerte' : ''}" data-pill="${pid}" title="${lbl}" aria-label="${lbl}">${ic}${lib}</button>`;
 }
 
@@ -7095,14 +7107,14 @@ function refreshControlsDock() {
     // d'en arriver ici.
     if (!_openDockPill) dock.classList.add('collapsed');
 
-    // Deux familles : celles qui AGISSENT (lire le récit, relever, choisir un contexte) portent leur nom ; celles qui RÈGLENT
-    // (soleil, 2D/3D, fonds, filtres) restent des pastilles. Un séparateur les distingue.
-    const agit = (p) => !!p.court;
-    fabsHost.innerHTML = pills.map((p, i) => {
-        const isOpen = (_openDockPill === p.id && !dock.classList.contains('collapsed')) || !!p.active;
-        const sep = agit(p) && pills[i + 1] && !agit(pills[i + 1]) ? '<span class="dock-sep" aria-hidden="true"></span>' : '';
-        return htmlPastille(p, { actif: isOpen }) + sep;
-    }).join('');
+    // Deux groupes, jamais de défilement caché : la carte (soleil, 2D / 3D, fonds, pastilles publiées) et le travail
+    // (contexte, tournée, relevé, récit). Chaque groupe garde l'ordre de `listDockPills`.
+    const html = (p) => htmlPastille(p, { actif: (_openDockPill === p.id && !dock.classList.contains('collapsed')) || !!p.active });
+    fabsHost.innerHTML = GROUPES_DOCK
+        .map((g) => ({ g, liste: pills.filter((p) => groupeDePastille(p) === g) }))
+        .filter(({ liste }) => liste.length)
+        .map(({ g, liste }) => `<div class="dock-gp" data-gp="${g}" style="--n:${Math.min(liste.length, 4)}">${liste.map(html).join('')}</div>`)
+        .join('');
     brancherPastilles(fabsHost, pills);
     suivreDefilementDock(fabsHost);
 
