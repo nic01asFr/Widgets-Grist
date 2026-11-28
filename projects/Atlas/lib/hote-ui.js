@@ -12,6 +12,7 @@
  */
 
 import { capacites, creerClient } from './data-client.js?v=20261001a';
+import { origineGrist } from './charte/origine-grist.js?v=20261110a';
 import { installerAdaptateur } from './grist-adapter.js?v=20261002c';
 import { habillerHorsLigne, stockageParDefaut, scenesPreparees } from './hors-ligne.js?v=20261002a';
 import { listerScenesAtlas, lireMiniature } from './decouverte.js?v=20260820a';
@@ -30,7 +31,7 @@ import {
 
 export const VERSION = '1.0.0';
 
-const CSS = `
+const CSS_BRUT = `
 .hote { position: fixed; inset: 0; z-index: 9000; overflow-y: auto;
   background: var(--bg, #F4EFE3); color: var(--text, #2D2820);
   font-family: var(--sans, system-ui, sans-serif); }
@@ -125,6 +126,19 @@ html[data-marque="icone"] .hote-marque span { display: none; }
 .hote-version { font-family: var(--mono, monospace); font-size: .78rem;
   color: var(--muted, #7A6F5E); opacity: .8; }
 `;
+
+/**
+ * Les valeurs de repli de l'accueil suivent la charte d'ORIGINE d'Atlas (celle de la carte), pas une palette crème et
+ * terre cuite qui n'existe plus : `var(--jeton, repli)` garde son jeton, seul le repli change. Un jeton que l'origine
+ * ne definit pas (--accent2) garde le sien.
+ */
+export function cssSuivantOrigine(css, variables) {
+  return css.replace(/var\((--[a-z0-9-]+),\s*[^)]*?\)/gi, (tout, nom) => {
+    const v = variables?.[nom];
+    return v ? `var(${nom}, ${v})` : tout;
+  });
+}
+const CSS = cssSuivantOrigine(CSS_BRUT, (() => { try { return origineGrist().variables; } catch (_) { return {}; } })());
 
 /**
  * Pose UN avis, en remplacant le precedent.
