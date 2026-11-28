@@ -9055,6 +9055,8 @@ function resizeMapSoon() {
     // dimensions, et une caméra lancée juste après vise la bonne carte. Les
     // appels différés rattrapent les transitions.
     try { map?.resize(); } catch (e) {}
+    // La carte ne change pas de taille quand un panneau la recouvre (M) : la marge de la caméra suit alors l'ouverture.
+    requestAnimationFrame(() => { try { appliquerMarges(); } catch (e) { /* la caméra reste où elle est */ } });
     requestAnimationFrame(() => {
         try { map?.resize(); } catch (e) {}
         setTimeout(() => { try { map?.resize(); } catch (e) {} }, 180);
@@ -12710,7 +12712,19 @@ function margesActuelles({ bulle = null } = {}) {
     }
     const barre = tel ? ($('mobile-nav')?.getBoundingClientRect().height || 0) : 0;
     const b = bulle ?? (_storyPresenting ? mesurerEtageRecit() : 0);
-    return margesCarte({ hauteurCarte: c.clientHeight, hauteurEcran: window.innerHeight, feuilles, barreBas: barre, bulle: b });
+    const m = margesCarte({ hauteurCarte: c.clientHeight, hauteurEcran: window.innerHeight, feuilles, barreBas: barre, bulle: b });
+    // Disposition M : le panneau de module et la fiche RECOUVRENT la carte au lieu de la pousser (position absolue) ; ce qu'ils
+    // cachent entre dans la marge de la caméra, sinon l'objet visé arrive derrière eux.
+    if (!tel) {
+        const recouvre = (id) => {
+            const el = $(id);
+            if (!el?.classList.contains('open') || getComputedStyle(el).position !== 'absolute') return 0;
+            const cr = c.getBoundingClientRect(); const er = el.getBoundingClientRect();
+            return Math.max(0, Math.round(Math.min(er.right, cr.right) - Math.max(er.left, cr.left)));
+        };
+        return { ...m, left: (m.left || 0) + recouvre('module-panel'), right: (m.right || 0) + recouvre('inspector') };
+    }
+    return m;
 }
 
 /**

@@ -162,3 +162,12 @@ test('la recherche de la barre : une loupe et son texte, sans cadre ni raccourci
   assert.match(html, /@container recherche \(max-width: 150px\) \{ \.cmdk > span \{ display: none; \} \}/);
   assert.ok(app.includes("addEventListener('click', openCmd)"), 'le clic ouvre la palette');
 });
+
+test('à la taille M, ce que le panneau et la fiche recouvrent entre dans la marge de la caméra', () => {
+  const i = app.indexOf('function margesActuelles(');
+  const corps = app.slice(i, app.indexOf('\n}\n', i));
+  assert.match(corps, /getComputedStyle\(el\)\.position !== 'absolute'/);
+  assert.match(corps, /left: \(m\.left \|\| 0\) \+ recouvre\('module-panel'\), right: \(m\.right \|\| 0\) \+ recouvre\('inspector'\)/);
+  const j = app.indexOf('function resizeMapSoon()');
+  assert.ok(app.slice(j, j + 900).includes('appliquerMarges()'), 'l’ouverture d’un panneau relance la marge');
+});
