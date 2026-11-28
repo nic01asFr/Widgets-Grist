@@ -40,7 +40,7 @@ import { lireCopies, detacherCopie } from './pg-sync-session.js?v=20261109f';
 import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261122c';
 import {
   listerTables, htmlBase, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
-} from './vue-pg-rendu.js?v=20261128e';
+} from './vue-pg-rendu.js?v=20261128f';
 
 // Le rendu pur vit dans `vue-pg-rendu.js` ; ces noms restent exportés d'ici pour qui les importait.
 export { listerTables, htmlTables, htmlApercu, htmlDirectes };

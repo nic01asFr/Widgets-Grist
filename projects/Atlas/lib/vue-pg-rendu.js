@@ -104,7 +104,7 @@ export function htmlManquantes(manquantes) {
   if (!manquantes || !manquantes.length) return '';
   const lignes = manquantes.map((m) => {
     const nom = `${m.schema}.${m.table}`;
-    return `<div class="layer-item pg-ligne masquee" role="listitem">
+    return `<div class="layer-item pg-ligne pg-oubliee masquee" role="listitem">
       <div class="layer-info">
         <div class="layer-name" title="${echapper(nom)}">${echapper(nom)}</div>
         <div class="layer-meta"><span>introuvable ou non accessible pour vous</span></div>

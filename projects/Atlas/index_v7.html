@@ -1228,6 +1228,12 @@
         .pg-ligne button.layer-vis { background: transparent; border: none; padding: 0; display: inline-flex; align-items: center; }
         .pg-ligne.masquee .layer-name, .pg-ligne.masquee .layer-swatch { opacity: 0.5; }
         .pg-ligne { cursor: default; }
+        /* Une table mémorisée mais introuvable : le texte sur toute la largeur, le bouton dessous (le panneau est étroit). */
+        .pg-oubliee { flex-wrap: wrap; align-items: stretch; }
+        .pg-oubliee .layer-info { flex: 1 1 100%; }
+        .pg-oubliee .layer-name { overflow-wrap: anywhere; white-space: normal; }
+        .pg-oubliee .layer-meta { display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+        .pg-oubliee .btn { flex: 1 1 100%; }
         .pg-table { align-items: flex-start; }
         .pg-table .table-nom { display: flex; flex-direction: column; gap: 1px; white-space: normal; }
         .pg-table[disabled] { opacity: 0.45; cursor: default; }
@@ -2292,6 +2298,6 @@
     <input type="file" id="file-input" accept=".geojson,.json,.gpx,.kml,.csv,.txt" style="display:none" />
     <input type="file" id="project-input" accept=".json,.geojson,.gpx,.kml,.csv,.txt" style="display:none" />
 
-    <script type="module" src="./app_v7.js?v=20261128a"></script>
+    <script type="module" src="./app_v7.js?v=20261128b"></script>
 </body>
 </html>
