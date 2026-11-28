@@ -946,6 +946,13 @@
             -webkit-mask-image: none; mask-image: none;
         }
         .map-controls-dock.collapsed::before, .map-controls-dock.collapsed::after { display: none; }
+        /* Un contrôle ouvert ne remplace plus le dock : ses pastilles restent (celle qui est ouverte est marquée) et son panneau
+           se pose dessous, comme un tiroir. On passe d'un contrôle à l'autre d'un geste, sans refermer. */
+        .map-controls-dock { flex-direction: column; gap: 6px; }
+        .map-controls-dock:not(.collapsed) .dock-fabs { display: flex; }
+        .map-controls-dock:not(.collapsed) .dock-panel { align-self: flex-start; animation: dock-tiroir 0.16s ease-out; }
+        @keyframes dock-tiroir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .map-controls-dock:not(.collapsed) .dock-panel { animation: none; } }
         .dock-gp { display: flex; gap: 2px; }
         .dock-gp + .dock-gp { padding-left: 8px; border-left: 1px solid var(--hairline-strong); }
         .map-controls-dock .dock-fab.avec-lib {
@@ -2018,16 +2025,18 @@
             /* La fiche porte sa poignee au-dessus de son en-tete, comme la feuille
                des modules : c'est elle qui dit qu'on peut la tirer. */
             body.mobile-layout .inspector { flex-direction: column; }
+            /* Sur téléphone, le panneau ouvert prend la largeur du dock, juste sous ses tuiles, et se range dans ce qui reste de hauteur. */
             body.mobile-layout .map-controls-dock:not(.collapsed) .dock-panel {
-                max-width: min(100vw - 24px, 320px);
+                align-self: stretch; max-width: none;
             }
+            body.mobile-layout .map-controls-dock .dock-panel.dock-panel-tall { --haut-panneau: min(46vh, 380px); }
             /* La rangée de pastilles prend toute la largeur que la carte lui laisse : de 16 px du bord gauche à la boussole (82 px + marge). Elle ne se
                limite plus à 240 px — sur un grand téléphone ou une tablette en portrait, elle laissait un vide à gauche et rognait ses pastilles.
                Quand la colonne de boutons de l'hôte est affichée à gauche (application, barre retirée), elle lui laisse 66 px de plus (sa colonne, 54 px, et un espace). */
             /* Téléphone : des tuiles (icône et mot court), une rangée par groupe, sur toute la largeur que la boussole laisse. */
             body.mobile-layout .map-controls-dock { right: 76px; max-width: none; }
             body.mobile-layout.commandes-hote-visibles .map-controls-dock { left: 80px; right: 76px; max-width: none; }
-            body.mobile-layout .map-controls-dock.collapsed .dock-fabs { width: 100%; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 4px 4px 5px; border-radius: 16px; }
+            body.mobile-layout .map-controls-dock .dock-fabs { width: 100%; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 4px 4px 5px; border-radius: 16px; }
             body.mobile-layout .dock-gp { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2px; }
             body.mobile-layout .dock-gp + .dock-gp { padding: 4px 0 0; margin-top: 4px; border-left: 0; border-top: 1px solid var(--hairline-strong); }
             body.mobile-layout .map-controls-dock .dock-fab.avec-lib { flex-direction: column; justify-content: center; gap: 2px; padding: 4px 2px; min-height: 50px; border-radius: 12px; min-width: 0; }

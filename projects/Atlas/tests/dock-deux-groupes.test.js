@@ -46,3 +46,13 @@ test('le dock est en haut à gauche, la boussole à droite : la barre de sélect
   assert.match(html, /\.map-controls-dock \{\s*position: absolute; top: 10px; left: 10px;/);
   assert.match(html, /body\.mobile-layout:has\(\.map-controls-dock\.has-pills\) \.selection-bar\.open \{ top: var\(--sel-top, 78px\); \}/);
 });
+
+test('un contrôle ouvert garde les pastilles et pose son panneau dessous, comme un tiroir', () => {
+  assert.match(html, /\.map-controls-dock:not\(\.collapsed\) \.dock-fabs \{ display: flex; \}/);
+  assert.match(html, /\.map-controls-dock \{ flex-direction: column; gap: 6px; \}/);
+  assert.match(html, /@keyframes dock-tiroir/);
+  assert.match(html, /prefers-reduced-motion: reduce\) \{ \.map-controls-dock:not\(\.collapsed\) \.dock-panel \{ animation: none; \}/);
+  // la pastille ouverte se marque, et Replier redessine les pastilles
+  assert.match(app, /b\.classList\.toggle\('active', b\.dataset\.pill === _openDockPill/);
+  assert.match(app, /\$\('dock-collapse'\)\?\.addEventListener\('click', \(\) => \{ apply\(true\); refreshControlsDock\(\); \}\)/);
+});

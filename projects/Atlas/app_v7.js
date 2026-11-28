@@ -7029,6 +7029,8 @@ function brancherPastilles(hote, pills) {
                 dock.classList.remove('collapsed');
                 renderDockSlotHost();
             }
+            // Les pastilles restent affichées quand un contrôle est ouvert : celle qui l'est se marque, l'ancienne se démarque.
+            hote.querySelectorAll('[data-pill]').forEach((b) => b.classList.toggle('active', b.dataset.pill === _openDockPill && !dock.classList.contains('collapsed')));
         });
     });
 }
@@ -18502,7 +18504,7 @@ function wireMapControlsDock() {
     let collapsed = false;
     try { collapsed = localStorage.getItem(KEY) === '1'; } catch (e) {}
     apply(collapsed);
-    $('dock-collapse')?.addEventListener('click', () => apply(true));
+    $('dock-collapse')?.addEventListener('click', () => { apply(true); refreshControlsDock(); });
 
     const host = $('dock-slot-host');
     if (host && !host._dockWired) {
