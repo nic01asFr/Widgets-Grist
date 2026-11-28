@@ -7040,13 +7040,14 @@ function htmlPastille(p, { actif = false } = {}) {
     const echapper = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     // Le nom se lit sur la pastille : en long sur la pilule (bureau, tablette), en court sur la tuile (téléphone), avec en
     // dessous, quand il y en a une, la valeur courante (le contexte actif, l'avancement de la tournée).
-    // Les pastilles de la carte portent leur nom court partout ; celles du travail disent leur état en long.
-    const long = groupeDePastille(p) === 'carte' ? (p.court || p.label) : p.label;
+    // Les champs et l'environnement portent leur nom court partout ; les actions disent leur état en long (« Contexte · Visite »).
+    const groupe = groupeDePastille(p);
+    const long = groupe === 'actions' ? p.label : (p.court || p.label);
     const lib = p.court
         ? `<span class="dock-fab-lib"><span class="lg">${echapper(long)}</span><span class="ct">${echapper(p.court)}</span></span>`
         + (p.valeur ? `<span class="dock-fab-val">${echapper(p.valeur)}</span>` : '')
         : '';
-    return `<button type="button" class="dock-fab ${p.court ? 'avec-lib' : ''} ${actif ? 'active' : ''} ${p.alerte ? 'alerte' : ''}" data-pill="${pid}" title="${lbl}" aria-label="${lbl}">${ic}${lib}</button>`;
+    return `<button type="button" class="dock-fab ${lib ? 'avec-lib' : ''} ${actif ? 'active' : ''} ${p.alerte ? 'alerte' : ''}" data-pill="${pid}" title="${lbl}" aria-label="${lbl}">${ic}${lib}</button>`;
 }
 
 /** Le geste d'une pastille : agir, ou ouvrir / refermer son réglage dans le panneau du dock. */
@@ -7147,8 +7148,9 @@ function refreshControlsDock() {
     // d'en arriver ici.
     if (!_openDockPill) dock.classList.add('collapsed');
 
-    // Deux groupes, jamais de défilement caché : la carte (soleil, 2D / 3D, fonds, pastilles publiées) et le travail
-    // (contexte, tournée, relevé, récit). Chaque groupe garde l'ordre de `listDockPills`.
+    // Trois groupes, jamais de défilement caché : les champs (les contrôles publiés, qui filtrent), l'environnement (soleil, 2D / 3D,
+    // fonds : ils règlent la carte) et les actions (récit, relevé, contexte, tournée : elles lancent). Chaque groupe garde l'ordre de
+    // `listDockPills`.
     const html = (p) => htmlPastille(p, { actif: (_openDockPill === p.id && !dock.classList.contains('collapsed')) || !!p.active });
     fabsHost.innerHTML = GROUPES_DOCK
         .map((g) => ({ g, liste: pills.filter((p) => groupeDePastille(p) === g) }))

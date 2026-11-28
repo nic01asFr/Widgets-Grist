@@ -96,19 +96,20 @@ export const COMMANDES = Object.freeze([
 ]);
 
 /**
- * Les pastilles du dock (`listDockPills`). Deux groupes : « carte » (Soleil, 2D / 3D, Fonds, pastilles de donnees
- * publiees) et « travail » (Contexte, Tournee, Relevé, Récit) ; `rond` : « Me localiser », bouton rond hors du dock. `kind` est celui du code.
+ * Les pastilles du dock (`listDockPills`). Trois groupes, trois natures : « champs » (les controles publies : ils FILTRENT les
+ * donnees), « environnement » (Soleil, 2D / 3D, Fonds : ils reglent l'apparence de la carte) et « actions » (Contexte, Tournee,
+ * Relevé, Récit : ils lancent un parcours) ; `rond` : « Me localiser », bouton rond hors du dock. `kind` est celui du code.
  */
 export const PASTILLES = Object.freeze([
-  { id: 'sun', texte: 'Soleil', groupe: 'carte', modes: TOUS_MODES, publiee: true },
-  { id: 'view3d', texte: '2D / 3D', groupe: 'carte', modes: TOUS_MODES, publiee: true },
-  { id: 'basemap', texte: 'Fonds', groupe: 'carte', modes: TOUS_MODES, publiee: true },
-  { id: 'data', texte: 'Pastilles publiées', groupe: 'carte', modes: TOUS_MODES, publiee: true,
+  { id: 'sun', texte: 'Soleil', groupe: 'environnement', modes: TOUS_MODES, publiee: true },
+  { id: 'view3d', texte: '2D / 3D', groupe: 'environnement', modes: TOUS_MODES, publiee: true },
+  { id: 'basemap', texte: 'Fonds', groupe: 'environnement', modes: TOUS_MODES, publiee: true },
+  { id: 'data', texte: 'Pastilles publiées', groupe: 'champs', modes: TOUS_MODES, publiee: true,
     note: 'Une pastille par contrôle que l’auteur a publié (date, plage, catégories…).' },
-  { id: 'contexte', texte: 'Contexte', groupe: 'travail', modes: [R, C] },
-  { id: 'tournee', texte: 'Tournée', groupe: 'travail', modes: [R, C] },
-  { id: 'releve', texte: 'Relevé', groupe: 'travail', modes: [R, C] },
-  { id: 'recit', texte: 'Lire le récit', court: 'Récit', groupe: 'travail', modes: TOUS_MODES },
+  { id: 'contexte', texte: 'Contexte', groupe: 'actions', modes: [R, C] },
+  { id: 'tournee', texte: 'Tournée', groupe: 'actions', modes: [R, C] },
+  { id: 'releve', texte: 'Relevé', groupe: 'actions', modes: [R, C] },
+  { id: 'recit', texte: 'Lire le récit', court: 'Récit', groupe: 'actions', modes: TOUS_MODES },
   { id: 'reset-vue', texte: 'Réinitialiser la vue', groupe: 'rond', modes: TOUS_MODES,
     note: 'Bouton rond sous la boussole, toutes tailles, tous modes.' },
   { id: 'localiser', texte: 'Me localiser', groupe: 'rond', modes: [M, R],
@@ -116,15 +117,18 @@ export const PASTILLES = Object.freeze([
 ]);
 
 /** Les groupes du dock, dans l'ordre de l'ecran. */
-export const GROUPES_DOCK = Object.freeze(['carte', 'travail']);
+export const GROUPES_DOCK = Object.freeze(['champs', 'environnement', 'actions']);
 
 /**
- * Le groupe d'une pastille du code (`kind` de `listDockPills`) : les reglages de la carte (soleil, 2D / 3D, fonds, controles
- * publies) font « carte » ; ce qui agit (recit, releve, contexte, tournee) fait « travail ».
+ * Le groupe d'une pastille du code (`kind` de `listDockPills`) : un controle publie FILTRE les donnees (« champs ») ; le soleil, la
+ * 2D / 3D et les fonds REGLENT la carte (« environnement ») ; tout le reste LANCE quelque chose (« actions » : recit, releve,
+ * contexte, tournee).
  */
 export function groupeDePastille(pastille) {
   const kind = pastille?.kind;
-  return kind === 'sun' || kind === 'env' || kind === 'data' ? 'carte' : 'travail';
+  if (kind === 'data') return 'champs';
+  if (kind === 'sun' || kind === 'env') return 'environnement';
+  return 'actions';
 }
 
 /** Les interrupteurs de rendu (`A.toggleSetting`) : module Vue & rendu, et pastille Soleil pour les ombres. */

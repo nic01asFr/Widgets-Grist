@@ -6,12 +6,12 @@ import { groupeDePastille, GROUPES_DOCK, PASTILLES } from '../lib/modele-entrees
 const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
 
-test('le groupe d’une pastille : la carte règle, le travail agit', () => {
-  assert.equal(groupeDePastille({ kind: 'sun' }), 'carte');
-  assert.equal(groupeDePastille({ kind: 'env' }), 'carte');
-  assert.equal(groupeDePastille({ kind: 'data' }), 'carte');
-  for (const kind of ['action', 'releve', 'contexte', 'tournee']) assert.equal(groupeDePastille({ kind }), 'travail');
-  assert.deepEqual([...GROUPES_DOCK], ['carte', 'travail']);
+test('le groupe d’une pastille : les champs filtrent, l’environnement règle la carte, les actions lancent', () => {
+  assert.equal(groupeDePastille({ kind: 'data' }), 'champs');
+  assert.equal(groupeDePastille({ kind: 'sun' }), 'environnement');
+  assert.equal(groupeDePastille({ kind: 'env' }), 'environnement');
+  for (const kind of ['action', 'releve', 'contexte', 'tournee']) assert.equal(groupeDePastille({ kind }), 'actions');
+  assert.deepEqual([...GROUPES_DOCK], ['champs', 'environnement', 'actions']);
 });
 
 test('le modèle et le code donnent le même groupe à chaque pastille', () => {
@@ -19,7 +19,7 @@ test('le modèle et le code donnent le même groupe à chaque pastille', () => {
   for (const p of PASTILLES.filter((x) => x.groupe !== 'rond')) assert.equal(groupeDePastille({ kind: kindDe[p.id] }), p.groupe, p.id);
 });
 
-test('le dock rend deux groupes, sans séparateur ni rangée qui défile', () => {
+test('le dock rend trois groupes, sans séparateur ni rangée qui défile', () => {
   const i = app.indexOf('function refreshControlsDock()');
   const corps = app.slice(i, app.indexOf('\n}\n', i));
   assert.ok(corps.includes('GROUPES_DOCK'));
@@ -70,4 +70,13 @@ test('quand le dock passe sur plusieurs lignes, chaque ligne se remplit : pas de
   const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
   assert.match(html, /body:not\(\.mobile-layout\) \.dock-gp \{ flex: 1 1 auto; \}/);
   assert.match(html, /body:not\(\.mobile-layout\) \.dock-gp \.dock-fab \{ flex: 1 1 auto; justify-content: center; \}/);
+});
+
+test('trois composants séparés, dans le même style de pastille : champs, environnement, actions', () => {
+  const i = app.indexOf('function htmlPastille(');
+  const corps = app.slice(i, app.indexOf('\n}\n', i));
+  assert.match(corps, /groupe === 'actions' \? p\.label : \(p\.court \|\| p\.label\)/);
+  assert.ok(!html.includes('.dock-gp[data-gp="actions"] .dock-fab.avec-lib'), 'pas de dessin propre aux actions : même style');
+  assert.match(html, /\.dock-gp \+ \.dock-gp \{ padding-left: 8px; border-left: 1px solid var\(--hairline-strong\); \}/);
+  assert.match(html, /body\.mobile-layout \.dock-gp \+ \.dock-gp \{ padding: 4px 0 0; margin-top: 4px; border-left: 0; border-top: 1px solid var\(--hairline-strong\); \}/);
 });

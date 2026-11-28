@@ -91,8 +91,10 @@ test('chaque pastille du dock est dans le modèle', () => {
   const attendues = vues.includes('data') ? vues : [...vues, 'data'];
   manquantes(attendues, PASTILLES.map((p) => p.id), 'pastilles');
   perimees(PASTILLES.map((p) => p.id), attendues, 'pastilles');
-  for (const p of PASTILLES) assert.ok(['carte', 'travail', 'rond'].includes(p.groupe), `${p.id} : groupe`);
-  assert.deepEqual(PASTILLES.filter((p) => p.groupe === 'carte').map((p) => p.id), ['sun', 'view3d', 'basemap', 'data']);
+  for (const p of PASTILLES) assert.ok(['champs', 'environnement', 'actions', 'rond'].includes(p.groupe), `${p.id} : groupe`);
+  assert.deepEqual(PASTILLES.filter((p) => p.groupe === 'environnement').map((p) => p.id), ['sun', 'view3d', 'basemap']);
+  assert.deepEqual(PASTILLES.filter((p) => p.groupe === 'champs').map((p) => p.id), ['data']);
+  assert.deepEqual(PASTILLES.filter((p) => p.groupe === 'actions').map((p) => p.id), ['contexte', 'tournee', 'releve', 'recit']);
 });
 
 test('chaque interrupteur de rendu est dans le modèle', () => {
