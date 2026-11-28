@@ -88,7 +88,7 @@ import { creerAccesDalles } from './lib/dalles3d-acces.js?v=20261031a';
 import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=20261128a';
 import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=20261128a';
 import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=20261128a';
-import { groupeDePastille, GROUPES_DOCK } from './lib/modele-entrees.js?v=20261128c';
+import { groupeDePastille, GROUPES_DOCK, DISPOSITIONS } from './lib/modele-entrees.js?v=20261128c';
 import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=20261003g';
 import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=20261002g';
 import { edgeScrollStep } from './lib/edge-scroll.js?v=20260806a';
@@ -13790,7 +13790,7 @@ function finirGlissement(p, poser) {
 }
 
 function updateMobileLayout() {
-    const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches;
+    const narrow = typeof window !== 'undefined' && window.matchMedia(`(max-width: ${DISPOSITIONS.S.max}px)`).matches;
     document.body.classList.toggle('mobile-layout', narrow);
     // Précharger la mécanique des feuilles : sans elle, le premier toucher d'un
     // onglet attendait son chargement, et un second toucher rapide tombait dans
@@ -18571,7 +18571,7 @@ function wireEvents() {
         bascule.click();
     });
     if (typeof window !== 'undefined' && window.matchMedia) {
-        window.matchMedia('(max-width: 720px)').addEventListener('change', () => {
+        window.matchMedia(`(max-width: ${DISPOSITIONS.S.max}px)`).addEventListener('change', () => {
             updateMobileLayout();
             // La localisation n'a de pastille que sur mobile, et l'étage du bas
             // n'existe qu'au-dessus : les deux suivent le passage d'un mode à

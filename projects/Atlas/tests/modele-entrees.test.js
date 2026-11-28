@@ -138,3 +138,16 @@ test('la liste des entrées sans place décidée est exactement celle qu’on a 
   ]);
   for (const a of ATRANCHER) assert.ok(a.note, `${a.id} : dire pourquoi la place manque`);
 });
+
+test('le seuil du téléphone suit la largeur du widget : 600 px, dans le modèle, le CSS et le JS', () => {
+  assert.match(html, /@media \(max-width: 600px\) \{\s*:root \{ --rail-w: 0px; --inspector-w: 100%; \}/);
+  assert.match(html, /@media \(min-width: 601px\) and \(max-width: 1099px\)/);
+  assert.ok(!html.includes('@media (max-width: 720px)'), 'plus de coupure à 720 px');
+  assert.match(app, /matchMedia\(`\(max-width: \$\{DISPOSITIONS\.S\.max\}px\)`\)\.matches/);
+  assert.match(app, /matchMedia\(`\(max-width: \$\{DISPOSITIONS\.S\.max\}px\)`\)\.addEventListener\('change'/);
+});
+
+test('à la taille M, le panneau recouvre la carte et le dock se décale à sa droite', () => {
+  assert.match(html, /\.module-panel\.open, \.inspector\.open \{ position: absolute; top: 0; bottom: 0; z-index: 25; \}/);
+  assert.match(html, /body:has\(#module-panel\.open\) \.map-controls-dock \{ left: calc\(var\(--module-w\) \+ 10px\)/);
+});

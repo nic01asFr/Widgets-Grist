@@ -110,7 +110,7 @@ Tests : 1241 verts.
   la table » ; éclairage allumé selon statut et soleil, état dit en fiche, légende et bulle.
 - **Postures** Préparer / Exploiter / Lecture sous un plafond fixé par le lien ; droits lus table par table.
 - **Mode lecture** : `?mode=view` ou accès Grist `read table` ; badge Lecture ; pas d’écriture prefs/story/features.
-- **Mobile ≤720px** : bottom nav Carte / Couches / Récit ; panneaux en sheet ; géolocalisation ; `?no3d=1` / light3d.
+- **Mobile ≤600px (largeur du widget ; M de 601 à 1099 px, L au-delà)** : bottom nav Carte / Couches / Récit ; panneaux en sheet ; géolocalisation ; `?no3d=1` / light3d.
 
 ## Points d’attention
 

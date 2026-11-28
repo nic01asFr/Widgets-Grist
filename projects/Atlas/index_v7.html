@@ -953,7 +953,7 @@
         .map-controls-dock:not(.collapsed) .dock-panel { align-self: flex-start; animation: dock-tiroir 0.16s ease-out; }
         @keyframes dock-tiroir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .map-controls-dock:not(.collapsed) .dock-panel { animation: none; } }
-        .dock-gp { display: flex; gap: 2px; }
+        .dock-gp { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
         .dock-gp + .dock-gp { padding-left: 8px; border-left: 1px solid var(--hairline-strong); }
         .map-controls-dock .dock-fab.avec-lib {
             width: auto; height: auto; min-height: 44px; padding: 0 12px; gap: 6px; border-radius: 999px;
@@ -1897,7 +1897,25 @@
         }
         #mobile-nav button.active { color: var(--accent); }
 
-        @media (max-width: 720px) {
+        /* Les trois dispositions, sur la largeur du widget (la fenêtre de son cadre : dans Grist, l'iframe) : S jusqu'à 600 px,
+           M de 601 à 1099 px, L à partir de 1100 px. `lib/modele-entrees.js` (`DISPOSITIONS`) porte les seuils, un test les compare. */
+        /* M : le rail et UN panneau qui recouvre la carte, au lieu de la pousser ; le dock se décale à droite du panneau. */
+        @media (min-width: 601px) and (max-width: 1099px) {
+            .main { position: relative; }
+            .module-panel.open, .inspector.open { position: absolute; top: 0; bottom: 0; z-index: 25; }
+            .module-panel.open { left: var(--rail-w); box-shadow: 4px 0 14px rgba(20, 24, 40, 0.14); }
+            .inspector.open { right: 0; box-shadow: -4px 0 14px rgba(20, 24, 40, 0.14); }
+            body:has(#module-panel.open) .map-controls-dock { left: calc(var(--module-w) + 10px); max-width: calc(100% - var(--module-w) - 76px); }
+        }
+        /* Rail étroit : un widget de 601 à 760 px n'a pas la place des 64 px habituels. */
+        @media (min-width: 601px) and (max-width: 760px) { :root { --rail-w: 56px; } .rail-item { font-size: 10px; } }
+        /* En M, l'en-tête n'a plus la place d'un nom de scène sur plusieurs lignes : il tient sur une, avec des points de suite. */
+        @media (min-width: 601px) and (max-width: 1099px) {
+            .brand-project { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .app-header .cmdk { min-width: 0; flex: 1 1 120px; overflow: hidden; }
+            .module-panel .panel-body { overflow-x: hidden; }
+        }
+        @media (max-width: 600px) {
             :root { --rail-w: 0px; --inspector-w: 100%; }
             body.mobile-layout .rail { display: none; }
             body.mobile-layout #mobile-nav { display: flex; }
