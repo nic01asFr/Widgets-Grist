@@ -11042,7 +11042,7 @@ function renderSaisieObjet() {
         try {
             const bloc = document.createElement('div');
             hote.appendChild(bloc);
-            window.FormEngine.mount(bloc, formDef, pontFormulaire({
+            const pontCreation = pontFormulaire({
                 couche: layer,
                 docApi: grist.docApi,
                 formulaire,
@@ -11051,7 +11051,9 @@ function renderSaisieObjet() {
                 peutEcrire: () => canWrite(CONFIG.viewMode),
                 signaler: (msg, ok) => showToast(msg, ok ? 'success' : 'error'),
                 apresEcriture: (rowId) => { apresCreationObjet(layer, rowId); },
-            }));
+            });
+            pontCreation.surEnvoi = () => apresEnvoiFicheSaisie();
+            window.FormEngine.mount(bloc, formDef, pontCreation);
             s.formulaireMonte = true;
             $('insp-foot').innerHTML = abandonner + outils;
             return;
@@ -13619,6 +13621,17 @@ function ajusterFicheSaisie() {
     if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
     const cible = Feuille.positionFicheSaisie({ attentePose: saisieEnAttentePose(), position: fichePosition });
     if (cible !== fichePosition) poserFiche(cible);
+}
+
+/**
+ * L'ecran de fin du moteur est affiche : le bandeau « Touchez ailleurs pour deplacer le point » ne dit plus vrai
+ * (le point est ecrit), et la feuille pleine cache la carte que l'agent veut retrouver. Le bandeau part, la feuille
+ * se replie en compacte ; la confirmation reste lisible dessous.
+ */
+function apresEnvoiFicheSaisie() {
+    $('saisie-rappel')?.remove();
+    if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
+    if (fichePosition !== 'compacte') poserFiche('compacte');
 }
 
 function fermerFicheMobile() {
