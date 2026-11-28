@@ -8148,26 +8148,85 @@ function renderRecit() {
         body.innerHTML = html + `<div class="empty"><div class="ic">${icTrait(IC.recit, 40)}</div><div class="t">Aucune étape</div><div class="h">Cadre la vue puis « Capturer »</div></div>`;
         return;
     }
-    html += `<div class="layer-list">${steps.map((s, i) => `
-        <div class="layer-item">
-            <span class="layer-vis on" onclick="A.storyPlay(${i})" title="Aller à l'étape">${icLigne(IC.lecture, 12)}</span>
-            <div class="layer-info" style="flex:1">
-                ${metaEtapeTrajet(s)}
-                ${metaPastilles(s)}
-                <input class="input" style="font-weight:600;padding:4px 6px" value="${echapper(s.title || '')}" onchange="A.storySet(${i},'title',this.value)" placeholder="Titre étape ${i + 1}">
-                <textarea class="input" style="margin-top:4px;min-height:38px;font-size:12px" onchange="A.storySet(${i},'text',this.value)" placeholder="Texte…">${echapper(s.text || '')}</textarea>
-                <label class="contexte-opt" title="En exploitation, la pastille Contexte propose cette étape : elle règle la carte, et son texte sert de consigne"><input type="checkbox" ${usageDe(s.state).contexte ? 'checked' : ''} onchange="A.storyContexte(${i},this.checked)"> Proposer comme contexte</label>
-                ${htmlRelevesContexte(i, s)}
-                ${htmlTourneeContexte(i, s)}
-            </div>
-            <div style="display:flex;flex-direction:column;gap:2px">
-                <button class="layer-act" onclick="A.storyMove(${i},-1)" title="Monter">▲</button>
-                <button class="layer-act" onclick="A.storyRecapture(${i})" title="Re-capturer la vue">${icTrait(IC.camera)}</button>
-                <button class="layer-act" onclick="A.storyMove(${i},1)" title="Descendre">▼</button>
-            </div>
-            <button class="layer-del" onclick="A.storyDelete(${i})" title="Supprimer">${icTrait(IC.corbeille)}</button>
-        </div>`).join('')}</div>`;
+    html += `<div class="etape-liste" role="list">${steps.map((s, i) => {
+        const choisie = s === _etapeSel;
+        const dansLaListe = choisie && !editeurEtapeADroite();
+        return `<div class="etape-ligne${choisie ? ' sel' : ''}" role="listitem" draggable="true" ondragstart="A.etapeGlisserDebut(event,${i})" ondragover="event.preventDefault()" ondrop="A.etapeGlisserDepot(event,${i})" ondragend="A.etapeGlisserFin()">
+            <button type="button" class="etape-main" onclick="A.etapeOuvrir(${i})" aria-expanded="${choisie}" title="Modifier l'étape">
+                <span class="etape-num">${i + 1}</span>
+                <span class="etape-nom" data-etape-titre="${i}">${echapper(s.title || ('Étape ' + (i + 1)))}</span>
+            </button>
+            <button type="button" class="layer-act etape-ordre" onclick="A.storyMove(${i},-1)" title="Monter" aria-label="Monter l'étape ${i + 1}" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="layer-act etape-ordre" onclick="A.storyMove(${i},1)" title="Descendre" aria-label="Descendre l'étape ${i + 1}" ${i === steps.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="layer-act" onclick="A.storyPlay(${i})" title="Lire à partir de cette étape" aria-label="Lire à partir de l'étape ${i + 1}">${icLigne(IC.lecture, 12)}</button>
+        </div>${dansLaListe ? `<div class="etape-edition">${htmlEditeurEtape(i, s)}</div>` : ''}`;
+    }).join('')}</div>`;
     body.innerHTML = html;
+    majEditeurEtape();
+}
+
+/**
+ * L'éditeur d'UNE étape : titre, texte en grand champ, vue, contexte, ordre. Le même dessin sert partout — dans le panneau de droite
+ * quand la fenêtre a la place (L), sous la ligne de l'étape dans la liste sinon (S et M : une seule feuille à la fois).
+ */
+function htmlEditeurEtape(i, s) {
+    const n = STATE.story.length;
+    return `<div class="etape-editeur">
+        <label class="lbl" for="etape-titre-${i}">Titre</label>
+        <input id="etape-titre-${i}" class="input etape-titre" value="${echapper(s.title || '')}" onchange="A.storySet(${i},'title',this.value)" placeholder="Titre de l'étape ${i + 1}">
+        <label class="lbl" for="etape-texte-${i}">Texte</label>
+        <textarea id="etape-texte-${i}" class="input etape-texte" rows="7" onchange="A.storySet(${i},'text',this.value)" placeholder="Ce que l'on dit à cette étape…">${echapper(s.text || '')}</textarea>
+        <div class="etape-bloc">
+            <div class="etape-bloc-titre">Vue</div>
+            ${metaEtapeTrajet(s)}
+            ${metaPastilles(s)}
+            <div class="etape-actions">
+                <button type="button" class="btn btn-soft btn-sm" onclick="A.storyRecapture(${i})">${icTrait(IC.camera)} Recapturer la vue</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="A.storyPlay(${i})">${icLigne(IC.lecture, 12)} Lire d'ici</button>
+            </div>
+        </div>
+        <div class="etape-bloc">
+            <div class="etape-bloc-titre">Contexte</div>
+            <label class="contexte-opt" title="En exploitation, la pastille Contexte propose cette étape : elle règle la carte, et son texte sert de consigne"><input type="checkbox" ${usageDe(s.state).contexte ? 'checked' : ''} onchange="A.storyContexte(${i},this.checked)"> Proposer comme contexte</label>
+            ${htmlRelevesContexte(i, s)}
+            ${htmlTourneeContexte(i, s)}
+        </div>
+        <div class="etape-actions etape-pied">
+            <button type="button" class="btn btn-soft btn-sm" onclick="A.storyMove(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲ Monter</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="A.storyMove(${i},1)" ${i === n - 1 ? 'disabled' : ''}>▼ Descendre</button>
+            <button type="button" class="btn btn-soft btn-sm etape-suppr" onclick="A.storyDelete(${i})">${icTrait(IC.corbeille)} Supprimer</button>
+        </div>
+    </div>`;
+}
+
+/** L'étape en cours d'édition (l'objet, pas son rang : un déplacement ou une suppression ne la perd pas). */
+let _etapeSel = null;
+/** Le rang de la ligne saisie pendant un glisser-déposer. */
+let _etapeGlisse = null;
+
+/** À droite quand la fenêtre est large (L) ; sous la ligne de l'étape sur téléphone (S) et en M, où un seul panneau tient. */
+function editeurEtapeADroite() {
+    return !surTelephone() && !matchMedia(`(min-width: ${DISPOSITIONS.M.min}px) and (max-width: ${DISPOSITIONS.M.max}px)`).matches;
+}
+
+/** Ce que dit le panneau de droite : l'éditeur de l'étape choisie. */
+function renderEtapeInspector() {
+    const i = STATE.story.indexOf(_etapeSel);
+    if (i < 0) return;
+    $('insp-head').innerHTML = `
+        <div class="insp-eyebrow">Étape ${i + 1} sur ${STATE.story.length}</div>
+        <div class="insp-title" data-etape-titre="${i}">${echapper(_etapeSel.title || ('Étape ' + (i + 1)))}</div>`;
+    $('insp-tabs').innerHTML = '';
+    $('insp-body').innerHTML = htmlEditeurEtape(i, _etapeSel);
+    $('insp-foot').innerHTML = '';
+}
+
+/** Après un rendu du module Récit : le panneau de droite suit l'étape choisie, ou se retire si elle n'existe plus. */
+function majEditeurEtape() {
+    if (!editeurEtapeADroite() || CONFIG.viewMode) return;
+    if (_etapeSel && STATE.story.indexOf(_etapeSel) < 0) _etapeSel = null;
+    if (_etapeSel) { inspectorUserClosed = false; renderInspector(); }
+    else if (STATE.currentModule === 'recit') closeInspectorPanel();
 }
 
 /**
@@ -9132,6 +9191,7 @@ function closeInspectorByUser() {
     // d'« Enregistrer », et la carte resterait armée sans le dire.
     if (_saisieObjet) { quitterSaisieObjet(messageAbandon()); }
     inspectorUserClosed = true;
+    if (_etapeSel) { _etapeSel = null; if (STATE.currentModule === 'recit') renderRecit(); }
     // Fermer le panneau ferme aussi la liste : elle serait sinon rouverte.
     if (_liste) { _liste = null; document.body.classList.remove('mode-liste'); }
     closeInspectorPanel();
@@ -9161,6 +9221,12 @@ function renderInspector() {
     if (_liste) {
         inspectorUserClosed = false;
         renderListeObjets();
+        openInspectorPanel();
+        return;
+    }
+    // Récit : l'étape choisie s'édite à droite (L) ; la fiche d'un objet, plus haut, garde la priorité.
+    if (STATE.currentModule === 'recit' && !CONFIG.viewMode && _etapeSel && STATE.story.indexOf(_etapeSel) >= 0 && editeurEtapeADroite()) {
+        renderEtapeInspector();
         openInspectorPanel();
         return;
     }
@@ -17017,7 +17083,36 @@ const A = {
     },
     storySet(i, k, v) {
         if (!assertCanWrite('modifier le récit')) return;
-        if (STATE.story[i]) { STATE.story[i][k] = v; markDirty(); persistStory(); }
+        if (!STATE.story[i]) return;
+        STATE.story[i][k] = v; markDirty(); persistStory();
+        // Le titre se lit dans la liste et dans l'en-tête du panneau : on les met à jour sans refaire le rendu (le champ voisin a le focus).
+        if (k === 'title') document.querySelectorAll(`[data-etape-titre="${i}"]`).forEach((el) => { el.textContent = v || ('Étape ' + (i + 1)); });
+    },
+    /** Réordonner à la souris : on saisit une ligne et on la dépose à sa place ; au doigt, les flèches de la ligne font le même travail. */
+    etapeGlisserDebut(ev, i) {
+        _etapeGlisse = i;
+        if (ev?.dataTransfer) { ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(i)); } catch (e) { /* sans effet */ } }
+        ev?.currentTarget?.classList.add('glisse');
+    },
+    etapeGlisserDepot(ev, j) {
+        ev?.preventDefault();
+        const de = _etapeGlisse;
+        _etapeGlisse = null;
+        if (de == null || de === j) return;
+        const pas = de < j ? 1 : -1;
+        for (let k = de; k !== j; k += pas) A.storyMove(k, pas);
+    },
+    etapeGlisserFin() {
+        _etapeGlisse = null;
+        document.querySelectorAll('.etape-ligne.glisse').forEach((el) => el.classList.remove('glisse'));
+    },
+    /** Choisir une étape à modifier : à droite (L) ou sous sa ligne ; la choisir encore sous sa ligne la referme. */
+    etapeOuvrir(i) {
+        const e = STATE.story[i];
+        if (!e) return;
+        _etapeSel = _etapeSel === e && !editeurEtapeADroite() ? null : e;
+        inspectorUserClosed = false;
+        renderRecit();
     },
     storyMove(i, d) {
         if (!assertCanWrite('réordonner le récit')) return;
