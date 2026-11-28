@@ -14054,7 +14054,8 @@ async function cablerMenuPrincipal() {
         // et il ne doit exister qu'UN sélecteur, dit pareil partout, dès que la personne peut changer.
         const bascule = peutChangerDePosture();
         hote.ouvrirMenuPrincipal({
-            scene: { nom: STATE.projectName || 'Scène en cours' },
+            // Le nom que l'en-tête affiche : « Scène en cours » en haut du menu alors que l'en-tête disait « Nouvelle scène » se contredisait.
+            scene: { nom: STATE.projectName || $('project-name')?.textContent?.trim() || 'Scène en cours' },
             modifie: dirty,
             edition: bascule
                 ? {
@@ -14156,6 +14157,9 @@ function retourSaisie() {
 function fermablesRetour() {
     const present = (id) => !!document.getElementById(id);
     return [
+        // Le menu principal de l'application (panneau sous l'en-tête) : il est au-dessus de tout. Sans cette entrée, le retour d'Android
+        // l'ignorait et proposait « Appuyez encore pour quitter » (mesuré sur téléphone, 1.47.0).
+        { id: 'menu-principal', ouvert: !!document.querySelector('.hote.hote-panneau'), fermer: () => document.querySelector('.hote.hote-panneau #m-x')?.click() },
         { id: 'menu-posture', ouvert: present('posture-menu'), fermer: fermerMenuPosture },
         { id: 'menu-export', ouvert: present('export-menu'), fermer: fermerMenuExport },
         { id: 'menu-couche', ouvert: present('menu-couche'), fermer: fermerMenuCouche },
