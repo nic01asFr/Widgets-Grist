@@ -1081,3 +1081,30 @@ test('un formulaire lié ordinaire n\'a pas de position à poser', async () => {
   await pont.addRow('Releves', { Total: 4 });
   assert.deepEqual(ecrit, [['AddRecord', 'Releves', null, { Total: 4, Piege: 5 }]]);
 });
+
+/* ---------- 13bis : la position posee ne sert qu'une fois ---------- */
+
+test('apres un objet cree, un second envoi de la meme fiche refuse : la position est consommee', async () => {
+  const ecrit = [];
+  const docApi = { applyUserActions: async (actions) => { ecrit.push(...actions); return { retValues: [7] }; } };
+  const creation = { cellules: { latitude: 43.3, longitude: 5.39 } };
+  const pont = pontFormulaire({ couche: { sourceTable: 'Ouvrages' }, docApi, peutEcrire: () => true, creation });
+  await pont.addRow('Ouvrages', { nom: 'A' });
+  assert.equal(ecrit.length, 1);
+  assert.equal(creation.cellules, null);
+  await assert.rejects(() => pont.addRow('Ouvrages', { nom: 'B' }), /Tracez la forme/);
+  assert.equal(ecrit.length, 1, 'aucun second objet au meme endroit');
+});
+
+test('idem pour une ligne liee qui porte sa position', async () => {
+  const ecrit = [];
+  const docApi = { applyUserActions: async (actions) => { ecrit.push(...actions); return { retValues: [7] }; } };
+  const creation = { cellules: { latitude: 43.3, longitude: 5.39 } };
+  const pont = pontFormulaire({
+    couche: { sourceTable: 'Ouvrages' }, rowId: 12, docApi, peutEcrire: () => true, creation,
+    formulaire: { surLaCouche: false, tableId: 'Desordre', via: 'Objet' },
+  });
+  await pont.addRow('Desordre', { Gravite: 'Majeur' });
+  await assert.rejects(() => pont.addRow('Desordre', { Gravite: 'Mineur' }), /Posez la position/);
+  assert.equal(ecrit.length, 1);
+});

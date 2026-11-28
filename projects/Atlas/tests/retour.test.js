@@ -127,9 +127,34 @@ test("seule l'enveloppe native active le retour : ni navigateur, ni Grist", () =
 import { readFileSync } from 'node:fs';
 const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
 
+test("la sentinelle se repose au geste suivant, jamais deux fois", () => {
+  let pousses = 0;
+  const r = creerRetour({ fermables: () => [], fermer() {}, avertir() {}, pousserSentinelle: () => { pousses += 1; } });
+  assert.equal(r.surGeste(), true, 'premier geste : posee');
+  assert.equal(r.surGeste(), false, 'geste suivant : deja la, rien de plus');
+  assert.equal(pousses, 1);
+});
+
+test("apres un retour consomme, c'est le geste suivant qui repose la sentinelle", async () => {
+  let pousses = 0;
+  const r = creerRetour({ fermables: () => [{ id: 'x', ouvert: false }], fermer() {}, avertir() {}, pousserSentinelle: () => { pousses += 1; }, planifier() {} });
+  r.surGeste();
+  await r.surRetour();               // rien a fermer : avertit, sentinelle NON reposee d'office
+  assert.equal(r.sentinelle, false);
+  r.surGeste();                      // un geste : elle revient
+  assert.equal(r.sentinelle, true);
+  assert.equal(pousses, 2);
+});
+
 test("le retour n'est branché que dans l'application native, une seule fois", () => {
   assert.match(app, /function brancherRetourAndroid\(\) \{\s*if \(_retour \|\| !estApplicationNative\(\)\) return;/);
   assert.match(app, /wireMobileNav\(\);\s*brancherRetourAndroid\(\);/);
+});
+
+test("avec le plugin natif, l'événement de retour est reçu sans toucher à l'historique ; sans lui, geste puis popstate", () => {
+  assert.match(app, /appPlugin\.addListener\('backButton', surRetour\)/);
+  assert.match(app, /for \(const evenement of \['pointerup', 'click', 'keydown'\]\)/);
+  assert.match(app, /window\.addEventListener\('popstate', surRetour\)/);
 });
 
 test("une saisie qui a du contenu demande avant de se fermer", () => {
@@ -142,4 +167,10 @@ test("les menus se ferment avant les panneaux, et la fiche en dernier", () => {
   assert.ok(ordre.indexOf('plus') < ordre.indexOf('saisie'));
   assert.ok(ordre.indexOf('saisie') < ordre.indexOf('module'));
   assert.equal(ordre.at(-1), 'fiche');
+});
+
+test("l'enveloppe native embarque le plugin @capacitor/app, aligne sur @capacitor/core 6", () => {
+  const pkg = JSON.parse(readFileSync(new URL('../../../packages/atlas-app/package.json', import.meta.url), 'utf8'));
+  assert.match(pkg.dependencies['@capacitor/app'], /^\^6\./);
+  assert.match(pkg.dependencies['@capacitor/core'], /^\^6\./);
 });

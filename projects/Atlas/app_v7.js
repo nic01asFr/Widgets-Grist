@@ -46,7 +46,7 @@ import {
   gesteDEnregistrement, idFormulaireLibre, titreLibre,
   formDefCadre, nbChampsDef, champsDuFormulaire, champsDependants, colonnesHorsFormulaire,
   departsPossibles, LIBELLES_DEPART, valeursDeDepart, aRetenir, phrasePreremplis, moiDansTable, tableDePersonnes,
-} from './lib/fiche-formulaire.js?v=20261003g';
+} from './lib/fiche-formulaire.js?v=20261128a';
 import { chargerSchema, typeColonneDepuisValeurs, tablesReferencant } from './lib/schema-grist.js?v=20261002b';
 import { lireFormulairesDuDocument } from './lib/formulaires-document.js?v=20261010a';
 import { pointFallbackZoom, centroidCollection, featureCentroid } from './lib/point-fallback.js?v=20260802a';
@@ -11043,7 +11043,7 @@ function renderSaisieObjet() {
         try {
             const bloc = document.createElement('div');
             hote.appendChild(bloc);
-            window.FormEngine.mount(bloc, formDef, pontFormulaire({
+            const pontCreation = pontFormulaire({
                 couche: layer,
                 docApi: grist.docApi,
                 formulaire,
@@ -11052,7 +11052,9 @@ function renderSaisieObjet() {
                 peutEcrire: () => canWrite(CONFIG.viewMode),
                 signaler: (msg, ok) => showToast(msg, ok ? 'success' : 'error'),
                 apresEcriture: (rowId) => { apresCreationObjet(layer, rowId); },
-            }));
+            });
+            pontCreation.surEnvoi = () => apresEnvoiFicheSaisie();
+            window.FormEngine.mount(bloc, formDef, pontCreation);
             s.formulaireMonte = true;
             $('insp-foot').innerHTML = abandonner + outils;
             return;
@@ -12244,7 +12246,8 @@ function enterSelectionMode(layerId, idx, { consultation = false } = {}) {
     $('map-frame').classList.add('select-mode');
     $('selection-bar').classList.add('open');
     const layer = STATE.layers.find((l) => l.id === layerId);
-    showToast(`Mode sélection : ${layer?.name || ''}`, 'info');
+    // Un objet touche ouvre sa fiche : c'est le message. « Mode sélection » ne se dit que pour une sélection sans objet (outil).
+    if (idx == null) showToast(`Mode sélection : ${layer?.name || ''}`, 'info');
     afterSelectionChange();
     if (idx != null && !lecteurRecitActif()) flyToFeature(layer, idx);
 }
@@ -12278,6 +12281,8 @@ function afterSelectionChange() {
     // Un objet seul, avec une tournée : son rang sur la ligne (« 4 / 12 »), puisque ◀ ▶ la suivent.
     const ordreSel = n === 1 ? ordreTournee(STATE.selection.layerId) : null;
     const rangSel = ordreSel ? rangDansTournee(ordreSel, `${STATE.selection.layerId}:${STATE.selection.features[0]}`) : null;
+    // Un seul objet, sans tournee : la barre n'a ni ◀ ▶ ni compte a offrir, et fermer la fiche quitte la selection.
+    $('selection-bar').classList.toggle('sel-seule', n === 1 && !ordreSel);
     $('sel-pos').textContent = rev ? `${rev.rang} / ${rev.total}` : (rangSel && rangSel.rang > 0 ? `${rangSel.rang} / ${rangSel.total}` : `${n} / ${n}`);
     multiBaseValues = null;
     updateHighlight();
@@ -13635,6 +13640,17 @@ function ajusterFicheSaisie() {
     if (cible !== fichePosition) poserFiche(cible);
 }
 
+/**
+ * L'ecran de fin du moteur est affiche : le bandeau « Touchez ailleurs pour deplacer le point » ne dit plus vrai
+ * (le point est ecrit), et la feuille pleine cache la carte que l'agent veut retrouver. Le bandeau part, la feuille
+ * se replie en compacte ; la confirmation reste lisible dessous.
+ */
+function apresEnvoiFicheSaisie() {
+    $('saisie-rappel')?.remove();
+    if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
+    if (fichePosition !== 'compacte') poserFiche('compacte');
+}
+
 function fermerFicheMobile() {
     const insp = $('inspector');
     fichePosition = 'fermee';
@@ -13927,16 +13943,30 @@ function fermablesRetour() {
  */
 function brancherRetourAndroid() {
     if (_retour || !estApplicationNative()) return;
+    const appPlugin = window.Capacitor?.Plugins?.App;
+    const parPlugin = typeof appPlugin?.addListener === 'function';
     _retour = creerRetour({
         fermables: fermablesRetour,
         fermer: async (id) => (await fermablesRetour().find((f) => f.id === id)?.fermer()) !== false,
         avertir: () => showToast('Appuyez encore pour quitter', 'info'),
-        pousserSentinelle: () => history.pushState({ atlasRetour: true }, ''),
+        // Avec le plugin natif, aucune entrée d'historique : l'événement de retour est reçu directement.
+        pousserSentinelle: () => { if (!parPlugin) history.pushState({ atlasRetour: true }, ''); },
+        quitter: () => { if (parPlugin && typeof appPlugin.exitApp === 'function') appPlugin.exitApp(); },
     });
+    const surRetour = () => { _retour.surRetour().catch((e) => console.warn('[Atlas] retour :', e)); };
+    if (parPlugin) {
+        appPlugin.addListener('backButton', surRetour);
+        return;
+    }
+    // Sans plugin : l'historique. Une entrée posée sans geste est sautée au retour (Chromium) : on la pose
+    // au premier geste, et on la repose au geste suivant chaque fois qu'un retour l'a consommée.
     history.replaceState({ atlasBase: true }, '');
-    window.addEventListener('popstate', () => { _retour.surRetour().catch((e) => console.warn('[Atlas] retour :', e)); });
-    _retour.armer();
+    window.addEventListener('popstate', surRetour);
+    for (const evenement of ['pointerup', 'click', 'keydown']) {
+        document.addEventListener(evenement, () => _retour.surGeste(), true);
+    }
 }
+
 
 function wireMobileNav() {
     document.querySelectorAll('#mobile-nav [data-mobile-tab]').forEach((btn) => {
