@@ -124,10 +124,10 @@ import {
   phraseAjoutChamp, phraseReleveLie, messageRefusChamp, SOURCES_PAR_GEOMETRIE, libelleSource, sourcesRetenues, indexDatePrincipale, champSymbolisable,
 } from './lib/champ-formulaire.js?v=20261004a';
 import {
-  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint,
+  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint, adapterEcranDeFin,
   formeValidee, libelleMesures, pointAccroche, actionInverse,
   modificationPossible, aDesAltitudes, ligneDepuisTable, cellulesDeLigne, decisionModification, actionModification,
-} from './lib/saisie-objet.js?v=20261001a';
+} from './lib/saisie-objet.js?v=20261128a';
 import {
   colonnesGeometrie,
   nomsColonnesGeometrie,
@@ -13652,6 +13652,7 @@ function ajusterFicheSaisie() {
  * se replie en compacte ; la confirmation reste lisible dessous.
  */
 function apresEnvoiFicheSaisie() {
+    adapterEcranDeFin($('insp-body'));
     $('saisie-rappel')?.remove();
     if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
     if (fichePosition !== 'compacte') poserFiche('compacte');
