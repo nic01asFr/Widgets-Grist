@@ -347,6 +347,37 @@ export function oublierScenes(stockage) {
   try { stockage.removeItem(CLE_SCENES); return true; } catch (_) { return false; }
 }
 
+/**
+ * Se déconnecter : la clé API, l'adresse de l'instance et la liste des scènes vues (noms de documents)
+ * quittent l'appareil. Rend `false` si la clé n'a pas pu être effacée : la personne ne doit pas croire
+ * qu'elle est partie alors qu'elle est restée.
+ *
+ * Les scènes préparées hors ligne et les modifications en attente restent dans leur propre stockage :
+ * « Libérer l'espace » s'en occupe, scène par scène.
+ */
+export function deconnecter(stockage) {
+  const cle = oublier(stockage);
+  oublierScenes(stockage);
+  return cle;
+}
+
+/**
+ * Ce qu'on dit avant de se déconnecter. Sans clé, une modification en attente ne peut pas partir : on le dit
+ * avant, avec le nombre, pour qu'on ne perde pas le travail du jour par un geste de ménage.
+ *
+ * @param {{ enAttente?: number, refusees?: number, incertaines?: number } | null} etat  l'état de synchronisation, ou `null`
+ */
+export function phraseDeconnexion(etat) {
+  const attente = Number(etat?.enAttente) || 0;
+  const averifier = (Number(etat?.refusees) || 0) + (Number(etat?.incertaines) || 0);
+  const reste = [];
+  if (attente) reste.push(`${attente} modification${attente > 1 ? 's' : ''} pas encore envoyée${attente > 1 ? 's' : ''}`);
+  if (averifier) reste.push(`${averifier} à vérifier`);
+  const alerte = reste.length ? `Attention : ${reste.join(', ')}. Sans clé, elles ne partiront pas.\n\n` : '';
+  return `${alerte}Se déconnecter ? La clé API et la liste des scènes sont effacées de cet appareil. `
+    + 'Les scènes préparées hors ligne y restent : « Libérer l’espace » les supprime.';
+}
+
 /* ------------------------------------------------------------------ */
 /* Proposer l'application                                              */
 /* ------------------------------------------------------------------ */

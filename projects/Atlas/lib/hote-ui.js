@@ -25,7 +25,8 @@ import {
   depuis, situer, peutChangerDeScene, quitterScene,
   memoriserScenes, lireScenesMemorisees, offreApplication, phrasePreparation, phraseProgres,
   libelleRole, trierScenes, filtrerScenes, lirePrefsListe, ecrirePrefsListe, TRIS, FILTRES,
-} from './hote.js?v=20260821a';
+  deconnecter, phraseDeconnexion,
+} from './hote.js?v=20261128b';
 
 export const VERSION = '1.0.0';
 
@@ -199,6 +200,8 @@ const IC = {
   // ses deux traits en croix se lisaient comme un symbole de genre.
   cle: trait('<circle cx="7" cy="12" r="4"/><path d="M11 12h10M15 12v2.5M18 12v3.5"/>'),
   retour: trait('<path d="M19 12H5m6-7-7 7 7 7"/>'),
+  // Une porte ouverte et une flèche qui en sort : se déconnecter.
+  sortie: trait('<path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/>'),
   synchro: trait('<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/>'),
   crayon: trait('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>'),
   hors: trait('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5"/>'),
@@ -835,6 +838,7 @@ export function ouvrirMenuPrincipal({
       }</small></span></button>` : ''}
       ${changeable ? `<button id="m-connexion">${IC.cle}<span>Instance et clé<small>${
         echapper(config?.baseUrl || '')}</small></span></button>` : ''}
+      ${changeable ? `<button id="m-deconnexion">${IC.sortie}<span>Se déconnecter<small>Efface la clé de cet appareil</small></span></button>` : ''}
       <button id="m-fermer">${IC.retour}<span>Revenir à la carte</span></button>
     </div>
     ${version ? `<p class="hote-version">Version ${echapper(version)}</p>` : ''}`;
@@ -936,6 +940,18 @@ export function ouvrirMenuPrincipal({
       }
       portee.location.reload();
     });
+  };
+
+  // Se déconnecter : la clé quitte l'appareil. On dit d'abord ce qui n'est pas parti, puis on relance l'hôte,
+  // qui retombe sur l'écran de connexion.
+  const dx = boite.querySelector('#m-deconnexion');
+  if (dx) dx.onclick = () => {
+    if (!portee.confirm(phraseDeconnexion(synchro))) return;
+    if (!deconnecter(stockage)) {
+      poserAvis(boite, 'Impossible de se déconnecter : le stockage de l’appareil est indisponible.');
+      return;
+    }
+    portee.location.reload();
   };
 
   return fermer;

@@ -64,6 +64,27 @@ export function ajouterPermissions(xml) {
   return xml.replace('</manifest>', `${bloc}</manifest>`);
 }
 
+/**
+ * Ferme la sauvegarde automatique d'Android pour cette application.
+ *
+ * `cap add android` laisse `android:allowBackup="true"`. L'application garde sur
+ * l'appareil la cle API du compte Grist (localStorage de la WebView) : avec la
+ * sauvegarde ouverte, le systeme peut la copier hors de l'appareil. La cle donne
+ * acces a tous les documents du compte, pas seulement a la scene ouverte.
+ *
+ * Relancer sur son propre resultat ne change rien.
+ */
+export function fermerLaSauvegarde(xml) {
+  if (typeof xml !== 'string' || !xml.includes('<application')) {
+    throw new Error('Manifeste Android illisible : balise <application> absente');
+  }
+  if (/android:allowBackup="false"/.test(xml)) return xml;
+  if (/android:allowBackup="[^"]*"/.test(xml)) {
+    return xml.replace(/android:allowBackup="[^"]*"/, 'android:allowBackup="false"');
+  }
+  return xml.replace('<application', '<application android:allowBackup="false"');
+}
+
 async function main() {
   const ici = dirname(fileURLToPath(import.meta.url));
   const chemin = join(ici, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
@@ -71,13 +92,14 @@ async function main() {
     throw new Error(`${chemin} introuvable — lancer d'abord « npx cap add android »`);
   }
   const avant = await readFile(chemin, 'utf8');
-  const apres = ajouterPermissions(avant);
+  const apres = fermerLaSauvegarde(ajouterPermissions(avant));
   if (apres === avant) {
-    console.log('Permissions deja declarees.');
+    console.log('Permissions deja declarees, sauvegarde deja fermee.');
     return;
   }
   await writeFile(chemin, apres);
-  console.log('Permissions declarees :', [...PERMISSIONS, ...MATERIELS].filter((n) => !avant.includes(n)).join(', '));
+  console.log('Permissions declarees :', [...PERMISSIONS, ...MATERIELS].filter((n) => !avant.includes(n)).join(', ') || 'aucune de plus');
+  if (/android:allowBackup="true"/.test(avant)) console.log('Sauvegarde automatique fermee (allowBackup=false).');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
