@@ -536,7 +536,8 @@ function majIndicateurEnregistrement() {
     b.hidden = !visible;
     if (!visible) return;
     const auto = autoActif();
-    const textes = { propre: 'Enregistré', modifie: auto ? 'Modifié…' : 'Non enregistré', envoi: 'Enregistrement…', erreur: 'Échec · réessayer' };
+    const heure = _enregDernier ? ' à ' + new Date(_enregDernier).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const textes = { propre: 'Enregistré' + heure, modifie: auto ? 'Modifié…' : 'Non enregistré', envoi: 'Enregistrement…', erreur: 'Échec · réessayer' };
     b.dataset.etat = _enregEtat;
     b.querySelector('.enreg-lib').textContent = textes[_enregEtat];
     const quand = _enregDernier ? ' · ' + new Date(_enregDernier).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';

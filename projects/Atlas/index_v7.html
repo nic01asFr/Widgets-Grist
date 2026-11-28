@@ -363,7 +363,6 @@
         .enreg-etat[hidden] { display: none; }
         .enreg-etat:hover { background: var(--surface-muted); color: var(--ink); }
         .enreg-etat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        .enreg-etat[data-etat="propre"] .enreg-lib { display: none; }
         .enreg-etat[data-etat="propre"] { color: var(--muted-light); }
         .enreg-etat[data-etat="modifie"] .ic, .enreg-etat[data-etat="envoi"] .ic { color: var(--accent); }
         .enreg-etat[data-etat="envoi"] .ic { animation: enreg-pulse 1s ease-in-out infinite; }
@@ -1898,14 +1897,18 @@
             body.mobile-layout .header-actions .posture-lib { display: none; }
             body.mobile-layout .header-actions #btn-annuler,
             body.mobile-layout .header-actions #btn-retablir { display: none; }
-            body.mobile-layout .enreg-lib { display: none; }
+            body.mobile-layout .enreg-etat:not([data-etat="propre"]) .enreg-lib { display: none; }
+            body.mobile-layout .enreg-lib { font-size: 10.5px; }
             body.mobile-layout .btn-posture { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
             body.mobile-layout .avatar { display: none; }
             body.mobile-layout .header-actions #btn-load,
             body.mobile-layout .header-actions #btn-save { display: none; }
             body.mobile-layout .synchro-lib { display: none; }
             body.mobile-layout .synchro-pastille { width: 28px; height: 28px; padding: 0; justify-content: center; border-radius: 50%; }
-            body.mobile-layout .brand-project { max-width: 8rem; overflow: hidden;
+            /* Le nom de la scène prend la place que les autres lui laissent : il ne se réduisait qu'à trois lettres. */
+            body.mobile-layout .brand { min-width: 0; flex: 1 1 auto; overflow: hidden; gap: 6px; }
+            body.mobile-layout .brand-name, body.mobile-layout .brand-logo { flex: 0 0 auto; }
+            body.mobile-layout .brand-project { flex: 1 1 auto; min-width: 4rem; overflow: hidden;
                 text-overflow: ellipsis; white-space: nowrap; }
             /* L'attribution de gauche passait SOUS la legende : chacune son etage. */
             body.mobile-layout .maplibregl-ctrl-bottom-left {
