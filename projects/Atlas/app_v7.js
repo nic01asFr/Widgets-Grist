@@ -12279,6 +12279,8 @@ function afterSelectionChange() {
     // Un objet seul, avec une tournée : son rang sur la ligne (« 4 / 12 »), puisque ◀ ▶ la suivent.
     const ordreSel = n === 1 ? ordreTournee(STATE.selection.layerId) : null;
     const rangSel = ordreSel ? rangDansTournee(ordreSel, `${STATE.selection.layerId}:${STATE.selection.features[0]}`) : null;
+    // Un seul objet, sans tournee : la barre n'a ni ◀ ▶ ni compte a offrir, et fermer la fiche quitte la selection.
+    $('selection-bar').classList.toggle('sel-seule', n === 1 && !ordreSel);
     $('sel-pos').textContent = rev ? `${rev.rang} / ${rev.total}` : (rangSel && rangSel.rang > 0 ? `${rangSel.rang} / ${rangSel.total}` : `${n} / ${n}`);
     multiBaseValues = null;
     updateHighlight();

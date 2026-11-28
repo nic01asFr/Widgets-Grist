@@ -1019,6 +1019,7 @@
         body:not(.mobile-layout):has(.map-controls-dock.has-pills) .selection-bar.open { top: var(--sel-top, 82px); }
         /* Téléphone : la règle d'avant, la barre se décale sous le dock quand son panneau est ouvert. */
         body.mobile-layout:has(.map-controls-dock:not(.collapsed)) .selection-bar.open { top: 78px; }
+        .selection-bar.sel-seule { display: none !important; }
         .selection-bar > * { white-space: nowrap; flex-shrink: 0; }
         .selection-bar.open { display: flex; }
         .selection-bar .sel-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--accent); }
