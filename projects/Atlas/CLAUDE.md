@@ -1365,6 +1365,14 @@ sur une session qui enchaînerait des dizaines de modèles distincts.
 - Tests : `node --test projects/Atlas/tests/*.test.js` (chemins quotés sous PowerShell).
 - Spec lecture/mobile : `docs/superpowers/specs/2026-07-30-atlas-view-mobile-design.md`
 
+## Connecteur PostgreSQL / PostGIS
+
+Le connecteur (panneau **PG**, couches en lecture seule, tuiles pour les grosses tables, mémoire du document `pgCouches`) a sa propre page : `docs/CONNECTEUR-POSTGRESQL.md` (architecture, ce que le document retient, ce qui a été essayé en vrai, limites). Trois pièges à connaître avant d'y toucher :
+
+- **Visibilité : deux chemins.** L'œil du panneau PG et celui de la liste commune doivent tous deux passer par `poserVisibilite` (via `visibiliteChangeeParAtlas`), sinon la mémoire du document et l'arrêt des lectures ne suivent pas.
+- **Une couche en tuiles n'a pas d'entités** (`_distant`) : tout ce qui énumère des valeurs (légende, catégories, bornes) doit lire `layer._stats`, calculé par la base, et non `layer.geojson`.
+- **Un module modifié change de numéro** (`?v=…` dans `app_v7.js` et dans les modules qui l'importent), sinon le navigateur garde l'ancien.
+
 ## Qualité : ce qui garde le code (CI, lint, couverture, poids)
 
 Depuis la 1.16.7, une poussée est contrôlée par `.github/workflows/ci.yml` (tests, planchers de couverture, `check:atlas`, ESLint, empreinte du client hôte, garde de promotion). Les mêmes contrôles en local :

@@ -13,6 +13,19 @@ Adresse publique : `https://nic01asfr.github.io/Widgets-Grist/atlas/` (elle suit
 
 Une nouvelle empreinte du client s'accompagne d'une nouvelle `VERSION_CLIENT`, annoncée sur le fil des hôtes **avant** publication.
 
+## Non publié — connecteur PostgreSQL / PostGIS (branche `claude/atlas-connecteur-pg`)
+
+Aucun changement du contrat du composant BI ni du client de l'hôte. Détail et état des essais : `docs/CONNECTEUR-POSTGRESQL.md`.
+
+- **Une table PostgreSQL est une vraie couche d'Atlas** : modeste, lue en GeoJSON par zone ; grosse (plus de 20 000 lignes), lue en tuiles vectorielles. Style, ordre, légende, fiche d'entité et filtres comme pour les autres couches ; classes et catégories calculées par la base.
+- **Lecture seule dans Atlas** ; la base se modifie par « Modifier les données » (ouvrir une ligne par sa clé ou cliquer une entité).
+- **Identité Grist** : plus de jeton à saisir ; une confirmation nomme l'adresse avant tout envoi (« Refuser » par défaut).
+- **Mémoire du document** : l'adresse (`pgAdresse`) et les tables affichées (`pgCouches`) sont gardées dans `Atlas_Config` ; les tables reviennent à la réouverture. Masquer ou montrer une couche, par le panneau PG comme par la liste commune, est mémorisé.
+- **Table mémorisée introuvable** : signalée, listée dans « Mémorisées, introuvables », retirable de la liste par un bouton qui ne touche pas la base.
+- **Légende** : une couche en tuiles catégorisée liste ses catégories (avant, une pastille unique sous une carte catégorisée).
+- **Synchronisation** Grist ↔ PostgreSQL : copies, comparaison à trois états, conflits toujours demandés, simulation.
+- Le message d'une ligne absente ne prétend plus qu'elle a existé.
+
 ## 1.44.0 — contrat 0.8 : altitudes, récit piloté, figure papier ; client 6 (04/11/2026)
 
 Contrat **0.8**, additif : une commande 0.2 à 0.7 reste servie, un client plus ancien reste compris. Nouveau client de l'hôte : `VERSION_CLIENT` **6**, nouvelle empreinte (voir la table ci-dessus) : annoncée aux hôtes avant publication.
