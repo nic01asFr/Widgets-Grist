@@ -12,3 +12,7 @@ test('sur téléphone, les messages passent en haut et ne captent aucun toucher'
   assert.match(r[1], /bottom: auto/);
   assert.match(r[1], /pointer-events: none/);
 });
+
+test("en exploitation aussi, les messages restent en haut : aucune règle ne les remet en bas sur la légende", () => {
+  assert.ok(!/body\.view-mode\.mobile-layout \.toasts/.test(html));
+});
