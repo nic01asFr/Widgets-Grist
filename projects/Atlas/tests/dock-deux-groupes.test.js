@@ -65,3 +65,9 @@ test('une plage « entre » est un seul trait à deux poignées, dont le trait p
   assert.match(html, /\.rng-double::after \{ left: var\(--a\); width: calc\(var\(--b\) - var\(--a\)\)/);
   assert.match(html, /\.rng-double input\[type=range\]\.rng::-webkit-slider-thumb \{ pointer-events: auto;/);
 });
+
+test('quand le dock passe sur plusieurs lignes, chaque ligne se remplit : pas de vide à droite d’une pastille seule', () => {
+  const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
+  assert.match(html, /body:not\(\.mobile-layout\) \.dock-gp \{ flex: 1 1 auto; \}/);
+  assert.match(html, /body:not\(\.mobile-layout\) \.dock-gp \.dock-fab \{ flex: 1 1 auto; justify-content: center; \}/);
+});

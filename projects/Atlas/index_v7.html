@@ -986,6 +986,9 @@
         @media (prefers-reduced-motion: reduce) { .map-controls-dock:not(.collapsed) .dock-panel { animation: none; } }
         .dock-gp { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
         .dock-gp + .dock-gp { padding-left: 8px; border-left: 1px solid var(--hairline-strong); }
+        /* Quand le dock passe sur plusieurs lignes, chaque ligne se remplit : pas de vide à droite d'une pastille laissée seule. Une seule ligne : rien ne change, le dock épouse ses pastilles. */
+        body:not(.mobile-layout) .dock-gp { flex: 1 1 auto; }
+        body:not(.mobile-layout) .dock-gp .dock-fab { flex: 1 1 auto; justify-content: center; }
         .map-controls-dock .dock-fab.avec-lib {
             width: auto; height: auto; min-height: 44px; padding: 0 12px; gap: 6px; border-radius: 999px;
             background: transparent; border: 0; box-shadow: none; color: var(--ink);
