@@ -73,6 +73,19 @@ plateforme, et une demande groupee au demarrage, sans contexte, se voit surtout
 refusee. Les materiels sont facultatifs : un appareil sans GPS ou sans appareil
 photo installe et utilise l'application sans eux.
 
+## Où est la clé API
+
+La clé API et l'adresse de l'instance sont gardées dans le stockage local de l'application (`localStorage` de la
+WebView), en clair : ce n'est pas le coffre sécurisé d'Android. Deux mesures en limitent la portée :
+
+- la sauvegarde automatique d'Android est fermée (`allowBackup="false"`, posé par `scripts/permissions.mjs` et
+  vérifié par le workflow), pour que le système ne copie pas la clé hors de l'appareil ;
+- **Se déconnecter**, dans le menu principal, efface la clé, l'adresse et la liste des scènes de l'appareil. Les
+  scènes préparées hors ligne y restent : « Libérer l'espace » les supprime, scène par scène.
+
+La clé vaut pour tout le compte Grist. Sur un appareil perdu ou partagé, révoquez-la depuis le profil Grist.
+Le stockage dans le Keystore d'Android reste à faire.
+
 ## Ce qu'elle ne sait pas encore faire
 
 - **Hors ligne** : la coquille est embarquee, les donnees ne le sont pas. Sans

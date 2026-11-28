@@ -103,6 +103,7 @@ jobs:
         run: |
           manifeste=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged_manifest*" | head -1)
           echo "Manifeste fusionne : $manifeste"
+          grep -q 'android:allowBackup="false"' "$manifeste" || { echo "Sauvegarde automatique ouverte : allowBackup doit etre false (la cle API est sur l appareil)"; exit 1; }
           for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA RECORD_AUDIO; do
             grep -q "android.permission.$p" "$manifeste" || { echo "Permission absente de l'APK : $p"; exit 1; }
           done

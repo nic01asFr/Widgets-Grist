@@ -386,3 +386,47 @@ test('le rôle survit à la mémoire ; le tri et le filtre se retiennent', () =>
   assert.deepEqual(lirePrefsListe(st), { tri: 'recent', acces: 'tous' }, 'une valeur inconnue ne passe pas');
   assert.deepEqual(lirePrefsListe(null), { tri: 'recent', acces: 'tous' });
 });
+
+/* ---------- Se déconnecter : la clé quitte l'appareil ---------- */
+
+import { deconnecter, phraseDeconnexion } from '../lib/hote.js';
+
+test('se déconnecter efface la clé et la liste des scènes', () => {
+  const s = stockageFactice();
+  ecrireConfig(s, { baseUrl: 'https://x.fr', jeton: 'secret', docId: 'abc' });
+  memoriserScenes(s, [{ id: 'abc', nom: 'Éclairage' }]);
+  assert.equal(deconnecter(s), true);
+  assert.equal(lireConfig(s), null);
+  assert.equal(lireScenesMemorisees(s), null);
+  assert.equal(s._m.size, 0, 'rien ne reste de la connexion');
+});
+
+test('sans stockage, se déconnecter dit non au lieu de faire croire que la clé est partie', () => {
+  assert.equal(deconnecter(null), false);
+  assert.equal(deconnecter({}), false);
+});
+
+test('se déconnecter ne touche pas à ce qui n\'est pas de la connexion', () => {
+  const s = stockageFactice();
+  s.setItem('atlas_nouvelle_scene', 'abc');
+  ecrireConfig(s, { baseUrl: 'https://x.fr', jeton: 'secret' });
+  deconnecter(s);
+  assert.equal(s.getItem('atlas_nouvelle_scene'), 'abc');
+});
+
+test('la phrase de déconnexion annonce ce qui n\'est pas parti', () => {
+  const p = phraseDeconnexion({ enAttente: 3, refusees: 1, incertaines: 1 });
+  assert.match(p, /3 modifications pas encore envoyées/);
+  assert.match(p, /2 à vérifier/);
+  assert.match(p, /Sans clé, elles ne partiront pas/);
+});
+
+test('la phrase reste sobre quand tout est parti, et dit ce qui reste sur l\'appareil', () => {
+  for (const etat of [null, undefined, {}, { enAttente: 0, refusees: 0, incertaines: 0 }]) {
+    const p = phraseDeconnexion(etat);
+    assert.doesNotMatch(p, /Attention/);
+    assert.match(p, /clé API et la liste des scènes sont effacées/);
+    assert.match(p, /préparées hors ligne y restent/);
+  }
+  assert.match(phraseDeconnexion({ enAttente: 1 }), /1 modification pas encore envoyée\b/);
+});
