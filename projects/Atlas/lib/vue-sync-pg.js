@@ -20,6 +20,7 @@ import { comparer, appliquer, simulerPoussee, ErreurSync } from './pg-sync-sessi
 import { texteErreur } from './pg-passerelle.js?v=20261122b';
 import { creerClientAuto } from './pg-postgrest.js?v=20261128b';
 import { origineLisible } from './pg-liaisons.js?v=20261109a';
+import { confirmerDialogue } from './dialogue.js?v=20261129a';
 
 const nombre = (n) => Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
 const pluriel = (n, un, plusieurs) => (n > 1 ? plusieurs : un);
@@ -209,7 +210,7 @@ export function ouvrirSynchro({ hote, copie, clientLecture, accesEcriture, retou
 
   async function appliquerMaintenant() {
     if (!e.plan || !e.plan.pret || e.lectureSeule) return;
-    if (!window.confirm(confirmation(e.plan, e.ecarts))) return;
+    if (!(await confirmerDialogue({ titre: 'Appliquer la synchronisation ?', message: confirmation(e.plan, e.ecarts), confirmer: 'Appliquer' }))) return;
     e.phase = 'lecture'; e.simulation = null;
     dessiner();
     try {
@@ -241,7 +242,7 @@ export function ouvrirSynchro({ hote, copie, clientLecture, accesEcriture, retou
     else if (act === 'simuler') await simuler();
     else if (act === 'appliquer') await appliquerMaintenant();
     else if (act === 'detacher' && detacher) {
-      if (!window.confirm(`Détacher « ${copie.tableGrist} » ?\n\nLa table Grist reste ; sa configuration et la mémoire de synchronisation sont supprimées.`)) return;
+      if (!(await confirmerDialogue({ titre: 'Détacher la copie ?', message: '« ' + copie.tableGrist + ' » : la table Grist reste ; sa configuration et la mémoire de synchronisation sont supprimées.', confirmer: 'Détacher', danger: true }))) return;
       try { await detacher({ docApi: hote.docApi(), copie }); hote.annoncer('Copie détachée.', 'success'); retour(); } catch (err) { hote.annoncer(`Détachement impossible : ${err.message || err}`, 'error'); }
     }
   }

@@ -25,6 +25,7 @@ import { resumerRecit, resoudreEtape, normaliserOptionsAller, etatEtape } from '
 import { minutesDepuisPosition, positionDepuisMinutes, courbeHauteurs, geometrieArc, libelleHeure, minutesApresTouche } from './lib/arc-solaire.js?v=20260924a';
 import { estPointLumineux, profilDuPoint, poseLuminaire, libelleEtat, detailEtat, resumerEtats, pastilleEtat, luminairesDessinables, penteAuPied, luminairesHorsScene } from './lib/eclairage-rendu.js?v=20261002g';
 import { ratioMaxDemande, plafondLePlusStrict } from './lib/ratio-hote.js?v=20261016a';
+import { confirmerDialogue } from './lib/dialogue.js?v=20261129a';
 import { PALIERS, indicePalier, objectifImages, palierInitial, budgetDuPalier, ratioApplique, creerRegulateur } from './lib/qualite-eclairage.js?v=20260925c';
 import { opaciteNuit, facteursNuit, creerCoucheNuit, estNonEclaire, couleurSousNuit, LUMIERE_BATI_NUIT, AMBIANCE_NUIT } from './lib/nuit-rendu.js?v=20260925a';
 import { batimentsProches, geometrieMurs, batisDeCoucheAtlas } from './lib/facades-eclairees.js?v=20261011b';
@@ -88,7 +89,7 @@ import { creerAccesDalles } from './lib/dalles3d-acces.js?v=20261031a';
 import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=20261128a';
 import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=20261128a';
 import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=20261128a';
-import { groupeDePastille, GROUPES_DOCK, DISPOSITIONS } from './lib/modele-entrees.js?v=20261128c';
+import { groupeDePastille, GROUPES_DOCK, DISPOSITIONS } from './lib/modele-entrees.js?v=20261129a';
 import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=20261003g';
 import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=20261002g';
 import { edgeScrollStep } from './lib/edge-scroll.js?v=20260806a';
@@ -8951,7 +8952,11 @@ function enterStoryPresentation(i) {
     rafraichirTrajet();
     // Sur téléphone, la légende se pose sur la bulle : repliée, elle n'y prend
     // qu'une ligne ; le lecteur la rouvre d'un toucher.
-    if (document.body.classList.contains('mobile-layout')) $('legend')?.classList.add('collapsed');
+    if (document.body.classList.contains('mobile-layout')) {
+        $('legend')?.classList.add('collapsed');
+        // La bulle se pose sur la feuille des modules : laissée ouverte (Récit, en Modifier), elle se lisait à travers la bulle.
+        closeModulePanel();
+    }
     refreshControlsDock();
     _storyIdx = Math.max(0, Math.min(i || 0, STATE.story.length - 1));
     let ov = document.getElementById('story-present');
@@ -13041,7 +13046,7 @@ async function importerCouchePg(plan) {
             await grist.docApi.applyUserActions([['BulkAddRecord', layer.sourceTable, new Array(fin - debut).fill(null), colonnesDuLot(plan, plan.lots[k])]]);
         } catch (e) {
             const message = messageImportPartiel({ table: layer.sourceTable, importees: debut, total: plan.nbLignes, lot: k + 1, cause: e?.message || String(e) });
-            if (window.confirm(message + '\n\nSupprimer cette table incomplète (avec son inventaire et ses préférences) ?')) {
+            if (await confirmerDialogue({ titre: 'Import interrompu', message: message + '\n\nSupprimer cette table incomplète (avec son inventaire et ses préférences) ?', confirmer: 'Supprimer', annuler: 'Garder', danger: true })) {
                 const retrait = [['RemoveTable', layer.sourceTable]];
                 if (cree.gristId) retrait.push(['RemoveRecord', 'Maquette_Layers', cree.gristId]);
                 if (cree.prefRowId) retrait.push(['RemoveRecord', 'Atlas_LayerPrefs', cree.prefRowId]);
@@ -13083,7 +13088,7 @@ async function importerCopiePg(plan) {
             await grist.docApi.applyUserActions([['BulkAddRecord', tableId, new Array(fin - debut).fill(null), colonnesDuLot(plan, plan.lots[k])]]);
         } catch (e) {
             const message = messageImportPartiel({ table: tableId, importees: debut, total: plan.nbLignes, lot: k + 1, cause: e?.message || String(e) });
-            if (window.confirm(message + '\n\nSupprimer cette table incomplète ?')) {
+            if (await confirmerDialogue({ titre: 'Import interrompu', message: message + '\n\nSupprimer cette table incomplète ?', confirmer: 'Supprimer', annuler: 'Garder', danger: true })) {
                 try { await grist.docApi.applyUserActions([['RemoveTable', tableId]]); } catch (e2) { throw new Error(message + ' — suppression impossible aussi : ' + (e2?.message || e2)); }
                 throw new Error(message + ' — table supprimée sur votre demande.');
             }
@@ -14425,7 +14430,7 @@ async function cablerMenuPrincipal() {
     const marque = document.querySelector('.brand');
     if (!marque) return;
     let hote;
-    try { hote = await import('./lib/hote-ui.js?v=20261128b'); } catch (_) { return; }
+    try { hote = await import('./lib/hote-ui.js?v=20261129a'); } catch (_) { return; }
     let caps;
     try {
         const dc = await import('./lib/data-client.js?v=20261001a');
@@ -14447,13 +14452,17 @@ async function cablerMenuPrincipal() {
         // et il ne doit exister qu'UN sélecteur, dit pareil partout, dès que la personne peut changer.
         const bascule = peutChangerDePosture();
         hote.ouvrirMenuPrincipal({
-            scene: { nom: STATE.projectName || 'Scène en cours' },
+            // Le nom que l'en-tête affiche : « Scène en cours » en haut du menu alors que l'en-tête disait « Nouvelle scène » se contredisait.
+            scene: { nom: STATE.projectName || $('project-name')?.textContent?.trim() || 'Scène en cours' },
             modifie: dirty,
             edition: bascule
                 ? {
                     libelle: 'Changer de posture',
                     aide: `En cours : ${LIBELLES[postureDepuis(CONFIG)].nom}`,
                     action: () => basculerLectureEditionSession(null),
+                    // Le mode en trois boutons (Modifier, Relever, Consulter) : choisi d'un geste, comme le sélecteur de la carte.
+                    postures: POSTURES.map((p) => ({ id: p, nom: LIBELLES[p].nom, offerte: posturesDisponibles().includes(p), courante: p === postureDepuis(CONFIG) })),
+                    choisir: (p) => { appliquerPosture(p, { memoriser: true }); showToast(`${LIBELLES[p].nom} — ${LIBELLES[p].aide}`, 'info'); },
                 }
                 : null,
         });
@@ -14539,8 +14548,12 @@ function retourSaisie() {
     const s = _saisieObjet;
     if (!s) return true;
     const valeurs = [...document.querySelectorAll('#insp-body input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]), #insp-body textarea')].map((e) => e.value);
-    if (saisieAvecContenu({ geometrie: !!s.geometrie, formeEnCours: !!formeEnCours(s), valeurs })
-        && !window.confirm('Abandonner cette saisie ? Ce qui est saisi ne sera pas envoyé.')) return false;
+    if (saisieAvecContenu({ geometrie: !!s.geometrie, formeEnCours: !!formeEnCours(s), valeurs })) {
+        // La saisie reste ouverte (le retour est « refusé » pour l'instant) ; elle ne se ferme qu'une fois l'abandon confirmé.
+        confirmerDialogue({ titre: 'Abandonner cette saisie ?', message: 'Ce qui est saisi ne sera pas envoyé.', confirmer: 'Abandonner', danger: true })
+            .then((ok) => { if (ok && _saisieObjet === s) quitterSaisieObjet(messageAbandon()); });
+        return false;
+    }
     quitterSaisieObjet(messageAbandon());
     return true;
 }
@@ -14549,6 +14562,10 @@ function retourSaisie() {
 function fermablesRetour() {
     const present = (id) => !!document.getElementById(id);
     return [
+        { id: 'dialogue', ouvert: !!document.querySelector('.dlg-voile'), fermer: () => document.querySelector('.dlg-voile .dlg-gestes button')?.click() },
+        // Le menu principal de l'application (panneau sous l'en-tête) : il est au-dessus de tout. Sans cette entrée, le retour d'Android
+        // l'ignorait et proposait « Appuyez encore pour quitter » (mesuré sur téléphone, 1.47.0).
+        { id: 'menu-principal', ouvert: !!document.querySelector('.hote.hote-panneau'), fermer: () => document.querySelector('.hote.hote-panneau #m-x')?.click() },
         { id: 'menu-posture', ouvert: present('posture-menu'), fermer: fermerMenuPosture },
         { id: 'menu-export', ouvert: present('export-menu'), fermer: fermerMenuExport },
         { id: 'menu-couche', ouvert: present('menu-couche'), fermer: fermerMenuCouche },
@@ -16867,7 +16884,7 @@ const A = {
 
     // Couches
     openOSM, runOSM,
-    openPG: (opts = {}) => import('./lib/vue-import-pg.js?v=20261128q').then((m) => { STATE.pgVue = m; return m.ouvrirImportPg({ restauration: !!(opts && opts.restauration === true), couchesDocument: lireCouchesPgDoc, memoriserCouches: memoriserCouchesPg, rafraichirCouches: rafraichirCouchesPg, options: lireOptionsPg, memoriserAdresse: memoriserAdressePg, creerCoucheAtlas: creerRenduCoucheAtlas, creerCoucheAtlasTuiles: creerRenduTuilesAtlas, carte: map, corps: $('module-body'), titre: titreModule, annoncer: showToast, retour: () => A.openModule('couches'), lectureSeule: () => !canWrite(CONFIG.viewMode), tables: () => grist.docApi.listTables(), importer: importerCouchePg, liaisons: () => STATE.liaisonsPg || [], enregistrerLiaison: enregistrerLiaisonPg, supprimerLiaison: supprimerLiaisonPg, importerCopie: importerCopiePg, docApi: () => grist.docApi, fiche: fichePg, menu: ouvrirMenuActions, icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') }); }).catch((e) => showToast('Import PostgreSQL indisponible : ' + e.message, 'error')),
+    openPG: (opts = {}) => import('./lib/vue-import-pg.js?v=20261129b').then((m) => { STATE.pgVue = m; return m.ouvrirImportPg({ restauration: !!(opts && opts.restauration === true), couchesDocument: lireCouchesPgDoc, memoriserCouches: memoriserCouchesPg, rafraichirCouches: rafraichirCouchesPg, options: lireOptionsPg, memoriserAdresse: memoriserAdressePg, creerCoucheAtlas: creerRenduCoucheAtlas, creerCoucheAtlasTuiles: creerRenduTuilesAtlas, carte: map, corps: $('module-body'), titre: titreModule, annoncer: showToast, retour: () => A.openModule('couches'), lectureSeule: () => !canWrite(CONFIG.viewMode), tables: () => grist.docApi.listTables(), importer: importerCouchePg, liaisons: () => STATE.liaisonsPg || [], enregistrerLiaison: enregistrerLiaisonPg, supprimerLiaison: supprimerLiaisonPg, importerCopie: importerCopiePg, docApi: () => grist.docApi, fiche: fichePg, menu: ouvrirMenuActions, icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') }); }).catch((e) => showToast('Import PostgreSQL indisponible : ' + e.message, 'error')),
     pgBascule: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.basculerCouchePg(id); },
     pgZoom: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.zoomCouchePg(id); },
     pgMenu: (id, ev) => menuCouchePg(id, ev),
@@ -17549,7 +17566,7 @@ const A = {
         }
     },
     /** Une étape par objet qui borde le trajet, dans l'ordre du parcours. */
-    etapesLeLong() {
+    async etapesLeLong() {
         if (!assertCanWrite('composer le récit')) return;
         const trace = traceActuelle();
         const couche = STATE.layers.find((l) => l.id === $('etapes-couche')?.value);
@@ -17560,7 +17577,7 @@ const A = {
         })).filter((o) => Array.isArray(o.point));
         const liste = objetsLeLong(trace.coordinates, objets, rayon);
         if (!liste.length) { showToast(`Aucun objet de « ${couche.name} » à moins de ${rayon} m du trajet`, 'info'); return; }
-        if (liste.length > 60 && !window.confirm(`${liste.length} objets : créer ${liste.length} étapes ?`)) return;
+        if (liste.length > 60 && !(await confirmerDialogue({ titre: 'Créer beaucoup d’étapes ?', message: `${liste.length} objets : créer ${liste.length} étapes ?`, confirmer: 'Créer' }))) return;
         const photo = captureStoryState(map, STATE);
         const dejaLa = STATE.story.length;
         liste.forEach((o, k) => {
@@ -17751,11 +17768,11 @@ const A = {
     /** Envoyer la scène faite sur l'appareil dans un document Grist neuf (écran de l'accueil, `ouvrirEnvoi`). */
     async envoyerSceneLocale() {
         fermerPanneauSynchro();
-        try { (await import('./lib/hote-ui.js?v=20261128b')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
+        try { (await import('./lib/hote-ui.js?v=20261129a')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
     },
     async synchroReessayer(id) { await clientHorsLigne()?.reessayer(id); },
     async synchroAbandonner(id) {
-        if (!window.confirm('Abandonner ce relevé ? Il ne sera pas envoyé et disparaîtra de la liste.')) return;
+        if (!(await confirmerDialogue({ titre: 'Abandonner ce relevé ?', message: 'Il ne sera pas envoyé et disparaîtra de la liste.', confirmer: 'Abandonner', danger: true }))) return;
         await clientHorsLigne()?.abandonner(id);
     },
     /** L'auteur propose (ou non) cette étape comme contexte en exploitation. */
@@ -18008,11 +18025,13 @@ const A = {
         const ancre = e?.currentTarget;
         ouvrirMenuCouche(l, ancre);
     },
-    deleteLayer(id, e) {
+    async deleteLayer(id, e) {
         e.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id); if (!l) return;
         if (!assertCanWrite('supprimer une couche')) return;
-        if (!confirm(l._pgLive ? `Retirer la couche « ${l.name} » de la carte ?\n\nLa table PostgreSQL n'est pas touchée.` : `Supprimer la couche « ${l.name} » ?`)) return;
+        if (!(await confirmerDialogue(l._pgLive
+            ? { titre: 'Retirer la couche de la carte ?', message: '« ' + l.name + ' » : la table PostgreSQL n’est pas touchée.', confirmer: 'Retirer', danger: true }
+            : { titre: 'Supprimer la couche ?', message: '« ' + l.name + ' » sera supprimée de la scène.', confirmer: 'Supprimer', danger: true }))) return;
         removeLayerGfx(l);
         if (l._pgLive && STATE.pgVue) STATE.pgVue.retirerCoucheParAtlas(l.id); // les lectures de la table s'arrêtent avec la couche
         // Le refus se dit : sinon la couche revient au rechargement sans que
@@ -19418,7 +19437,7 @@ async function init() {
         const sceneDemandee = new URLSearchParams(location.search).get('scene');
         if (auto && !sceneDemandee && !MODE_BI && !CONFIG.grist.ready && STATE.layers.length === 0) {
             const p = JSON.parse(auto);
-            if (p.layers?.length && confirm(`Restaurer la sauvegarde locale (${p.layers.length} couches) ?`)) {
+            if (p.layers?.length && await confirmerDialogue({ titre: 'Restaurer la sauvegarde locale ?', message: `${p.layers.length} couche${p.layers.length > 1 ? 's' : ''} retrouvée${p.layers.length > 1 ? 's' : ''} sur cet appareil.`, confirmer: 'Restaurer' })) {
                 restoreProject(p);
             }
         }
@@ -19477,7 +19496,7 @@ async function demarrer() {
     try {
         const { capacites } = await import('./lib/data-client.js?v=20261001a');
         if (capacites().mode === 'grist') return init();
-        const { accueillir } = await import('./lib/hote-ui.js?v=20261128b');
+        const { accueillir } = await import('./lib/hote-ui.js?v=20261129a');
         const pret = await accueillir();
         if (!pret) return;          // l'accueil garde l'ecran : rien a demarrer
     } catch (e) {

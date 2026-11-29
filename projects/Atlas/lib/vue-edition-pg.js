@@ -23,6 +23,7 @@ import {
   champsEditables, texteDeValeur, valeursModifiees, operationModifier, operationInserer, operationEtat, pointGeoJSON,
   droitsFiche, insertionPossible, interpreter, cleDeFeature, lireCle,
 } from './pg-edition.js?v=20261109f';
+import { confirmerDialogue } from './dialogue.js?v=20261129a';
 
 const STYLE_REFUS = 'margin:8px 0;padding:8px 10px;font-size:12.5px;line-height:1.4;border-left:3px solid #c0392b;background:rgba(192,57,43,.1);border-radius:4px';
 const STYLE_OK = 'margin:8px 0;padding:8px 10px;font-size:12.5px;line-height:1.4;border-left:3px solid #2e8b57;background:rgba(46,139,87,.1);border-radius:4px';
@@ -244,7 +245,7 @@ export function ouvrirEdition({ hote, entree, decl, meta, clientLecture, accesEc
 
   async function changerEtat(op) {
     if (etat.lectureSeule || etat.occupe || !etat.ligne) return;
-    if (op === 'supprimer' && !window.confirm(`Supprimer définitivement la ligne ${libelleCle(etat.ligne.cle)} de PostgreSQL ?\n\nCette suppression est réelle.`)) return;
+    if (op === 'supprimer' && !(await confirmerDialogue({ titre: 'Supprimer la ligne ?', message: 'La ligne ' + libelleCle(etat.ligne.cle) + ' sera supprimée définitivement de PostgreSQL.' + '\n\nCette suppression est réelle.', confirmer: 'Supprimer', danger: true }))) return;
     const r = await ecrire(operationEtat(op, etat.ligne.cle, etat.ligne.version));
     if (r.ok && op === 'supprimer') { etat.phase = 'choix'; etat.ligne = null; etat.champs = []; dessiner(); return; }
     if (r.ok) await ouvrirLigneSansEffacer(etat.ligne.cle, r); else dessiner();

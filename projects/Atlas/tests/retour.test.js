@@ -158,7 +158,8 @@ test("avec le plugin natif, l'événement de retour est reçu sans toucher à l'
 });
 
 test("une saisie qui a du contenu demande avant de se fermer", () => {
-  assert.match(app, /saisieAvecContenu\(\{ geometrie: !!s\.geometrie, formeEnCours: !!formeEnCours\(s\), valeurs \}\)\s*&& !window\.confirm\(/);
+  assert.match(app, /saisieAvecContenu\(\{ geometrie: !!s\.geometrie, formeEnCours: !!formeEnCours\(s\), valeurs \}\)\) \{[^}]*confirmerDialogue\(/);
+  assert.ok(!app.includes('window.confirm('), 'plus de confirm() natif : la boîte de l’application, en français');
 });
 
 test("les menus se ferment avant les panneaux, et la fiche en dernier", () => {

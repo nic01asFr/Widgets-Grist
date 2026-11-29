@@ -191,13 +191,11 @@ describe('shouldEnableLight3d / parseNo3dParam', () => {
 });
 
 describe('barreRetiree — qui retire la barre du haut', () => {
-  it('l’application la retire en lecture, et la rend en édition', () => {
-    assert.equal(barreRetiree({ application: true, lecture: true }), true);
-    assert.equal(barreRetiree({ application: true, lecture: false }), false);
-  });
-
-  it('le widget la garde en lecture : rien au-dessus de lui ne la remplace', () => {
-    assert.equal(barreRetiree({ application: false, lecture: true }), false);
+  it('l’en-tête reste dans toutes les postures, application comprise (maquette « toutes tailles »)', () => {
+    for (const lecture of [true, false]) {
+      assert.equal(barreRetiree({ application: true, lecture }), false);
+      assert.equal(barreRetiree({ application: false, lecture }), false);
+    }
     assert.equal(barreRetiree({}), false);
   });
 

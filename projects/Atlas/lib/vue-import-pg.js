@@ -32,15 +32,16 @@ import { planImportPg } from './pg-import.js?v=20261109a';
 import { creerCoucheDirecte, libelleEtat, empriseEntites } from './pg-direct.js?v=20261128c';
 import { creerCoucheTuiles, modeDe } from './pg-tuiles.js?v=20261128c';
 import { cleApparence, typeDepuisCatalogue, champsDepuisColonnes } from './pg-couche-atlas.js?v=20261128b';
-import { ouvrirEdition } from './vue-edition-pg.js?v=20261122b';
+import { ouvrirEdition } from './vue-edition-pg.js?v=20261129b';
 import { origineLisible } from './pg-liaisons.js?v=20261109a';
 import { planCopie } from './pg-sync-copie.js?v=20261109f';
 import { lireTout } from './pg-lecture.js?v=20261109a';
 import { lireCopies, detacherCopie } from './pg-sync-session.js?v=20261109f';
-import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261122c';
+import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261129b';
 import {
   listerTables, htmlBase, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
 } from './vue-pg-rendu.js?v=20261128f';
+import { confirmerDialogue } from './dialogue.js?v=20261129a';
 
 // Le rendu pur vit dans `vue-pg-rendu.js` ; ces noms restent exportés d'ici pour qui les importait.
 export { listerTables, htmlTables, htmlApercu, htmlDirectes };
@@ -569,7 +570,7 @@ export async function ouvrirImportPg(hote) {
     const gristId = d ? d.gristId : Number(String(idListe).replace('liaison-', ''));
     const libelle = d ? d.libelle : ((hote.liaisons ? hote.liaisons() : []).find((x) => x.gristId === gristId) || {}).table;
     if (!Number.isFinite(gristId) || !hote.supprimerLiaison) return;
-    if (!window.confirm(`Oublier la liaison « ${libelle || gristId} » ?\n\nElle disparaît du document. La table PostgreSQL n'est pas touchée.`)) return;
+    if (!(await confirmerDialogue({ titre: 'Oublier la liaison ?', message: '« ' + (libelle || gristId) + ' » disparaît du document.' + '\n\nLa table PostgreSQL n’est pas touchée.', confirmer: 'Oublier', danger: true }))) return;
     try {
       await hote.supprimerLiaison(gristId);
       if (d) { d.couche.arreter(); if (d.rendu) d.rendu.retirer(); directes.delete(idListe); }
