@@ -70,6 +70,25 @@ export function htmlBase(e) {
 }
 
 /**
+ * « Comment ça marche » : le fonctionnement du connecteur en quelques lignes, repliable. Ouvert tant qu'on n'est pas connecté
+ * (c'est là qu'on se demande ce qu'est cette adresse), replié ensuite. Texte fixe : rien n'est à échapper.
+ * @param {{ouvert?:boolean}} [o]
+ */
+export function htmlAide({ ouvert = false } = {}) {
+  return `<details class="pg-aide"${ouvert ? ' open' : ''}>
+    <summary>Comment ça marche</summary>
+    <ul>
+      <li><strong>La base reste la source.</strong> Atlas affiche ; c’est PostgreSQL qui décide qui peut lire et qui peut écrire.</li>
+      <li><strong>L’adresse</strong> est celle de la pile installée par la personne qui administre la base. Elle est la même pour tout le document et ne correspond qu’à une base. Votre identité Grist n’est envoyée à cette adresse qu’après votre confirmation.</li>
+      <li><strong>Afficher sur la carte</strong> : lecture seule, relue à chaque déplacement. Une grosse table (plus de 20 000 lignes) est lue en tuiles.</li>
+      <li><strong>Modifier la base</strong> : menu de la ligne, « Modifier les données ». Si la base refuse, rien n’est écrit.</li>
+      <li><strong>Copier / synchroniser</strong> : une copie dans une table du document, comparée ensuite avec PostgreSQL ; les conflits vous sont toujours demandés.</li>
+      <li><strong>Ce que le document garde</strong> : l’adresse et la liste des tables affichées, jamais les données ni un mot de passe.</li>
+    </ul>
+  </details>`;
+}
+
+/**
  * « Sur la carte » : les tables posées sur la carte et celles qu'on a gardées dans le document. Même ligne qu'une couche :
  * l'œil montre ou masque, le menu porte le reste. L'origine de la passerelle est toujours dans la ligne : une liaison lue dans
  * un document est une donnée, on ne l'active qu'en sachant vers où partira l'identité.

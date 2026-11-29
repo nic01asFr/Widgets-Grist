@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   htmlBase, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, listerTables,
-  htmlCouchesPgPanneau, htmlManquantes,
+  htmlCouchesPgPanneau, htmlManquantes, htmlAide,
 } from '../lib/vue-pg-rendu.js';
 
 const SCHEMA = {
@@ -283,5 +283,24 @@ describe('légende d’une couche PostgreSQL en tuiles', () => {
     const i = src.indexOf('function buildLayerLegendHtml');
     const corps = src.slice(i, i + 1800);
     assert.match(corps, /valeursDepuisStats\(layer\?\._stats\?\.\[sym\.field\]/, 'sans cela, la légende affiche une pastille unique sous une carte catégorisée');
+  });
+});
+
+describe('« Comment ça marche » du panneau PostgreSQL', () => {
+  it('est un bloc repliable, ouvert seulement sur demande', () => {
+    assert.match(htmlAide(), /<details class="pg-aide">/);
+    assert.match(htmlAide({ ouvert: true }), /<details class="pg-aide" open>/);
+  });
+  it('dit les quatre choses à comprendre : la base décide, l’adresse, la lecture seule, ce que le document garde', () => {
+    const h = htmlAide();
+    assert.match(h, /La base reste la source/);
+    assert.match(h, /qu’à une base/);
+    assert.match(h, /lecture seule/);
+    assert.match(h, /Modifier les données/);
+    assert.match(h, /jamais les données ni un mot de passe/);
+  });
+  it('est monté dans le panneau, ouvert tant qu’on n’est pas connecté', () => {
+    const src = readFileSync(new URL('../lib/vue-import-pg.js', import.meta.url), 'utf8');
+    assert.match(src, /id="pg-aide">\$\{htmlAide\(\{ ouvert: !etat\.connecte \}\)\}/);
   });
 });
