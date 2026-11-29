@@ -125,6 +125,10 @@ html[data-marque="icone"] .hote-marque span { display: none; }
 .hote-entete-acc small { display: block; font-family: var(--mono, monospace); font-size: .78rem; color: var(--muted, #7A6F5E); }
 .hote-etat { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px; background: #E3F1E4; color: #1F5E2B; white-space: nowrap; }
 .hote-etat[data-attente] { background: #FBEFC8; color: #7A5A00; }
+.hote-champ-coller { position: relative; }
+.hote-champ-coller input { display: block; padding-right: 5rem; }
+.hote-coller { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); min-height: 40px; padding: 0 .8rem; border: 0; background: none;
+  font: inherit; font-weight: 600; font-size: .9rem; color: var(--accent, #3e5de7); cursor: pointer; }
 .hote-section { margin: .3rem 0 -.3rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7A6F5E); }
 .hote-carte { background: var(--surface, #fff); border: 1px solid var(--hairline, #E2DBC8); border-radius: 12px; padding: .8rem .95rem;
   display: flex; flex-direction: column; gap: .35rem; }
@@ -213,7 +217,6 @@ html[data-marque="icone"] .hote-marque span { display: none; }
 .hote-reprendre { display: block; width: 100%; text-align: left; padding: .8rem 1rem; border-radius: 10px; font: inherit; cursor: pointer;
   color: var(--surface, #fff); background: var(--ink, #1F1B14); border: 0; }
 .hote-reprendre small { display: block; font-size: .78rem; opacity: .8; }
-.hote-coller { margin-top: .4rem; }
 .hote-menu button small { display: block; font-size: .78rem; color: var(--muted, #7A6F5E); }
 .hote-sous-titre { margin: .6rem .8rem 0; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7A6F5E); }
 .hote-ic { flex: 0 0 auto; color: var(--muted, #7A6F5E); }
@@ -369,11 +372,12 @@ export async function accueillir({ portee = globalThis, document: doc = document
   }
 
   return new Promise((resoudre) => {
+    // Sans connexion enregistrée, on peut aussi continuer sans compte (fichiers, OpenStreetMap) : le bouton est sous le formulaire.
     const versConnexion = (message) => montrerConnexion(boite, config, message, (c) => {
       config = c;
       ecrireConfig(stockage, config);
       versScenes();
-    });
+    }, ecran === ECRANS.CONNEXION ? () => { fermer(); resoudre(true); } : null);
 
     const choisir = async (scene) => {
       const conf = { ...config, docId: scene.id };
@@ -427,11 +431,10 @@ function montrerLocal(boite, caps, onContinuer, portee = globalThis) {
   boite.querySelector('#h-local').onclick = onContinuer;
 }
 
-function montrerConnexion(boite, config, message, onValider) {
+function montrerConnexion(boite, config, message, onValider, onLocal = null) {
   boite.innerHTML = `${MARQUE}
-    <h2>Se connecter</h2>
-    <p>L’adresse de votre instance Grist et votre clé API. Elles sont conservées
-       sur cet appareil : vous ne les saisirez qu’une fois.</p>
+    <h2>Se connecter à Grist</h2>
+    <p>L’adresse de votre instance et votre clé API. Elles restent sur cet appareil : vous ne les saisirez qu’une fois.</p>
     ${message ? `<div class="hote-avis">${echapper(message)}</div>` : ''}
     <div>
       <label for="h-base">Adresse de l’instance</label>
@@ -441,13 +444,18 @@ function montrerConnexion(boite, config, message, onValider) {
     </div>
     <div>
       <label for="h-cle">Clé API</label>
-      <input id="h-cle" type="password" autocapitalize="off" autocorrect="off"
-             spellcheck="false" placeholder="collez votre clé"
-             value="${echapper(config?.jeton || '')}">
-      <button type="button" class="hote-btn creux hote-coller" id="h-coller">Coller</button>
+      <div class="hote-champ-coller">
+        <input id="h-cle" type="password" autocapitalize="off" autocorrect="off"
+               spellcheck="false" placeholder="collez votre clé"
+               value="${echapper(config?.jeton || '')}">
+        <button type="button" class="hote-coller" id="h-coller">Coller</button>
+      </div>
     </div>
     <button class="hote-btn" id="h-ok">Se connecter</button>
-    <p>La clé se copie depuis votre profil Grist, rubrique « Clé API ».</p>`;
+    <button type="button" class="hote-lien" id="h-aide">Où trouver ma clé ?</button>
+    <p id="h-aide-texte" hidden>Dans votre profil Grist, rubrique « Clé API » : copiez-la, puis touchez « Coller ».</p>
+    ${onLocal ? `<p>Sans compte, vous pouvez continuer avec un fichier ou OpenStreetMap, sans enregistrer dans Grist.</p>
+    <button class="hote-btn creux" id="h-sans-compte">Continuer sans se connecter</button>` : ''}`;
 
   const valider = () => {
     const r = validerConfig({
@@ -464,6 +472,9 @@ function montrerConnexion(boite, config, message, onValider) {
       else poserAvis(boite, 'Le presse-papiers est vide.');
     } catch (_) { poserAvis(boite, 'Le presse-papiers n’est pas lisible ici : collez la clé dans le champ.'); }
   };
+  boite.querySelector('#h-aide').onclick = () => { const t = boite.querySelector('#h-aide-texte'); t.hidden = !t.hidden; };
+  const sans = boite.querySelector('#h-sans-compte');
+  if (sans) sans.onclick = onLocal;
   boite.querySelector('#h-ok').onclick = valider;
   boite.querySelector('#h-cle').onkeydown = (e) => { if (e.key === 'Enter') valider(); };
 }
