@@ -384,6 +384,7 @@ export async function accueillir({ portee = globalThis, document: doc = document
       const pret = await ouvrirScene(conf, portee, boite);
       if (!pret) return;
       ecrireConfig(stockage, conf);
+      try { stockage?.setItem?.('atlas_derniere', scene.id); } catch (_) { /* « Reprendre » retombera sur la plus récente */ }
       // Dire tout de suite quelle scene s'ouvre : le chargement dure, et une
       // carte vide intitulee « Nouveau projet » se lit comme un echec.
       try { portee.__atlasAnnoncerOuverture?.(scene.nom); } catch (_) { /* sans importance */ }
@@ -482,7 +483,11 @@ function montrerConnexion(boite, config, message, onValider, onLocal = null) {
 async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouvelle, onRetour: onRetourAccueil, stockage }) {
   const prefs = lirePrefsListe(stockage);
   let texte = '';
-  const derniere = trierScenes(lireScenesMemorisees(stockage)?.scenes || [], 'recent')[0];
+  const memorisees = lireScenesMemorisees(stockage)?.scenes || [];
+  let ouverteEnDernier = '';
+  try { ouverteEnDernier = stockage?.getItem?.('atlas_derniere') || ''; } catch (_) { /* sans mémoire */ }
+  // « Reprendre » : la dernière scène ouverte sur cet appareil ; à défaut, la plus récemment modifiée.
+  const derniere = memorisees.find((x) => x.id === ouverteEnDernier) || trierScenes(memorisees, 'recent')[0];
   const IC_TAB = {
     scenes: trait('<path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>'),
     appareil: trait('<path d="M12 3v13m0 0-5-5m5 5 5-5M5 21h14"/>'),
@@ -665,7 +670,7 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
       <div id="ap-prets" class="hote-liste"></div>
       ${locs.length ? '<div class="hote-section">Faites sur l’appareil, à envoyer</div>' : ''}
       <div id="ap-locales" class="hote-liste"></div>
-      ${!preparees.length && !locs.length ? '<div class="hote-avis">Aucune scène sur cet appareil. Ouvrez une scène puis choisissez « Rendre disponible hors ligne ».</div>' : ''}`;
+      ${!preparees.length && !locs.length ? '<div class="hote-avis">Aucune scène sur cet appareil. Ouvrez une scène, puis touchez « Disponible hors ligne » dans le menu principal.</div>' : ''}`;
     const ligne = (scene, texte, act, onAct) => {
       const c = document.createElement('div');
       c.className = 'hote-carte hote-carte-l';

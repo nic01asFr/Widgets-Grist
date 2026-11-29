@@ -111,7 +111,7 @@ test('un stockage illisible ou absent ne fait pas planter', () => {
 test('la fraicheur se lit d’un coup d’oeil', () => {
   const T = Date.parse('2026-08-20T12:00:00Z');
   const q = (iso) => depuis(iso, T);
-  assert.equal(q('2026-08-20T11:59:30Z'), 'a l’instant');
+  assert.equal(q('2026-08-20T11:59:30Z'), 'à l’instant');
   assert.equal(q('2026-08-20T11:20:00Z'), 'il y a 40 min');
   assert.equal(q('2026-08-20T07:00:00Z'), 'il y a 5 h');
   assert.equal(q('2026-08-17T12:00:00Z'), 'il y a 3 j');

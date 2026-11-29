@@ -133,7 +133,7 @@ export function depuis(iso, maintenant = Date.now()) {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const s = Math.max(0, Math.floor((maintenant - t) / 1000));
-  if (s < 90) return 'a l’instant';
+  if (s < 90) return 'à l’instant';
   const min = Math.floor(s / 60);
   if (min < 60) return `il y a ${min} min`;
   const h = Math.floor(min / 60);
