@@ -22,6 +22,7 @@ Aucun changement du contrat du composant BI ni du client de l'hôte. Détail et 
 - **Identité Grist** : plus de jeton à saisir ; une confirmation nomme l'adresse avant tout envoi (« Refuser » par défaut).
 - **Mémoire du document** : l'adresse (`pgAdresse`) et les tables affichées (`pgCouches`) sont gardées dans `Atlas_Config` ; les tables reviennent à la réouverture. Masquer ou montrer une couche, par le panneau PG comme par la liste commune, est mémorisé.
 - **Table mémorisée introuvable** : signalée, listée dans « Mémorisées, introuvables », retirable de la liste par un bouton qui ne touche pas la base.
+- **« Comment ça marche »** : un bloc repliable en bas du panneau PostgreSQL explique le fonctionnement (la base reste la source, ce qu'est l'adresse, lecture seule, comment modifier, ce que le document garde). Ouvert tant qu'on n'est pas connecté.
 - **Légende** : une couche en tuiles catégorisée liste ses catégories (avant, une pastille unique sous une carte catégorisée).
 - **Synchronisation** Grist ↔ PostgreSQL : copies, comparaison à trois états, conflits toujours demandés, simulation.
 - Le message d'une ligne absente ne prétend plus qu'elle a existé.

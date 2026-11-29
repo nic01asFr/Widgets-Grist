@@ -1228,6 +1228,11 @@
         .pg-ligne button.layer-vis { background: transparent; border: none; padding: 0; display: inline-flex; align-items: center; }
         .pg-ligne.masquee .layer-name, .pg-ligne.masquee .layer-swatch { opacity: 0.5; }
         .pg-ligne { cursor: default; }
+        /* « Comment ça marche » : repliable, en bas du panneau PostgreSQL. */
+        .pg-aide { margin: 10px 0 4px; font-size: 12.5px; line-height: 1.45; }
+        .pg-aide > summary { cursor: pointer; font-weight: 600; }
+        .pg-aide ul { margin: 6px 0 0; padding-left: 18px; }
+        .pg-aide li { margin: 4px 0; }
         /* Une table mémorisée mais introuvable : le texte sur toute la largeur, le bouton dessous (le panneau est étroit). */
         .pg-oubliee { flex-wrap: wrap; align-items: stretch; }
         .pg-oubliee .layer-info { flex: 1 1 100%; }
@@ -2298,6 +2303,6 @@
     <input type="file" id="file-input" accept=".geojson,.json,.gpx,.kml,.csv,.txt" style="display:none" />
     <input type="file" id="project-input" accept=".json,.geojson,.gpx,.kml,.csv,.txt" style="display:none" />
 
-    <script type="module" src="./app_v7.js?v=20261128b"></script>
+    <script type="module" src="./app_v7.js?v=20261128c"></script>
 </body>
 </html>

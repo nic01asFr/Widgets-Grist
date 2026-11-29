@@ -39,8 +39,8 @@ import { lireTout } from './pg-lecture.js?v=20261109a';
 import { lireCopies, detacherCopie } from './pg-sync-session.js?v=20261109f';
 import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261122c';
 import {
-  listerTables, htmlBase, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
-} from './vue-pg-rendu.js?v=20261128f';
+  listerTables, htmlBase, htmlAide, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
+} from './vue-pg-rendu.js?v=20261128g';
 
 // Le rendu pur vit dans `vue-pg-rendu.js` ; ces noms restent exportés d'ici pour qui les importait.
 export { listerTables, htmlTables, htmlApercu, htmlDirectes };
@@ -342,6 +342,7 @@ export async function ouvrirImportPg(hote) {
       <div id="pg-liste"></div>
       <div id="pg-copies"></div>
       <div id="pg-fiche"></div>
+      <div id="pg-aide">${htmlAide({ ouvert: !etat.connecte })}</div>
       <div class="section"><button type="button" class="btn btn-soft btn-full" data-act="retour">← Retour aux couches</button></div>
     </div>`;
     racine = hote.corps.querySelector('#pg-racine');
