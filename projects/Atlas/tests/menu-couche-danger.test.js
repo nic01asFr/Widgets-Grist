@@ -9,7 +9,8 @@ test('« Supprimer la couche » demande une confirmation avant d\'agir', () => {
   const i = app.indexOf('deleteLayer(id, e) {');
   assert.ok(i > 0);
   const corps = app.slice(i, i + 700);
-  assert.match(corps, /if \(!confirm\(`Supprimer la couche « \$\{l\.name\} » \?`\)\) return;\s*removeLayerGfx\(l\);/);
+  // Une couche PostgreSQL « en direct » se RETIRE de la carte (la table n'est pas touchée) : sa confirmation le dit autrement.
+  assert.match(corps, /if \(!confirm\(l\._pgLive \? `Retirer la couche[^`]*` : `Supprimer la couche « \$\{l\.name\} » \?`\)\) return;\s*removeLayerGfx\(l\);/);
 });
 
 test('l\'action destructive est séparée des autres et haute au doigt', () => {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  MODULES, ACTIONS_PLUS, COMMANDES, PASTILLES, INTERRUPTEURS, PALETTE, PALETTE_CALCULEE, MENU_PRINCIPAL, ATRANCHER,
+  MODULES, ACTIONS_PLUS, COMMANDES, PASTILLES, INTERRUPTEURS, PALETTE, PALETTE_CALCULEE, MENU_PRINCIPAL, ENTREES_PG, ATRANCHER,
   dispositionPourLargeur,
 } from '../lib/modele-entrees.js';
 
@@ -181,4 +181,11 @@ test('à la taille M, la fiche ne recouvre ni la boussole ni les pastilles épin
   assert.match(html, /\.map-controls-dock \{[^}]*max-width: calc\(100% - 92px\)/);
   // Une seule feuille à la fois : le module cède à toute fiche qui le recouvrirait, symbolisation comprise.
   assert.match(app, /\(ficheObjet \|\| recouvre\) && !_moduleImpose/);
+});
+
+test('chaque entrée du connecteur PostgreSQL est dans le modèle et existe dans le code', () => {
+  for (const e of ENTREES_PG) {
+    const src = readFileSync(new URL('../' + e.source, import.meta.url), 'utf8');
+    assert.ok(src.includes(e.texte), `${e.source} : « ${e.texte} »`);
+  }
 });

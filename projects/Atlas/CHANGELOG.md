@@ -13,6 +13,19 @@ Adresse publique : `https://nic01asfr.github.io/Widgets-Grist/atlas/` (elle suit
 
 Une nouvelle empreinte du client s'accompagne d'une nouvelle `VERSION_CLIENT`, annoncée sur le fil des hôtes **avant** publication.
 
+## Non publié — connecteur PostgreSQL / PostGIS (branche `claude/atlas-connecteur-pg`)
+
+Aucun changement du contrat du composant BI ni du client de l'hôte. Détail et état des essais : `docs/CONNECTEUR-POSTGRESQL.md`.
+
+- **Une table PostgreSQL est une vraie couche d'Atlas** : modeste, lue en GeoJSON par zone ; grosse (plus de 20 000 lignes), lue en tuiles vectorielles. Style, ordre, légende, fiche d'entité et filtres comme pour les autres couches ; classes et catégories calculées par la base.
+- **Lecture seule dans Atlas** ; la base se modifie par « Modifier les données » (ouvrir une ligne par sa clé ou cliquer une entité).
+- **Identité Grist** : plus de jeton à saisir ; une confirmation nomme l'adresse avant tout envoi (« Refuser » par défaut).
+- **Mémoire du document** : l'adresse (`pgAdresse`) et les tables affichées (`pgCouches`) sont gardées dans `Atlas_Config` ; les tables reviennent à la réouverture. Masquer ou montrer une couche, par le panneau PG comme par la liste commune, est mémorisé.
+- **Table mémorisée introuvable** : signalée, listée dans « Mémorisées, introuvables », retirable de la liste par un bouton qui ne touche pas la base.
+- **Légende** : une couche en tuiles catégorisée liste ses catégories (avant, une pastille unique sous une carte catégorisée).
+- **Synchronisation** Grist ↔ PostgreSQL : copies, comparaison à trois états, conflits toujours demandés, simulation.
+- Le message d'une ligne absente ne prétend plus qu'elle a existé.
+
 ## 1.46.0 — chargement à la demande, ombre des bâtiments sur les façades, avertissement pour les sources non lues (27/11/2026)
 
 - **Page autonome plus rapide à l'ouverture.** MapLibre et SunCalc se chargent en `defer` (ils ne bloquent plus l'analyse de la page), le moteur de formulaire (sept scripts de `grist_forms` et sa feuille de style) ne se charge qu'à la lecture d'un document Grist, l'import et l'export de fichiers (`ouvrir-fichier`, `import-formats`, `export-formats`) qu'au premier fichier, three.js et ses extensions (luminaires, ombres) que si la scène a de quoi les remplir (`Models3D.besoin3D()`). Mesuré en local, cache ignoré : premier affichage de la page autonome 660 ms -> 204 ms, de la scène d'éclairage 808 -> 344 ms ; aucune régression sur le temps d'allumage des luminaires. Trois chemins qui supposaient three.js chargé (dalles 3D, export 3D de la scène, trafic) l'attendent maintenant.

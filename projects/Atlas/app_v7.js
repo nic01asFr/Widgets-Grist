@@ -156,6 +156,9 @@ import {
   isLinkedTableLayer,
   formatGeometrie,
 } from './lib/geo-tables.js?v=20261002c';
+import { lireLiaison, ligneLiaison } from './lib/pg-liaisons.js?v=20261109a';
+import { htmlCouchesPgPanneau } from './lib/vue-pg-rendu.js?v=20261128f';
+import { typeDominant, identifiantsCoucheAtlas, valeursDepuisStats, bornesDepuisStats } from './lib/pg-couche-atlas.js?v=20261128b';
 import {
   layerFieldNames,
   controlFieldType,
@@ -245,7 +248,7 @@ import {
 } from './lib/view-mode.js?v=20260926a';
 import { mettreAPlat } from './lib/vue-import.js?v=20260911a';
 import { attributionDe, htmlProvenance } from './lib/provenance-couche.js?v=20261010a';
-import { boutonsSourcesImport, entreesPaletteSources } from './lib/sources-import.js?v=20261010a';
+import { boutonsSourcesImport, entreesPaletteSources } from './lib/sources-import.js?v=20261128a';
 import { enTetesOsm, messageRefusOsm, avecReprises, requeteOsm, repliWeb } from './lib/osm-requete.js?v=20261101b';
 import { objetsPourPalette, nomObjet } from './lib/palette-objets.js?v=20260916a';
 import { objetLePlusProche, direDistance, lignesReleve, distanceMetres } from './lib/releve.js?v=20260923b';
@@ -1158,6 +1161,9 @@ const OSM_PRESETS = {
 // SYMBOLISATION — helpers (expressions compatibles MapLibre)
 // ============================================================
 function getUniqueValues(layer, field, max = 100) {
+    // Une couche en tuiles n'a pas d'entités : les valeurs viennent des statistiques que la base a calculées sur toute la table (`/rpc/stats`).
+    const deLaBase = valeursDepuisStats(layer?._stats?.[field], max);
+    if (deLaBase) return deLaBase;
     const propKey = resolveFeaturePropertyKey(layer, field);
     const counts = new Map();
     (layer.geojson?.features || []).forEach((f) => {
@@ -1169,6 +1175,8 @@ function getUniqueValues(layer, field, max = 100) {
         .sort((a, b) => b.count - a.count).slice(0, max);
 }
 function getNumericRange(layer, field) {
+    const deLaBase = bornesDepuisStats(layer?._stats?.[field], layer?._statsTotal);
+    if (deLaBase) return deLaBase;
     const propKey = resolveFeaturePropertyKey(layer, field);
     let min = Infinity, max = -Infinity, count = 0;
     (layer.geojson?.features || []).forEach((f) => {
@@ -4120,6 +4128,7 @@ function addLayerToMap(layer) {
         try { return addRasterLayerToMap(layer); }
         catch (e) { console.warn('[Atlas] tuiles non montées —', layer.name, e.message); return false; }
     }
+    if (layer._tuilesPg) return addTuilesPgToMap(layer);
     try {
         indexFeatures(layer);
         removeLayerGfx(layer);
@@ -5914,6 +5923,8 @@ function openModule(name) {
         return;
     }
     STATE.currentModule = name;
+    // Quitter le panneau PostgreSQL emporte sa fiche.
+    retirerFichePg(false);
     // Choisir un module est explicite : il revient, même s'il avait cédé la place à la fiche.
     $('module-panel').classList.remove('module-cede');
     _moduleImpose = $('inspector')?.classList.contains('open') && STATE.selection.mode;
@@ -6144,9 +6155,11 @@ function renderLayersPanel(mode) {
     }
     $('module-title').textContent = 'Couches';
     const body = $('module-body');
+    // Les couches PostgreSQL posées sur la carte : listées ici avec les autres (le module n'est chargé qu'à la première ouverture du panneau PostgreSQL).
+    const sectionPg = htmlCouchesPgPanneau(STATE.pgVue ? STATE.pgVue.listerCouchesPg() : [], { icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') });
     if (STATE.layers.length === 0) {
         body.innerHTML = `
-            <div class="empty"><div class="ic">${icTrait(IC.dossier, 40)}</div><div class="t">Aucune couche affichée</div><div class="h">Affiche une table ci-dessous, ou importe</div></div>
+            ${sectionPg || `<div class="empty"><div class="ic">${icTrait(IC.dossier, 40)}</div><div class="t">Aucune couche affichée</div><div class="h">Affiche une table ci-dessous, ou importe</div></div>`}
             ${availableTablesSection()}
             <div class="section"><div class="drop" id="drop" onclick="document.getElementById('file-input').click()"><div class="ic">${icTrait(IC.fichier, 40)}</div><div class="t">Glissez un fichier</div><div class="h">GeoJSON, GPX, KML, CSV</div></div></div>
             ${actions()}`;
@@ -6191,6 +6204,7 @@ function renderLayersPanel(mode) {
                 </div>`;
             }).join('')}
         </div>
+        ${sectionPg}
         ${availableTablesSection()}
         ${actions()}`;
     wireLayerReorder(body);
@@ -6205,27 +6219,28 @@ function fermerMenuCouche() {
 function _fermetureMenuCouche(e) { if (!e.target.closest?.('#menu-couche')) fermerMenuCouche(); }
 function _toucheMenuCouche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermerMenuCouche(); } }
 
-/** Le menu des actions rares d'une ligne de couche : le zoom reste sur la ligne, ce qui détruit ou recharge passe ici. */
-function ouvrirMenuCouche(layer, ancre) {
+/**
+ * Un menu d'actions ancré sur un bouton « ⋯ » : le même pour une couche d'Atlas et pour une ligne du panneau PostgreSQL.
+ * @param {Element|null} ancre
+ * @param {string} titre  lu par les lecteurs d'écran
+ * @param {{id:string, nom:string, ic?:string, danger?:boolean}[]} items  `ic` : un nom de `IC`
+ * @param {(id:string)=>void} choisir
+ */
+function ouvrirMenuActions(ancre, titre, items, choisir) {
     fermerMenuCouche();
     const menu = document.createElement('div');
     menu.id = 'menu-couche';
     menu.className = 'posture-menu';
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', `Actions pour ${layer.name}`);
-    const items = [];
-    if (isLinkedTableLayer(layer)) items.push({ id: 'rafraichir', nom: 'Rafraîchir depuis la table', ic: IC.rafraichir });
-    items.push({ id: 'supprimer', nom: 'Supprimer la couche', ic: IC.corbeille, danger: true });
-    menu.innerHTML = items.map((i) => `<button type="button" role="menuitem" class="posture-choix menu-couche-item${i.danger ? ' danger' : ''}" data-act="${i.id}">
-        <span class="posture-nom">${icTrait(i.ic, 16)} ${echapper(i.nom)}</span></button>`).join('');
+    menu.setAttribute('aria-label', titre);
+    menu.innerHTML = items.map((i) => `<button type="button" role="menuitem" class="posture-choix menu-couche-item${i.danger ? ' danger' : ''}" data-act="${echapper(i.id)}">
+        <span class="posture-nom">${i.ic && IC[i.ic] ? icTrait(IC[i.ic], 16) : ''} ${echapper(i.nom)}</span></button>`).join('');
     document.body.appendChild(menu);
     menu.addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-act]');
         if (!b) return;
         fermerMenuCouche();
-        const evenement = { stopPropagation() {} };
-        if (b.dataset.act === 'rafraichir') A.refreshLayer(layer.id, evenement);
-        else A.deleteLayer(layer.id, evenement);
+        choisir(b.dataset.act);
     });
     if (ancre && !surTelephone()) {
         const r = ancre.getBoundingClientRect();
@@ -6239,6 +6254,190 @@ function ouvrirMenuCouche(layer, ancre) {
     menu.querySelector('.menu-couche-item')?.focus();
 }
 
+/** Le menu des actions rares d'une ligne de couche : le zoom reste sur la ligne, ce qui détruit ou recharge passe ici. */
+function ouvrirMenuCouche(layer, ancre) {
+    const items = [];
+    if (isLinkedTableLayer(layer)) items.push({ id: 'rafraichir', nom: 'Rafraîchir depuis la table', ic: 'rafraichir' });
+    items.push({ id: 'supprimer', nom: 'Supprimer la couche', ic: 'corbeille', danger: true });
+    ouvrirMenuActions(ancre, 'Actions pour ' + layer.name, items, (id) => {
+        const evenement = { stopPropagation() {} };
+        if (id === 'rafraichir') A.refreshLayer(layer.id, evenement);
+        else A.deleteLayer(layer.id, evenement);
+    });
+}
+
+/** Le panneau Couches se redessine quand les couches PostgreSQL changent — seulement s'il est CE QU'ON VOIT (jamais par-dessus le panneau PostgreSQL ou un autre module). */
+function rafraichirCouchesPg() {
+    const titre = $('module-title');
+    if (titre && titre.textContent === 'Couches' && (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo')) renderLayersPanel(STATE.currentModule);
+}
+/** Le menu d'une couche PostgreSQL du panneau Couches : le reste (modifier, garder, oublier) se fait dans le panneau PostgreSQL, qui porte la connexion. */
+function menuCouchePg(id, ev) {
+    if (ev) ev.stopPropagation();
+    const couche = STATE.pgVue ? STATE.pgVue.listerCouchesPg().find((c) => c.id === id) : null;
+    if (!couche) return;
+    const items = [{ id: 'panneau', nom: 'Modifier, garder… (panneau PostgreSQL)', ic: 'crayon' }];
+    if (!couche.enregistree) items.push({ id: 'retirer', nom: 'Retirer de la carte', ic: 'corbeille', danger: true });
+    ouvrirMenuActions(ev && ev.currentTarget, `Actions pour ${couche.libelle}`, items, (act) => {
+        if (act === 'panneau') A.openPG();
+        else if (act === 'retirer') STATE.pgVue.retirerCouchePg(id);
+    });
+}
+/**
+ * Une table PostgreSQL « en direct » comme VRAIE couche d'Atlas (`lib/pg-couche-atlas.js`) : symbologie, fiche d'entité, ordre, légende et filtres s'y appliquent.
+ * Les entités viennent des lectures de la zone visible (`surDonnees`) et ne s'écrivent JAMAIS dans le document ; seule l'apparence s'enregistre, dans `Atlas_LayerPrefs`,
+ * sous la clé stable de la table (`manifestLayerId`).
+ * @returns {{ids: object, surDonnees: Function, visible: Function, retirer: Function, layer: object}}
+ */
+function creerRenduCoucheAtlas({ id, libelle, couleur, geometrie, cle, url, connexion, schema, table }) {
+    const layer = makeLayer(libelle, geometrie || 'Polygon', { type: 'FeatureCollection', features: [] }, null, null);
+    layer.id = 'pg-' + id;
+    layer.color = couleur;
+    layer.source = 'postgresql';
+    layer.manifestLayerId = cle;
+    layer._pgLive = { url, connexion, schema, table };
+    // Une table de données n'a pas de hauteur : surfaces À PLAT (comme les couches d'analyse), pas en volumes.
+    layer.style = layer.style || { mode: 'mapbox' };
+    layer.style.polygonMode = 'flat';
+    initSymbolization(layer);
+    STATE.layers.splice(insertionIndex(STATE.layers, layer.geometryType), 0, layer);
+    addLayerToMap(layer);
+    updateRailBadge();
+    updateLegend();
+    rafraichirCouchesPg();
+    // L'apparence que le document garde pour cette table : le style retrouvé quand on la remet sur la carte.
+    if (CONFIG.grist.ready) {
+        loadLayerPrefs(grist.docApi).then((prefs) => {
+            if (!STATE.layers.includes(layer) || !prefs.has(cle)) return;
+            applyLayerPrefs(layer, prefs);
+            initSymbolization(layer);
+            addLayerToMap(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        }).catch((e) => console.warn('[Atlas] apparence de la couche PostgreSQL non relue :', e.message));
+    }
+    return {
+        layer,
+        ids: identifiantsCoucheAtlas(layer.id),
+        surDonnees(features) {
+            layer.geojson = { type: 'FeatureCollection', features };
+            const t = typeDominant(features, layer.geometryType);
+            indexFeatures(layer);
+            if (features.length && t !== layer.geometryType) { layer.geometryType = t; initSymbolization(layer); addLayerToMap(layer); } else syncLayerSourceData(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+        visible(v) {
+            layer.visible = v;
+            syncLayerToMapState(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+        retirer() {
+            const i = STATE.layers.indexOf(layer);
+            if (i >= 0) STATE.layers.splice(i, 1);
+            removeLayerGfx(layer);
+            if (STATE.selectedLayer === layer.id) STATE.selectedLayer = null;
+            updateRailBadge();
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+    };
+}
+/**
+ * Une couche en TUILES PBF : la source est vectorielle, et chaque couche MapLibre que le style pose sur elle doit nommer la couche DE LA TUILE (`source-layer`, le nom de la table).
+ * Plutôt que de le répéter à chaque `addLayer` du style (une douzaine), `map.addLayer` est enveloppé UNE fois : seule une spécification dont la source est une couche en tuiles est complétée.
+ */
+function installerSourceLayerPg() {
+    if (map.__sourceLayerPg) return;
+    map.__sourceLayerPg = true;
+    const ajouter = map.addLayer.bind(map);
+    map.addLayer = (spec, avant) => {
+        const c = spec && typeof spec.source === 'string' ? STATE.layers.find((l) => l._tuilesPg && l.id === spec.source) : null;
+        if (!c) return ajouter(spec, avant);
+        const mini = c._zoom && Number.isFinite(c._zoom.minzoom) ? { minzoom: Math.max(spec.minzoom || 0, c._zoom.minzoom) } : {};
+        return ajouter({ ...spec, 'source-layer': c._tuilesPg.table, ...mini }, avant);
+    };
+}
+function addTuilesPgToMap(layer) {
+    if (!mapStyleUsable() || !layer._tuilesPg.gabarit) return false;
+    try {
+        installerSourceLayerPg();
+        removeLayerGfx(layer);
+        map.addSource(layer.id, { type: 'vector', tiles: [layer._tuilesPg.gabarit], minzoom: 0, maxzoom: 22 });
+        initSymbolization(layer);
+        applyLayerStyle(layer);
+        applyMapLayerVisibility(layer, layer.visible !== false);
+        if (!map.getLayer(layer.id)) { console.warn('[Atlas] couche en tuiles : pas de layer MapLibre pour', layer.name); return false; }
+        applyLayerOrder();
+        return true;
+    } catch (e) {
+        console.error('[Atlas] addTuilesPgToMap échoué:', layer.name, e);
+        return false;
+    }
+}
+/**
+ * Une GROSSE table PostgreSQL comme VRAIE couche d'Atlas, lue en tuiles (`lib/pg-tuiles.js`). Atlas ne détient pas ses entités (`_distant`) : le style et les filtres passent
+ * par des expressions MapLibre, la fiche d'entité par l'entité touchée, et les bornes et catégories par les statistiques que la base calcule (`surStats`).
+ * Comme pour une petite table, seule l'apparence s'enregistre (`Atlas_LayerPrefs`).
+ */
+function creerRenduTuilesAtlas({ id, libelle, couleur, geometrie, cle, url, connexion, schema, table, lignesEstimees, champs }) {
+    const layer = makeLayer(libelle, geometrie || 'Polygon', { type: 'FeatureCollection', features: [] }, null, null);
+    layer.id = 'pg-' + id;
+    layer.color = couleur;
+    layer.source = 'postgresql';
+    layer.manifestLayerId = cle;
+    layer._pgLive = { url, connexion, schema, table };
+    layer._tuilesPg = { table, gabarit: null };
+    layer._distant = true;
+    layer._nFeaturesDeclare = Number.isFinite(lignesEstimees) ? lignesEstimees : null;
+    layer._fields = champs || [];
+    layer.style = layer.style || { mode: 'mapbox' };
+    layer.style.polygonMode = 'flat';
+    initSymbolization(layer);
+    STATE.layers.splice(insertionIndex(STATE.layers, layer.geometryType), 0, layer);
+    updateRailBadge();
+    updateLegend();
+    rafraichirCouchesPg();
+    if (CONFIG.grist.ready) {
+        loadLayerPrefs(grist.docApi).then((prefs) => {
+            if (!STATE.layers.includes(layer) || !prefs.has(cle)) return;
+            applyLayerPrefs(layer, prefs);
+            initSymbolization(layer);
+            if (layer._tuilesPg.gabarit) addLayerToMap(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        }).catch((e) => console.warn('[Atlas] apparence de la couche PostgreSQL non relue :', e.message));
+    }
+    const redessiner = () => { updateLegend(); rafraichirCouchesPg(); if (STATE.selectedLayer === layer.id) renderInspector(); };
+    return {
+        layer,
+        ids: identifiantsCoucheAtlas(layer.id),
+        poser(gabarit, zoomMin) {
+            layer._tuilesPg.gabarit = gabarit;
+            layer._zoom = { minzoom: zoomMin, maxzoom: null };
+            addLayerToMap(layer);
+            redessiner();
+        },
+        surChamps(liste) { layer._fields = liste; redessiner(); },
+        surStats(st) {
+            layer._stats = st && st.colonnes ? st.colonnes : null;
+            layer._statsTotal = st && Number.isFinite(st.total) ? st.total : 0;
+            if (Number.isFinite(layer._statsTotal) && layer._statsTotal > 0) layer._nFeaturesDeclare = layer._statsTotal;
+            redessiner();
+        },
+        visible(v) { layer.visible = v; syncLayerToMapState(layer); redessiner(); },
+        retirer() {
+            const i = STATE.layers.indexOf(layer);
+            if (i >= 0) STATE.layers.splice(i, 1);
+            removeLayerGfx(layer);
+            if (STATE.selectedLayer === layer.id) STATE.selectedLayer = null;
+            updateRailBadge();
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+    };
+}
 function renderLayersPanelLecture() {
     titreModule('Légende', 'Affichage tel que configuré par l’éditeur.');
     const body = $('module-body');
@@ -6302,6 +6501,7 @@ const IC = {
     dossier:   '<path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H3z"/>',
     globe:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15 0 18M12 3C9.5 5.7 9.5 18 12 21"/>',
     carte:     '<path d="m9 3-6 3v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15m6-12v15"/>',
+    baseDeDonnees: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     epingle:   '<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/>',
     loupe:     '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
     soleil:    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
@@ -9012,7 +9212,10 @@ function buildLayerLegendHtml(layer) {
 
     if (sym.mode === 'categorized' && sym.field) {
         syncColorCategoriesFromFeatures(layer);
-        const vals = filteredUniqueValues(layer, sym.field, 30);
+        let vals = filteredUniqueValues(layer, sym.field, 30);
+        // Une couche en tuiles n'a pas d'entités : la légende lit alors les statistiques que la base a calculées sur toute la table, comme l'inspecteur (sinon elle
+        // montrait une pastille unique sous une carte catégorisée).
+        if (!vals.length) vals = valeursDepuisStats(layer?._stats?.[sym.field], 30) || [];
         const fieldEsc = escLegend(sym.field);
         if (!vals.length) {
             // `total` et non zéro : sur une couche dont Atlas ne détient pas les
@@ -9227,6 +9430,8 @@ function closeInspectorByUser() {
     if (_etapeSel) { _etapeSel = null; if (STATE.currentModule === 'recit') renderRecit(); }
     // Fermer le panneau ferme aussi la liste : elle serait sinon rouverte.
     if (_liste) { _liste = null; document.body.classList.remove('mode-liste'); }
+    // Fermer le panneau ferme aussi la fiche PostgreSQL : elle serait sinon rouverte au prochain rendu.
+    _fichePg = null;
     closeInspectorPanel();
     // Fermer la fiche d'un objet, c'est le laisser : sans cela la sélection
     // restait (halo, barre ◀ ▶), et la fiche revenait au prochain module ouvert
@@ -9254,6 +9459,12 @@ function renderInspector() {
     if (_liste) {
         inspectorUserClosed = false;
         renderListeObjets();
+        openInspectorPanel();
+        return;
+    }
+    if (_fichePg) {
+        inspectorUserClosed = false;
+        renderFichePg();
         openInspectorPanel();
         return;
     }
@@ -9286,6 +9497,7 @@ function renderInspector() {
  */
 function boutonRevueObjets(layer) {
     if (!layer?.geojson?.features?.length) return '';
+    if (layer._pgLive) return ''; // lecture seule : la base se modifie par « Modifier les données » du panneau PostgreSQL
     // Il nommait le formulaire — « Saisir sur les objets · Bâtiment — relevé ».
     // C'etait vrai quand une couche n'en portait qu'un ; depuis qu'elle en a
     // autant que de tables qui la referencent, nommer le premier laisserait
@@ -11763,7 +11975,8 @@ function setupInteraction() {
         // ouvrirait un inspecteur d'edition sur un objet qu'on ne peut pas
         // enregistrer — et « Enregistrer » qui echoue est pire que son absence.
         // On montre la fiche, en consultation, comme en lecture.
-        if (layer._distant) {
+        // Une couche PostgreSQL de même : ses entités sont celles de la base, relues à chaque déplacement ; les corriger ici ne remonterait jamais dans la base.
+        if (layer._distant || layer._pgLive) {
             ouvrirObjet(layer, idx, { lngLat: e.lngLat, feature: f });
             return;
         }
@@ -12433,6 +12646,12 @@ async function onLocationPick(e) {
 }
 function enterSelectionMode(layerId, idx, { consultation = false } = {}) {
     const coucheCliquee = STATE.layers.find((l) => l.id === layerId);
+    // Jamais d'édition locale sur une couche PostgreSQL : la fiche s'ouvre en consultation (bulle), quel que soit le geste qui a mené ici.
+    if (coucheCliquee?._pgLive) {
+        if (idx != null) ouvrirObjet(coucheCliquee, idx, {});
+        else showToast('Couche PostgreSQL : lecture seule dans Atlas. Pour modifier la base, « Modifier les données » dans le panneau PostgreSQL.', 'warning');
+        return;
+    }
     const enSaisie = coucheEnSaisie(coucheCliquee) || coucheDansSaisiesEtape(coucheCliquee);
     if (_storyPresenting && _trajetSuivi) {
         const deja = _trajetPause;
@@ -12778,6 +12997,180 @@ async function entableLayer(layer) {
     // le faisait, faisait disparaitre la couche au rechargement.
     saveLayerToGrist(layer, true); markDirty();
     return layer.geojson.features.length;
+}
+
+/**
+ * Importer une couche de pg-gateway : une table Grist (colonnes selon la convention géo), son inventaire (`Maquette_Layers`) et ses
+ * préférences (`Atlas_LayerPrefs`) en une seule transaction, puis les lignes par lots (`plan.lots`, voir `lib/pg-import.js`).
+ *
+ * Jamais `SceneManifest`. Si un lot échoue après la création de la table, on le dit (table, lignes écrites, lot, cause) et on
+ * PROPOSE de supprimer la table partielle (avec son inventaire et ses préférences) : jamais de suppression sans confirmation.
+ *
+ * @returns {Promise<{nb: number, tableId: string}>}
+ */
+async function importerCouchePg(plan) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : import impossible.');
+    const { colonnesDuLot, messageImportPartiel } = await import('./lib/pg-import.js?v=20261109a');
+    const tables = await grist.docApi.listTables();
+    const layer = makeLayer(plan.titre, plan.geometrie, { type: 'FeatureCollection', features: [] }, null, null);
+    layer.kind = 'table';
+    layer.sourceTable = plan.tableId;
+    layer.geometryColumn = plan.geometryColumn;
+    layer.source = 'grist-table';
+    layer.controls = [];
+    const { actions, indices } = actionsNouvelleCouche({
+        tableId: plan.tableId, type: plan.geometrie, tables, colonnes: plan.colonnes,
+        inventaire: ligneInventaire(layer), prefs: lignePrefs(layer),
+        schemas: { maquette: TABLE_SCHEMAS.Maquette_Layers, prefs: ATLAS_PREFS_SCHEMA },
+    });
+    const r = await grist.docApi.applyUserActions(actions);
+    const cree = lireCreation(r?.retValues, indices, plan.tableId);
+    layer.gristId = cree.gristId;
+    layer._prefRowId = cree.prefRowId;
+    _maquetteTablePrete = true;
+    if (cree.renommee) {
+        layer.sourceTable = cree.tableId;
+        const suite = [];
+        if (cree.gristId) suite.push(['UpdateRecord', 'Maquette_Layers', cree.gristId, ligneInventaire(layer)]);
+        if (cree.prefRowId) suite.push(['UpdateRecord', 'Atlas_LayerPrefs', cree.prefRowId, lignePrefs(layer)]);
+        if (suite.length) await grist.docApi.applyUserActions(suite);
+    }
+    for (let k = 0; k < plan.lots.length; k++) {
+        const [debut, fin] = plan.lots[k];
+        try {
+            await grist.docApi.applyUserActions([['BulkAddRecord', layer.sourceTable, new Array(fin - debut).fill(null), colonnesDuLot(plan, plan.lots[k])]]);
+        } catch (e) {
+            const message = messageImportPartiel({ table: layer.sourceTable, importees: debut, total: plan.nbLignes, lot: k + 1, cause: e?.message || String(e) });
+            if (window.confirm(message + '\n\nSupprimer cette table incomplète (avec son inventaire et ses préférences) ?')) {
+                const retrait = [['RemoveTable', layer.sourceTable]];
+                if (cree.gristId) retrait.push(['RemoveRecord', 'Maquette_Layers', cree.gristId]);
+                if (cree.prefRowId) retrait.push(['RemoveRecord', 'Atlas_LayerPrefs', cree.prefRowId]);
+                try { await grist.docApi.applyUserActions(retrait); } catch (e2) { throw new Error(message + ' — suppression impossible aussi : ' + (e2?.message || e2)); }
+                throw new Error(message + ' — table supprimée sur votre demande.');
+            }
+            throw new Error(message + ' — table conservée en l’état.');
+        }
+    }
+    if (plan.copie) {
+        // Copie synchronisable : sa configuration (Atlas_PgSyncCopies) et ce qu'on a vu de chaque ligne (Atlas_PgSync).
+        const { enregistrerCopie } = await import('./lib/pg-sync-session.js?v=20261109f');
+        await enregistrerCopie({ docApi: grist.docApi, copie: plan.copie, tableId: layer.sourceTable });
+    }
+    const cols = await grist.docApi.fetchTable(layer.sourceTable);
+    layer.geojson = tableToGeoJSON(cols, layer.geometryColumn);
+    indexFeatures(layer);
+    STATE.layers.splice(insertionIndex(STATE.layers, layer.geometryType), 0, layer);
+    addLayerToMap(layer);
+    updateRailBadge();
+    markDirty();
+    return { nb: plan.nbLignes, tableId: layer.sourceTable };
+}
+
+/**
+ * Importer une copie synchronisable : une couche si la table est géographique, une simple table Grist sinon.
+ * Dans les deux cas, sa configuration et son « vu » sont enregistrés (`lib/pg-sync-session.js`).
+ */
+async function importerCopiePg(plan) {
+    if (plan.geometrie) return importerCouchePg(plan);
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : import impossible.');
+    const { colonnesDuLot, messageImportPartiel } = await import('./lib/pg-import.js?v=20261109a');
+    const { enregistrerCopie } = await import('./lib/pg-sync-session.js?v=20261109f');
+    const res = await grist.docApi.applyUserActions([['AddTable', plan.tableId, plan.colonnes.map(({ id, type, label }) => ({ id, type, label }))]]);
+    const tableId = res?.retValues?.[0]?.table_id || plan.tableId;
+    for (let k = 0; k < plan.lots.length; k++) {
+        const [debut, fin] = plan.lots[k];
+        try {
+            await grist.docApi.applyUserActions([['BulkAddRecord', tableId, new Array(fin - debut).fill(null), colonnesDuLot(plan, plan.lots[k])]]);
+        } catch (e) {
+            const message = messageImportPartiel({ table: tableId, importees: debut, total: plan.nbLignes, lot: k + 1, cause: e?.message || String(e) });
+            if (window.confirm(message + '\n\nSupprimer cette table incomplète ?')) {
+                try { await grist.docApi.applyUserActions([['RemoveTable', tableId]]); } catch (e2) { throw new Error(message + ' — suppression impossible aussi : ' + (e2?.message || e2)); }
+                throw new Error(message + ' — table supprimée sur votre demande.');
+            }
+            throw new Error(message + ' — table conservée en l’état.');
+        }
+    }
+    await enregistrerCopie({ docApi: grist.docApi, copie: plan.copie, tableId });
+    return { nb: plan.nbLignes, tableId };
+}
+
+/**
+ * Enregistrer une liaison PostgreSQL (couche en direct) : UNE ligne de `Maquette_Layers`, sans entités ni jeton
+ * (`lib/pg-liaisons.js`). Rien n'est lu ni contacté au chargement ; la personne l'active dans le panneau PG.
+ */
+async function enregistrerLiaisonPg(spec) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : enregistrement impossible.');
+    await ensureMaquetteLayersTable();
+    const r = await grist.docApi.applyUserActions([['AddRecord', 'Maquette_Layers', null, ligneLiaison(spec)]]);
+    const gristId = r.retValues[0];
+    if (!STATE.liaisonsPg) STATE.liaisonsPg = [];
+    STATE.liaisonsPg.push({ gristId, name: spec.libelle, color: spec.couleur, url: spec.url, connexion: spec.connexion, schema: spec.schema, table: spec.table });
+    return gristId;
+}
+
+/** Oublier une liaison : supprime sa ligne de `Maquette_Layers` (la confirmation est demandée par le panneau). */
+async function supprimerLiaisonPg(gristId) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : suppression impossible.');
+    await grist.docApi.applyUserActions([['RemoveRecord', 'Maquette_Layers', gristId]]);
+    STATE.liaisonsPg = (STATE.liaisonsPg || []).filter((l) => l.gristId !== gristId);
+}
+
+/**
+ * L'adresse PostgreSQL du document : UNE ligne `pgAdresse` de la table `Atlas_Config` (Cle, Valeur). Jamais un jeton ni une identité.
+ * Les options du widget ne conviennent pas : Grist les garde « non enregistrées » tant que la personne n'a pas cliqué sur Enregistrer.
+ * La LECTURE ne crée jamais la table ; seule l'écriture, par quelqu'un qui peut écrire, la crée (`lib/pg-adresse.js`).
+ */
+const TABLE_CONFIG_PG = 'Atlas_Config';
+async function lireOptionsPg() {
+    if (!CONFIG.grist.ready) return null;
+    const tables = await grist.docApi.listTables();
+    if (!tables.includes(TABLE_CONFIG_PG)) return null;
+    const cols = await grist.docApi.fetchTable(TABLE_CONFIG_PG);
+    const i = (cols.Cle || []).indexOf('pgAdresse');
+    return i >= 0 ? { pgAdresse: cols.Valeur[i] } : null;
+}
+async function ecrireCleConfigPg(cle, valeur) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : enregistrement impossible.');
+    const tables = await grist.docApi.listTables();
+    if (!tables.includes(TABLE_CONFIG_PG)) {
+        await grist.docApi.applyUserActions([
+            ['AddTable', TABLE_CONFIG_PG, [{ id: 'Cle', type: 'Text' }, { id: 'Valeur', type: 'Text' }]],
+            ['AddRecord', TABLE_CONFIG_PG, null, { Cle: cle, Valeur: valeur }],
+        ]);
+        return;
+    }
+    const cols = await grist.docApi.fetchTable(TABLE_CONFIG_PG);
+    const i = (cols.Cle || []).indexOf(cle);
+    await grist.docApi.applyUserActions([i >= 0
+        ? ['UpdateRecord', TABLE_CONFIG_PG, cols.id[i], { Valeur: valeur }]
+        : ['AddRecord', TABLE_CONFIG_PG, null, { Cle: cle, Valeur: valeur }]]);
+}
+async function memoriserAdressePg(url) { await ecrireCleConfigPg('pgAdresse', url); }
+
+/**
+ * Les tables PostgreSQL affichées sur la carte, retrouvées à la réouverture : UNE ligne `pgCouches` de `Atlas_Config` (`lib/pg-memoire-couches.js`).
+ * Ni entité, ni jeton, ni identité. `lireCouchesPgDoc` rend le texte brut (ou null) ; la lecture ne crée jamais la table.
+ */
+async function lireCouchesPgDoc() {
+    if (!CONFIG.grist.ready) return null;
+    const tables = await grist.docApi.listTables();
+    if (!tables.includes(TABLE_CONFIG_PG)) return null;
+    const cols = await grist.docApi.fetchTable(TABLE_CONFIG_PG);
+    const i = (cols.Cle || []).indexOf('pgCouches');
+    return i >= 0 ? cols.Valeur[i] : null;
+}
+async function memoriserCouchesPg(valeur) { await ecrireCleConfigPg('pgCouches', valeur); }
+/** À l'ouverture du document : si des tables PostgreSQL y sont mémorisées ET que le document a son adresse, on ouvre le panneau PG, qui connecte et les remet. */
+async function remettreCouchesPg() {
+    try {
+        if (CONFIG.viewMode || !CONFIG.grist.ready) return;
+        const options = await lireOptionsPg();
+        if (!options || !options.pgAdresse) return;
+        const brut = await lireCouchesPgDoc();
+        if (brut === null || brut === undefined || String(brut).trim() === '' || String(brut).trim() === '[]') return;
+        openModule('couches');
+        await A.openPG({ restauration: true });
+    } catch (e) { showToast('Couches PostgreSQL du document non remises : ' + (e && e.message ? e.message : e), 'warning'); }
 }
 
 function finalizeNewLayer(layer) {
@@ -14400,6 +14793,7 @@ async function initGrist() {
         }
         await syncStoryFromGrist();
         await chargerFormulaires();
+        remettreCouchesPg(); // sans attendre : le panneau PG demande lui-même la confirmation d'identité
         // Ce qu'on peut proposer dépend des formulaires : la posture d'ouverture se
         // choisit maintenant (dernier choix retenu, ou Exploiter dans l'application).
         await choisirPostureAuDemarrage();
@@ -14940,11 +15334,19 @@ async function loadLayersFromGrist({ monter = true, dejaLiees = null, dejaNommee
         const ids = rec.id || [];
         const dejaMontees = new Set(STATE.layers.map((l) => l.gristId).filter((v) => v != null));
         let prefsTables = null;
+        // Liaisons PostgreSQL enregistrées (lib/pg-liaisons.js) : lues ici, activées par la personne dans le panneau PG.
+        // La fonction peut être rejouée : on repart d'une liste vide.
+        STATE.liaisonsPg = [];
         for (let i = 0; i < ids.length; i++) {
             if (dejaMontees.has(ids[i])) continue;
             let geojson, style;
             try { geojson = JSON.parse(rec.GeoJSON[i]); } catch (e) { continue; }
             try { style = JSON.parse(rec.StyleJSON[i]); } catch (e) { style = { mode: 'mapbox' }; }
+            const liaisonPg = lireLiaison(style);
+            if (liaisonPg) {
+                STATE.liaisonsPg.push({ gristId: ids[i], name: rec.Name?.[i] || `${liaisonPg.schema}.${liaisonPg.table}`, color: rec.Color?.[i], ...liaisonPg });
+                continue;
+            }
             const ctrls = style?._controls;
             if (style) delete style._controls;
             const binding = style?._binding;
@@ -14990,6 +15392,10 @@ async function loadLayersFromGrist({ monter = true, dejaLiees = null, dejaNommee
             ));
         }
         if (monter) mountLoadedLayers(computeLayersBounds());
+        if (STATE.liaisonsPg.length) {
+            const n = STATE.liaisonsPg.length;
+            showToast(`${n} couche${n > 1 ? 's' : ''} PostgreSQL en direct enregistrée${n > 1 ? 's' : ''} : à activer dans Couches › PG`, 'info');
+        }
     } catch (e) { console.warn('loadLayers:', e.message); }
 }
 /** Vrai une fois `Maquette_Layers` connue presente, pour ne pas relister a chaque enregistrement. */
@@ -15089,7 +15495,9 @@ function buildProject() {
         story: STATE.story,
         storyManifest: storyToManifestFragment(STATE.story),
         settings: { ...STATE.settings, date: STATE.settings.date.toISOString() },
-        layers: STATE.layers.map((l) => ({
+        // Une couche PostgreSQL en direct n'est JAMAIS dans le projet : ses entités sont celles de la base (droits et sécurité par ligne de la personne), elles ne se
+        // déposent ni dans le fichier téléchargé ni dans la copie locale du navigateur (`atlas_autosave`). Elle revient par la liaison, et sa source reste la base.
+        layers: STATE.layers.filter((l) => !l._pgLive).map((l) => ({
             id: l.id, name: l.name, color: l.color, visible: l.visible,
             geometryType: l.geometryType, source: l.source, geojson: l.geojson,
             style: l.style, _modelCat: l._modelCat, kind: l.kind,
@@ -15500,6 +15908,48 @@ function ouvrirObjet(layer, idx, { lngLat = null, feature = null, suite = null }
 // ---- La liste ----------------------------------------------------------
 
 /** La liste ouverte : `{ coucheId, requete, tri, visites }`, ou `null`. */
+/**
+ * La fiche que le panneau PostgreSQL pose dans l'inspecteur (à droite) : la connexion, le détail d'une table. Elle passe avant la
+ * symbolisation d'une couche mais cède à la fiche d'un objet. Le panneau PG garde la main sur son contenu (`poser`) ; Atlas
+ * ne fait que l'héberger, la rendre et la retirer quand on quitte le panneau.
+ */
+let _fichePg = null;
+let _fichePgEcouteurs = false;
+function retirerFichePg(rendre = true) {
+    if (!_fichePg) return;
+    _fichePg = null;
+    if (rendre) renderInspector();
+}
+let _fichePgJeton = 0;
+function renderFichePg() {
+    const f = _fichePg;
+    const corps = $('insp-body');
+    // Atlas redessine l'inspecteur pour mille raisons (carte, sélection) : tant que la fiche n'a pas changé, on ne touche à rien,
+    // sinon une adresse en cours de saisie reprendrait sa valeur d'avant.
+    if (!f.aRendre && corps.firstElementChild && corps.firstElementChild.dataset.fichePg === String(f.jeton)) return;
+    f.aRendre = false;
+    $('insp-head').innerHTML = f.tete;
+    $('insp-tabs').innerHTML = '';
+    corps.innerHTML = `<div data-fiche-pg="${f.jeton}">${f.corps}</div>`;
+    $('insp-foot').innerHTML = f.pied || '';
+}
+const fichePg = {
+    /** @param {{tete:string, corps:string, pied?:string, surClic?:(e:Event)=>void, surSaisie?:(e:Event)=>void}} f  HTML déjà échappé par l'appelant */
+    poser(f) {
+        if (!_fichePgEcouteurs) {
+            _fichePgEcouteurs = true;
+            const insp = $('inspector');
+            insp.addEventListener('click', (e) => { if (_fichePg && _fichePg.surClic) _fichePg.surClic(e); });
+            insp.addEventListener('input', (e) => { if (_fichePg && _fichePg.surSaisie) _fichePg.surSaisie(e); });
+            insp.addEventListener('keydown', (e) => { if (_fichePg && _fichePg.surTouche) _fichePg.surTouche(e); });
+        }
+        _fichePg = { pied: '', ...f, jeton: ++_fichePgJeton, aRendre: true };
+        inspectorUserClosed = false;
+        renderInspector();
+    },
+    retirer: () => retirerFichePg(),
+};
+
 let _liste = null;
 /** L'index de recherche par couche, refait quand la couche est relue. */
 const _indexListe = new Map();   // coucheId -> { geojson, entrees }
@@ -16417,6 +16867,10 @@ const A = {
 
     // Couches
     openOSM, runOSM,
+    openPG: (opts = {}) => import('./lib/vue-import-pg.js?v=20261128q').then((m) => { STATE.pgVue = m; return m.ouvrirImportPg({ restauration: !!(opts && opts.restauration === true), couchesDocument: lireCouchesPgDoc, memoriserCouches: memoriserCouchesPg, rafraichirCouches: rafraichirCouchesPg, options: lireOptionsPg, memoriserAdresse: memoriserAdressePg, creerCoucheAtlas: creerRenduCoucheAtlas, creerCoucheAtlasTuiles: creerRenduTuilesAtlas, carte: map, corps: $('module-body'), titre: titreModule, annoncer: showToast, retour: () => A.openModule('couches'), lectureSeule: () => !canWrite(CONFIG.viewMode), tables: () => grist.docApi.listTables(), importer: importerCouchePg, liaisons: () => STATE.liaisonsPg || [], enregistrerLiaison: enregistrerLiaisonPg, supprimerLiaison: supprimerLiaisonPg, importerCopie: importerCopiePg, docApi: () => grist.docApi, fiche: fichePg, menu: ouvrirMenuActions, icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') }); }).catch((e) => showToast('Import PostgreSQL indisponible : ' + e.message, 'error')),
+    pgBascule: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.basculerCouchePg(id); },
+    pgZoom: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.zoomCouchePg(id); },
+    pgMenu: (id, ev) => menuCouchePg(id, ev),
     openIGN: () => import('./lib/vue-import-ign.js?v=20261010a').then((m) => m.ouvrirImportIgn({ carte: map, corps: $('module-body'), titre: titreModule, creerCouche: makeLayer, ajouterCouche: finalizeNewLayer, annoncer: showToast, retour: () => A.openModule('couches') })).catch((e) => showToast('Import IGN indisponible : ' + e.message, 'error')),
     selectLayer(id) {
         if (CONFIG.viewMode) {
@@ -17502,6 +17956,7 @@ const A = {
         // qgis2grist : une table affichée puis masquée doit le rester au
         // rechargement. Le refus est dit en console, plus avalé.
         saveLayerPrefIfSynced(l);
+        if (STATE.pgVue) STATE.pgVue.visibiliteChangeeParAtlas(l.id, l.visible); // les lectures et la mémoire du document suivent l'œil
         renderLayersPanel(STATE.currentModule);
     },
     toggleAllLayers(v) {
@@ -17516,6 +17971,7 @@ const A = {
         syncAllLayersToMap();
         updateLegend();
         STATE.layers.forEach((l) => saveLayerPrefIfSynced(l));
+        if (STATE.pgVue) STATE.layers.forEach((l) => STATE.pgVue.visibiliteChangeeParAtlas(l.id, v));
         renderLayersPanel(STATE.currentModule);
     },
     zoomLayer(id, e) {
@@ -17556,8 +18012,9 @@ const A = {
         e.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id); if (!l) return;
         if (!assertCanWrite('supprimer une couche')) return;
-        if (!confirm(`Supprimer la couche « ${l.name} » ?`)) return;
+        if (!confirm(l._pgLive ? `Retirer la couche « ${l.name} » de la carte ?\n\nLa table PostgreSQL n'est pas touchée.` : `Supprimer la couche « ${l.name} » ?`)) return;
         removeLayerGfx(l);
+        if (l._pgLive && STATE.pgVue) STATE.pgVue.retirerCoucheParAtlas(l.id); // les lectures de la table s'arrêtent avec la couche
         // Le refus se dit : sinon la couche revient au rechargement sans que
         // personne sache pourquoi.
         if (CONFIG.grist.ready && l.gristId) {
@@ -17642,6 +18099,7 @@ const A = {
 
     editLayerObjects(id) {
         const l = STATE.layers.find((x) => x.id === id); if (!l) return;
+        if (l._pgLive) { showToast('Couche PostgreSQL : lecture seule dans Atlas. Pour modifier la base, « Modifier les données » dans le panneau PostgreSQL.', 'warning'); return; }
         const n = l.geojson?.features?.length || 0;
         if (!n) { showToast('Aucun objet dans cette couche', 'warning'); return; }
         // Ce bouton n'ouvrait que le mode selection, VIDE, avec un toast disant

@@ -189,6 +189,16 @@ export const MENU_PRINCIPAL = Object.freeze([
   { id: 'm-fermer', texte: 'Revenir à la carte' },
 ]);
 
+/**
+ * Le connecteur PostgreSQL : ses entrées d'interface, toutes dans des endroits qui existent déjà (aucun bouton à part sur S, M, L).
+ * `source` : le texte que le code doit contenir ; `va` : où la personne le trouve.
+ */
+export const ENTREES_PG = Object.freeze([
+  { source: 'lib/sources-import.js', texte: "id: 'pg'", va: 'module couches › Ajouter une couche › sources d’import › PostgreSQL (ouvre le panneau « Base PostgreSQL »)' },
+  { source: 'app_v7.js', texte: 'Modifier, garder… (panneau PostgreSQL)', va: 'module couches › menu d’une couche PostgreSQL' },
+  { source: 'app_v7.js', texte: 'Retirer de la carte', va: 'module couches › menu d’une couche PostgreSQL non enregistrée' },
+]);
+
 /** Les entrees dont la place sur la nouvelle disposition reste a decider avec Nicolas. */
 export const ATRANCHER = Object.freeze([
   ...COMMANDES.filter((c) => c.aTrancher).map((c) => ({ famille: 'commande', id: c.id, texte: c.texte, note: c.note })),

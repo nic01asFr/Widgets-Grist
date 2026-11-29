@@ -19,6 +19,10 @@ export const SOURCES_IMPORT = Object.freeze([
     id: 'ign', nom: 'IGN', libelle: 'IGN', icone: 'carte',
     titre: 'Importer des données de l’IGN (BD TOPO, Admin Express)', ouvrir: 'openIGN',
   }),
+  Object.freeze({
+    id: 'pg', nom: 'PostgreSQL', libelle: 'PG', icone: 'baseDeDonnees',
+    titre: 'Importer une table PostgreSQL/PostGIS : l’afficher, la copier ou la synchroniser', ouvrir: 'openPG',
+  }),
 ]);
 
 /**
