@@ -151,6 +151,16 @@ html[data-marque="icone"] .hote-marque span { display: none; }
   text-align: left; cursor: pointer; }
 .hote-menu button:active { background: var(--surface-muted, #FAF6EB); }
 .hote-menu button[hidden] { display: none; }
+.hote-menu .hote-ligne { display: flex; align-items: center; gap: .75rem; padding: .5rem .8rem; }
+.hote-menu .hote-ligne-t { flex: 1 1 auto; min-width: 0; font-size: 1rem; color: var(--ink, #1F1B14); }
+.hote-menu .hote-ligne-t small { display: block; font-size: .78rem; color: var(--muted, #7A6F5E); overflow-wrap: anywhere; }
+.hote-menu .hote-act { flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 1rem; justify-content: center; font-size: .9rem; font-weight: 600;
+  border: 1px solid var(--hairline-strong, #C9C0A8); border-radius: 10px; background: var(--surface, #fff); }
+.hote-menu .hote-act:disabled { opacity: .5; cursor: default; }
+.hote-reprendre { display: block; width: 100%; text-align: left; padding: .8rem 1rem; border-radius: 10px; font: inherit; cursor: pointer;
+  color: var(--surface, #fff); background: var(--ink, #1F1B14); border: 0; }
+.hote-reprendre small { display: block; font-size: .78rem; opacity: .8; }
+.hote-coller { margin-top: .4rem; }
 .hote-menu button small { display: block; font-size: .78rem; color: var(--muted, #7A6F5E); }
 .hote-sous-titre { margin: .6rem .8rem 0; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7A6F5E); }
 .hote-ic { flex: 0 0 auto; color: var(--muted, #7A6F5E); }
@@ -376,6 +386,7 @@ function montrerConnexion(boite, config, message, onValider) {
       <input id="h-cle" type="password" autocapitalize="off" autocorrect="off"
              spellcheck="false" placeholder="collez votre clé"
              value="${echapper(config?.jeton || '')}">
+      <button type="button" class="hote-btn creux hote-coller" id="h-coller">Coller</button>
     </div>
     <button class="hote-btn" id="h-ok">Se connecter</button>
     <p>La clé se copie depuis votre profil Grist, rubrique « Clé API ».</p>`;
@@ -388,6 +399,13 @@ function montrerConnexion(boite, config, message, onValider) {
     if (!r.ok) return montrerConnexion(boite, config, r.message, onValider);
     onValider(r.config);
   };
+  boite.querySelector('#h-coller').onclick = async () => {
+    try {
+      const t = (await navigator.clipboard.readText()).trim();
+      if (t) boite.querySelector('#h-cle').value = t;
+      else poserAvis(boite, 'Le presse-papiers est vide.');
+    } catch (_) { poserAvis(boite, 'Le presse-papiers n’est pas lisible ici : collez la clé dans le champ.'); }
+  };
   boite.querySelector('#h-ok').onclick = valider;
   boite.querySelector('#h-cle').onkeydown = (e) => { if (e.key === 'Enter') valider(); };
 }
@@ -395,8 +413,10 @@ function montrerConnexion(boite, config, message, onValider) {
 async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouvelle, stockage }) {
   const prefs = lirePrefsListe(stockage);
   let texte = '';
+  const derniere = trierScenes(lireScenesMemorisees(stockage)?.scenes || [], 'recent')[0];
   boite.innerHTML = `${MARQUE}
     <h2>Vos scènes</h2>
+    <div id="h-reprendre"></div>
     <div class="hote-onglets" role="tablist" aria-label="Accueil">
       <button type="button" role="tab" data-onglet="scenes" aria-selected="true">Scènes</button>
       <button type="button" role="tab" data-onglet="appareil" aria-selected="false">Sur l’appareil</button>
@@ -426,15 +446,23 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
   const puces = boite.querySelector('#h-puces');
   // Trois onglets : toutes les scènes, ce que l'appareil garde (hors ligne et locales), le compte.
   let onglet = 'scenes';
-  const zones = { liste, progres, puces, outils: boite.querySelector('.hote-outils'), compte: boite.querySelector('#h-compte'), nouvelle: boite.querySelector('#h-nouvelle') };
+  const zones = { reprendre: boite.querySelector('#h-reprendre'), liste, progres, puces, outils: boite.querySelector('.hote-outils'), compte: boite.querySelector('#h-compte'), nouvelle: boite.querySelector('#h-nouvelle') };
   const montrerOnglet = (o) => {
     onglet = o;
     boite.querySelectorAll('[data-onglet]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.onglet === o)));
     const compte = o === 'compte';
     zones.compte.hidden = !compte;
-    for (const k of ['liste', 'progres', 'puces', 'outils', 'nouvelle']) if (zones[k]) zones[k].hidden = compte || (k === 'puces' && o === 'appareil');
+    for (const k of ['reprendre', 'liste', 'progres', 'puces', 'outils', 'nouvelle']) if (zones[k]) zones[k].hidden = compte || (k === 'puces' && o === 'appareil');
     if (!compte) rendre();
   };
+  if (derniere) {
+    const r = document.createElement('button');
+    r.type = 'button';
+    r.className = 'hote-reprendre';
+    r.innerHTML = `Reprendre<small>${echapper(derniere.nom || 'Sans titre')}${depuis(derniere.maj) ? ' — ' + echapper(depuis(derniere.maj)) : ''}</small>`;
+    r.onclick = () => onChoix(derniere);
+    zones.reprendre.appendChild(r);
+  }
   boite.querySelector('.hote-onglets').onclick = (e) => { const b = e.target.closest('[data-onglet]'); if (b) montrerOnglet(b.dataset.onglet); };
   boite.querySelector('#h-changer2').onclick = onChanger;
   boite.querySelector('#h-deco').onclick = () => {
@@ -909,9 +937,9 @@ export function ouvrirMenuPrincipal({
     <div class="hote-menu">
       ${edition?.postures?.length ? `<div class="hote-etiquette">Mode</div><div class="hote-seg" role="group" aria-label="Mode">${edition.postures.map((p) => `<button type="button" data-posture="${echapper(p.id)}" aria-pressed="${!!p.courante}"${p.offerte ? '' : ' disabled'}>${echapper(p.nom)}</button>`).join('')}</div>` : ''}
       ${edition && !edition.postures?.length ? `<button id="m-edition">${IC.crayon}<span>${echapper(edition.libelle)}<small>${echapper(edition.aide || 'Les outils d’auteur reviennent sur la carte')}</small></span></button>` : ''}
-      ${synchro ? `<button id="m-synchro">${IC.synchro}<span>Synchronisation<small>${echapper(phraseSynchro(synchro))}</small></span></button>` : ''}
+      ${synchro ? `<div class="hote-ligne">${IC.synchro}<span class="hote-ligne-t">Synchronisation<small id="m-synchro-etat">${echapper(phraseSynchro(synchro))}</small></span><button id="m-synchro" type="button" class="hote-act">Envoyer</button></div>` : ''}
       ${local ? `<button id="m-envoyer">${IC.hors}<span>Envoyer vers Grist<small>Scène sur cet appareil seulement : à envoyer dans un document</small></span></button>` : ''}
-      ${hl && typeof hl.preparerHorsLigne === 'function' ? `<button id="m-hors">${IC.hors}<span>Disponible hors ligne<small id="m-hors-etat">…</small></span></button>
+      ${hl && typeof hl.preparerHorsLigne === 'function' ? `<div class="hote-ligne">${IC.hors}<span class="hote-ligne-t">Disponible hors ligne<small id="m-hors-etat">…</small></span><button id="m-hors" type="button" class="hote-act">Préparer</button></div>
       <button id="m-hors-liberer" hidden>${IC.corbeille}<span>Libérer l’espace<small>La scène demandera de nouveau le réseau pour s’ouvrir</small></span></button>` : ''}
       ${recentes.length ? `<div class="hote-sous-titre">Scènes récentes</div>${recentes.map((s) => `<button data-recente="${echapper(s.id)}">${IC.scenes}<span>${echapper(s.nom || 'Sans titre')}<small>${echapper([libelleRole(s.acces), depuis(s.maj)].filter(Boolean).join(' — '))}</small></span></button>`).join('')}` : ''}
       ${changeable ? `<button id="m-nouvelle">${IC.crayon}<span>Nouvelle scène<small>Dans Grist, ou sur cet appareil</small></span></button>` : ''}
@@ -928,9 +956,12 @@ export function ouvrirMenuPrincipal({
 
   const sy = boite.querySelector('#m-synchro');
   if (sy) sy.onclick = async () => {
-    sy.querySelector('small').textContent = 'Envoi…';
+    const etat = boite.querySelector('#m-synchro-etat');
+    sy.disabled = true;
+    etat.textContent = 'Envoi…';
     try { await hl.envoyer(); } catch (_) { /* l'état dit le reste */ }
-    sy.querySelector('small').textContent = phraseSynchro(hl.etat());
+    etat.textContent = phraseSynchro(hl.etat());
+    sy.disabled = false;
   };
 
   // Préparer la scène pour le terrain : tables, métadonnées et photos gardées sur l'appareil, lues au réseau.
@@ -942,6 +973,7 @@ export function ouvrirMenuPrincipal({
       const e = await hl.etatHorsLigne().catch(() => null);
       etatHors.textContent = phrasePreparation(e);
       liberer.hidden = !e;
+      hors.textContent = e ? 'Actualiser' : 'Préparer';
     };
     majHors();
     hors.onclick = async () => {
