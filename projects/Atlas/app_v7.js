@@ -8751,7 +8751,11 @@ function enterStoryPresentation(i) {
     rafraichirTrajet();
     // Sur téléphone, la légende se pose sur la bulle : repliée, elle n'y prend
     // qu'une ligne ; le lecteur la rouvre d'un toucher.
-    if (document.body.classList.contains('mobile-layout')) $('legend')?.classList.add('collapsed');
+    if (document.body.classList.contains('mobile-layout')) {
+        $('legend')?.classList.add('collapsed');
+        // La bulle se pose sur la feuille des modules : laissée ouverte (Récit, en Modifier), elle se lisait à travers la bulle.
+        closeModulePanel();
+    }
     refreshControlsDock();
     _storyIdx = Math.max(0, Math.min(i || 0, STATE.story.length - 1));
     let ov = document.getElementById('story-present');

@@ -1137,8 +1137,11 @@ export function ouvrirMenuPrincipal({
   const version = versionInstallee(doc);
   // Les scènes déjà vues, les plus récentes d'abord : passer de l'une à l'autre sans repasser par la liste entière.
   const memoire = changeable ? lireScenesMemorisees(stockage) : null;
+  // La scène courante se reconnaît à son identifiant. Le nom ne sert qu'à défaut (identifiant inconnu de la mémoire) : deux
+  // documents peuvent porter le même titre, et l'autre ne doit pas disparaître des récentes.
+  const courante = !!memoire?.scenes.some((s) => s.id === config?.docId);
   const recentes = memoire
-    ? trierScenes(memoire.scenes.filter((s) => s.id !== config?.docId && !(scene?.nom && s.nom === scene.nom)), 'recent').slice(0, 3)
+    ? trierScenes(memoire.scenes.filter((s) => s.id !== config?.docId && (courante || !(scene?.nom && s.nom === scene.nom))), 'recent').slice(0, 3)
     : [];
 
   const connue = (memoire?.scenes || []).find((x) => x.id === config?.docId) || null;

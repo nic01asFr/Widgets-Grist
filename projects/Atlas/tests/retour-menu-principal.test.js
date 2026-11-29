@@ -38,3 +38,12 @@ test('l’accueil des scènes : trois onglets en barre du bas, deux colonnes dè
   assert.ok(hote.includes('id="h-deco"') && hote.includes('id="h-changer2"'));
   assert.ok(hote.includes('atlas_posture|${scene.id}'), 'le mode choisi est retenu à la clé que l’application relit');
 });
+
+test('les scènes récentes ne masquent pas un autre document de même titre, et la présentation du récit referme la feuille', async () => {
+  const { readFileSync } = await import('node:fs');
+  const hote = readFileSync(new URL('../lib/hote-ui.js', import.meta.url), 'utf8');
+  assert.match(hote, /\(courante \|\| !\(scene\?\.nom && s\.nom === scene\.nom\)\)/);
+  const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+  const i = app.indexOf('function enterStoryPresentation(');
+  assert.ok(app.slice(i, i + 1600).includes('closeModulePanel();'));
+});
