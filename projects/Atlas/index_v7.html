@@ -2014,6 +2014,12 @@
                Plus › Projet. L'enregistrement n'est qu'un picto d'état : le texte et l'heure se lisent au toucher. */
             body.mobile-layout .header-actions #btn-annuler,
             body.mobile-layout .header-actions #btn-retablir { width: 32px; height: 32px; }
+            /* Sur téléphone l'en-tête ne garde que le nom, l'état d'enregistrement, la posture et l'avatar : Annuler et Rétablir
+               n'y paraissent que lorsqu'il y a quelque chose à annuler ou à rétablir (le script les désactive sinon), et
+               Exporter n'y est plus — il est dans Plus › Projet. M et L ne changent pas. */
+            body.mobile-layout .header-actions #btn-annuler:disabled,
+            body.mobile-layout .header-actions #btn-retablir:disabled,
+            body.mobile-layout .header-actions #btn-export { display: none; }
             body.mobile-layout .enreg-etat .enreg-lib { display: none; }
             body.mobile-layout .btn-posture { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
             body.mobile-layout .avatar { width: 30px; height: 30px; font-size: 11px; flex: none; }

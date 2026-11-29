@@ -142,6 +142,16 @@ test('Annuler, Rétablir et Droits : dans l’en-tête sur téléphone et dans P
   assert.match(app, /id: 'reset-vue',[^}]*epingle: true,/s);
 });
 
+test('sur téléphone : Exporter hors de l’en-tête, Annuler et Rétablir seulement quand ils servent', () => {
+  assert.match(html, /body\.mobile-layout \.header-actions #btn-annuler:disabled,\s*body\.mobile-layout \.header-actions #btn-retablir:disabled,\s*body\.mobile-layout \.header-actions #btn-export \{ display: none; \}/);
+  // chaque entrée garde une place : Exporter, Annuler, Rétablir sont dans Plus › Projet
+  for (const id of ['exporter', 'annuler', 'retablir']) assert.ok(ACTIONS_PLUS.some((a) => a.id === id), id);
+  const export_ = COMMANDES.find((c) => c.id === 'btn-export');
+  assert.match(export_.S, /Plus › Projet/);
+  // M et L ne changent pas : aucune règle ne retire ces boutons hors du téléphone
+  assert.doesNotMatch(html, /@media \(min-width: 601px\)[^{]*\{[^}]*#btn-export \{ display: none/);
+});
+
 test('le seuil du téléphone suit la largeur du widget : 600 px, dans le modèle, le CSS et le JS', () => {
   assert.match(html, /@media \(max-width: 600px\) \{\s*:root \{ --rail-w: 0px; --inspector-w: 100%; \}/);
   assert.match(html, /@media \(min-width: 601px\) and \(max-width: 1099px\)/);
