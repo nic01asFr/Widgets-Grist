@@ -12,6 +12,7 @@
  */
 
 import { capacites, creerClient } from './data-client.js?v=20261001a';
+import { confirmerDialogue } from './dialogue.js?v=20261129a';
 import { origineGrist } from './charte/origine-grist.js?v=20261110a';
 import { installerAdaptateur } from './grist-adapter.js?v=20261002c';
 import { habillerHorsLigne, stockageParDefaut, scenesPreparees, libererScenePreparee, modificationsEnAttente } from './hors-ligne.js?v=20261129b';
@@ -293,6 +294,9 @@ const COULEURS_SCENE = ['#DADFEF', '#BCC8EE', '#E3DCEC', '#D6E8E0', '#F2E3D3', '
 /** La pastille de couleur d'une scène (les maquettes montrent des carrés plats) : déterministe, sans image par scène. */
 const couleurScene = (id) => COULEURS_SCENE[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COULEURS_SCENE.length];
 
+/** La confirmation de l'hôte : la boîte de l'application, en français (le `confirm()` du WebView sortait en anglais). */
+const demander = (portee, message, o = {}) => confirmerDialogue({ message, document: portee?.document || undefined, ...o });
+
 const echapper = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -550,8 +554,8 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
   boite.querySelector('.hote-pied-g').onclick = (e) => { const b = e.target.closest('[data-onglet]'); if (b) montrerOnglet(onglet === b.dataset.onglet ? 'scenes' : b.dataset.onglet); };
   boite.querySelector('#h-changer2').onclick = onChanger;
   boite.querySelector('#h-changer3').onclick = onChanger;
-  boite.querySelector('#h-deco').onclick = () => {
-    if (!portee.confirm('Se déconnecter efface la clé de cet appareil. Les scènes déjà préparées restent. Continuer ?')) return;
+  boite.querySelector('#h-deco').onclick = async () => {
+    if (!(await demander(portee, 'Se déconnecter efface la clé de cet appareil. Les scènes déjà préparées restent.', { titre: 'Se déconnecter ?', confirmer: 'Se déconnecter', danger: true }))) return;
     if (!deconnecter(stockage)) { poserAvis(boite, 'Impossible de se déconnecter : le stockage de l’appareil est indisponible.'); return; }
     portee.location.reload();
   };
@@ -684,7 +688,7 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
       const date = v?.date ? depuis(new Date(v.date).toISOString()) : '';
       const perimee = v?.date && sc.maj && Date.parse(sc.maj) > Number(new Date(v.date));
       return ligne(sc, `Préparée ${date}${perimee ? ' · à rafraîchir' : ''}`.trim(), 'Libérer l’espace', async () => {
-        if (!portee.confirm('Libérer l’espace ? La scène demandera de nouveau le réseau pour s’ouvrir.')) return;
+        if (!(await demander(portee, 'La scène demandera de nouveau le réseau pour s’ouvrir.', { titre: 'Libérer l’espace ?', confirmer: 'Libérer', danger: true }))) return;
         await libererScenePreparee(idb, v);
         prets.delete(sc.id);
         rendre();
@@ -1200,8 +1204,8 @@ export function ouvrirMenuPrincipal({
   if (envoyer) envoyer.onclick = () => montrerEnvoi(boite, config, portee, { client: hl, stockage, onRetour: () => { fermer(); ouvrirMenuPrincipal({ portee, document: doc, scene, modifie, edition }); } });
 
   const nouvelle = boite.querySelector('#m-nouvelle');
-  if (nouvelle) nouvelle.onclick = () => {
-    if (modifie && !portee.confirm('Des modifications ne sont pas enregistrées. Créer une autre scène malgré tout ?')) return;
+  if (nouvelle) nouvelle.onclick = async () => {
+    if (modifie && !(await demander(portee, 'Des modifications ne sont pas enregistrées. Créer une autre scène malgré tout ?', { titre: 'Modifications non enregistrées', confirmer: 'Continuer' }))) return;
     montrerNouvelleScene(boite, config, portee, {
       stockage,
       onRetour: () => { fermer(); ouvrirMenuPrincipal({ portee, document: doc, scene, modifie, edition }); },
@@ -1223,10 +1227,10 @@ export function ouvrirMenuPrincipal({
   if (ed) ed.onclick = () => { fermer(); edition.action(); };
 
   const scenes = boite.querySelector('#m-scenes');
-  if (scenes) scenes.onclick = () => {
+  if (scenes) scenes.onclick = async () => {
     // Prevenir AVANT de partir : changer de projet ne doit pas devenir un moyen
     // silencieux de perdre son travail.
-    if (modifie && !portee.confirm('Des modifications ne sont pas enregistrées. Changer de scène malgré tout ?')) return;
+    if (modifie && !(await demander(portee, 'Des modifications ne sont pas enregistrées. Changer de scène malgré tout ?', { titre: 'Modifications non enregistrées', confirmer: 'Continuer' }))) return;
     if (!quitterScene(stockage, config)) {
       const avis = doc.createElement('div');
       avis.className = 'hote-avis';
@@ -1238,8 +1242,8 @@ export function ouvrirMenuPrincipal({
   };
 
   boite.querySelectorAll('[data-recente]').forEach((b) => {
-    b.onclick = () => {
-      if (modifie && !portee.confirm('Des modifications ne sont pas enregistrées. Changer de scène malgré tout ?')) return;
+    b.onclick = async () => {
+      if (modifie && !(await demander(portee, 'Des modifications ne sont pas enregistrées. Changer de scène malgré tout ?', { titre: 'Modifications non enregistrées', confirmer: 'Continuer' }))) return;
       // Même geste que la liste : la scène choisie devient celle de l'ouverture, et la page repart sur elle.
       if (!ecrireConfig(stockage, { ...(config || {}), docId: b.dataset.recente })) {
         poserAvis(boite, 'Impossible de changer de scène : le stockage de l’appareil est indisponible.');
@@ -1250,8 +1254,8 @@ export function ouvrirMenuPrincipal({
   });
 
   const cx = boite.querySelector('#m-connexion');
-  if (cx) cx.onclick = () => {
-    if (modifie && !portee.confirm('Des modifications ne sont pas enregistrées. Continuer ?')) return;
+  if (cx) cx.onclick = async () => {
+    if (modifie && !(await demander(portee, 'Des modifications ne sont pas enregistrées. Continuer ?', { titre: 'Modifications non enregistrées', confirmer: 'Continuer' }))) return;
     // Pre-rempli, et rien n'est efface avant validation : ouvrir cet ecran par
     // megarde ne doit pas couter une cle a retrouver dans son profil Grist.
     montrerConnexion(boite, config, null, (c) => {
@@ -1266,8 +1270,8 @@ export function ouvrirMenuPrincipal({
   // Se déconnecter : la clé quitte l'appareil. On dit d'abord ce qui n'est pas parti, puis on relance l'hôte,
   // qui retombe sur l'écran de connexion.
   const dx = boite.querySelector('#m-deconnexion');
-  if (dx) dx.onclick = () => {
-    if (!portee.confirm(phraseDeconnexion(synchro))) return;
+  if (dx) dx.onclick = async () => {
+    if (!(await demander(portee, phraseDeconnexion(synchro), { titre: 'Se déconnecter ?', confirmer: 'Se déconnecter', danger: true }))) return;
     if (!deconnecter(stockage)) {
       poserAvis(boite, 'Impossible de se déconnecter : le stockage de l’appareil est indisponible.');
       return;

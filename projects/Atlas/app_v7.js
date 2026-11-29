@@ -25,6 +25,7 @@ import { resumerRecit, resoudreEtape, normaliserOptionsAller, etatEtape } from '
 import { minutesDepuisPosition, positionDepuisMinutes, courbeHauteurs, geometrieArc, libelleHeure, minutesApresTouche } from './lib/arc-solaire.js?v=20260924a';
 import { estPointLumineux, profilDuPoint, poseLuminaire, libelleEtat, detailEtat, resumerEtats, pastilleEtat, luminairesDessinables, penteAuPied, luminairesHorsScene } from './lib/eclairage-rendu.js?v=20261002g';
 import { ratioMaxDemande, plafondLePlusStrict } from './lib/ratio-hote.js?v=20261016a';
+import { confirmerDialogue } from './lib/dialogue.js?v=20261129a';
 import { PALIERS, indicePalier, objectifImages, palierInitial, budgetDuPalier, ratioApplique, creerRegulateur } from './lib/qualite-eclairage.js?v=20260925c';
 import { opaciteNuit, facteursNuit, creerCoucheNuit, estNonEclaire, couleurSousNuit, LUMIERE_BATI_NUIT, AMBIANCE_NUIT } from './lib/nuit-rendu.js?v=20260925a';
 import { batimentsProches, geometrieMurs, batisDeCoucheAtlas } from './lib/facades-eclairees.js?v=20261011b';
@@ -14154,8 +14155,12 @@ function retourSaisie() {
     const s = _saisieObjet;
     if (!s) return true;
     const valeurs = [...document.querySelectorAll('#insp-body input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]), #insp-body textarea')].map((e) => e.value);
-    if (saisieAvecContenu({ geometrie: !!s.geometrie, formeEnCours: !!formeEnCours(s), valeurs })
-        && !window.confirm('Abandonner cette saisie ? Ce qui est saisi ne sera pas envoyé.')) return false;
+    if (saisieAvecContenu({ geometrie: !!s.geometrie, formeEnCours: !!formeEnCours(s), valeurs })) {
+        // La saisie reste ouverte (le retour est « refusé » pour l'instant) ; elle ne se ferme qu'une fois l'abandon confirmé.
+        confirmerDialogue({ titre: 'Abandonner cette saisie ?', message: 'Ce qui est saisi ne sera pas envoyé.', confirmer: 'Abandonner', danger: true })
+            .then((ok) => { if (ok && _saisieObjet === s) quitterSaisieObjet(messageAbandon()); });
+        return false;
+    }
     quitterSaisieObjet(messageAbandon());
     return true;
 }
@@ -14164,6 +14169,7 @@ function retourSaisie() {
 function fermablesRetour() {
     const present = (id) => !!document.getElementById(id);
     return [
+        { id: 'dialogue', ouvert: !!document.querySelector('.dlg-voile'), fermer: () => document.querySelector('.dlg-voile .dlg-gestes button')?.click() },
         // Le menu principal de l'application (panneau sous l'en-tête) : il est au-dessus de tout. Sans cette entrée, le retour d'Android
         // l'ignorait et proposait « Appuyez encore pour quitter » (mesuré sur téléphone, 1.47.0).
         { id: 'menu-principal', ouvert: !!document.querySelector('.hote.hote-panneau'), fermer: () => document.querySelector('.hote.hote-panneau #m-x')?.click() },
@@ -17106,7 +17112,7 @@ const A = {
         }
     },
     /** Une étape par objet qui borde le trajet, dans l'ordre du parcours. */
-    etapesLeLong() {
+    async etapesLeLong() {
         if (!assertCanWrite('composer le récit')) return;
         const trace = traceActuelle();
         const couche = STATE.layers.find((l) => l.id === $('etapes-couche')?.value);
@@ -17117,7 +17123,7 @@ const A = {
         })).filter((o) => Array.isArray(o.point));
         const liste = objetsLeLong(trace.coordinates, objets, rayon);
         if (!liste.length) { showToast(`Aucun objet de « ${couche.name} » à moins de ${rayon} m du trajet`, 'info'); return; }
-        if (liste.length > 60 && !window.confirm(`${liste.length} objets : créer ${liste.length} étapes ?`)) return;
+        if (liste.length > 60 && !(await confirmerDialogue({ titre: 'Créer beaucoup d’étapes ?', message: `${liste.length} objets : créer ${liste.length} étapes ?`, confirmer: 'Créer' }))) return;
         const photo = captureStoryState(map, STATE);
         const dejaLa = STATE.story.length;
         liste.forEach((o, k) => {
@@ -17312,7 +17318,7 @@ const A = {
     },
     async synchroReessayer(id) { await clientHorsLigne()?.reessayer(id); },
     async synchroAbandonner(id) {
-        if (!window.confirm('Abandonner ce relevé ? Il ne sera pas envoyé et disparaîtra de la liste.')) return;
+        if (!(await confirmerDialogue({ titre: 'Abandonner ce relevé ?', message: 'Il ne sera pas envoyé et disparaîtra de la liste.', confirmer: 'Abandonner', danger: true }))) return;
         await clientHorsLigne()?.abandonner(id);
     },
     /** L'auteur propose (ou non) cette étape comme contexte en exploitation. */
@@ -17563,11 +17569,11 @@ const A = {
         const ancre = e?.currentTarget;
         ouvrirMenuCouche(l, ancre);
     },
-    deleteLayer(id, e) {
+    async deleteLayer(id, e) {
         e.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id); if (!l) return;
         if (!assertCanWrite('supprimer une couche')) return;
-        if (!confirm(`Supprimer la couche « ${l.name} » ?`)) return;
+        if (!(await confirmerDialogue({ titre: 'Supprimer la couche ?', message: '« ' + l.name + ' » sera supprimée de la scène.', confirmer: 'Supprimer', danger: true }))) return;
         removeLayerGfx(l);
         // Le refus se dit : sinon la couche revient au rechargement sans que
         // personne sache pourquoi.
@@ -18971,7 +18977,7 @@ async function init() {
         const sceneDemandee = new URLSearchParams(location.search).get('scene');
         if (auto && !sceneDemandee && !MODE_BI && !CONFIG.grist.ready && STATE.layers.length === 0) {
             const p = JSON.parse(auto);
-            if (p.layers?.length && confirm(`Restaurer la sauvegarde locale (${p.layers.length} couches) ?`)) {
+            if (p.layers?.length && await confirmerDialogue({ titre: 'Restaurer la sauvegarde locale ?', message: `${p.layers.length} couche${p.layers.length > 1 ? 's' : ''} retrouvée${p.layers.length > 1 ? 's' : ''} sur cet appareil.`, confirmer: 'Restaurer' })) {
                 restoreProject(p);
             }
         }
