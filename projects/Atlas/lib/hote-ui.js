@@ -183,16 +183,18 @@ html[data-marque="icone"] .hote-marque span { display: none; }
 .hote-puces button:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: 2px; }
 .hote-progres { font-size: .85rem; color: var(--muted, #7A6F5E);
   font-family: var(--mono, monospace); }
-.hote-courante { padding: .9rem 1rem; border-radius: 10px;
+.hote-courante { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; border-radius: 10px;
   background: var(--surface, #fff); border: 1px solid var(--hairline, #E2DBC8); }
 .hote-courante b { display: block; font-size: 1.05rem; color: var(--ink, #1F1B14); }
 .hote-courante span { font-size: .8rem; color: var(--muted, #7A6F5E); }
+.hote-sep { border: 0; border-top: 1px solid var(--hairline, #E2DBC8); margin: .3rem 0; }
+.hote-courante .hote-vignette { width: 3.4rem; height: 3rem; }
+.hote-courante-t { display: flex; flex-direction: column; min-width: 0; }
 .hote-etiquette { margin: .5rem .2rem 0; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7A6F5E); }
-.hote-seg { display: flex; border: 1px solid var(--hairline-strong, #C9C0A8); border-radius: 10px; overflow: hidden; }
-.hote-menu .hote-seg button { flex: 1; min-height: 44px; padding: 0 .5rem; justify-content: center; background: transparent; border: 0; border-radius: 0;
+.hote-seg { display: flex; gap: 2px; padding: 3px; background: var(--surface-muted, #EEF0F6); border-radius: 10px; }
+.hote-menu .hote-seg button { flex: 1; min-height: 40px; padding: 0 .5rem; justify-content: center; background: transparent; border: 0; border-radius: 8px;
   font: inherit; font-size: .9rem; color: var(--ink, #1F1B14); cursor: pointer; }
-.hote-menu .hote-seg button + button { border-left: 1px solid var(--hairline-strong, #C9C0A8); }
-.hote-menu .hote-seg button[aria-pressed="true"] { background: var(--ink, #1F1B14); color: var(--surface, #fff); font-weight: 600; }
+.hote-menu .hote-seg button[aria-pressed="true"] { background: var(--surface, #fff); color: var(--ink, #1F1B14); font-weight: 600; box-shadow: 0 1px 3px rgba(20, 24, 40, .18); }
 .hote-menu .hote-seg button:disabled { opacity: .4; cursor: default; }
 .hote-menu .hote-seg button:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: -2px; }
 .hote-menu { display: flex; flex-direction: column; gap: .4rem; }
@@ -283,6 +285,10 @@ function expliquer(e, caps) {
 function versionInstallee(doc) {
   return doc.querySelector('meta[name="atlas-version"]')?.content?.trim() || '';
 }
+
+const COULEURS_SCENE = ['#DADFEF', '#BCC8EE', '#E3DCEC', '#D6E8E0', '#F2E3D3', '#E8E4C9'];
+/** La pastille de couleur d'une scène (les maquettes montrent des carrés plats) : déterministe, sans image par scène. */
+const couleurScene = (id) => COULEURS_SCENE[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COULEURS_SCENE.length];
 
 const echapper = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -552,8 +558,7 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
   }
 
   /** La pastille de couleur d'une scène : les maquettes montrent des carrés de couleur plats, pas une image par scène. Déterministe. */
-  const COULEURS = ['#DADFEF', '#BCC8EE', '#E3DCEC', '#D6E8E0', '#F2E3D3', '#E8E4C9'];
-  const couleurDe = (id) => COULEURS[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COULEURS.length];
+  const couleurDe = couleurScene;
   const vignetteDe = (scene) => {
     const v = document.createElement('span');
     v.className = 'hote-vignette';
@@ -1113,7 +1118,6 @@ export function ouvrirMenuPrincipal({
   const hl = portee.grist?._horsLigne || null;
   const local = !!hl?.local;
   const synchro = hl && !local ? hl.etat() : null;
-  const situation = scene ? [situer(scene), depuis(scene.maj)].filter(Boolean).join(' — ') : '';
   const version = versionInstallee(doc);
   // Les scènes déjà vues, les plus récentes d'abord : passer de l'une à l'autre sans repasser par la liste entière.
   const memoire = changeable ? lireScenesMemorisees(stockage) : null;
@@ -1121,27 +1125,24 @@ export function ouvrirMenuPrincipal({
     ? trierScenes(memoire.scenes.filter((s) => s.id !== config?.docId && !(scene?.nom && s.nom === scene.nom)), 'recent').slice(0, 3)
     : [];
 
+  const connue = (memoire?.scenes || []).find((x) => x.id === config?.docId) || null;
+  const situation = scene ? [situer(connue || scene), libelleRole(connue?.acces), depuis(connue?.maj || scene.maj)].filter(Boolean).join(' · ') : '';
   boite.innerHTML = `${MARQUE}
     <div class="hote-entete"><h2>Menu principal</h2><button type="button" class="hote-fermer" id="m-x" aria-label="Fermer le menu">${IC.fermer}</button></div>
     ${scene ? `<div class="hote-courante">
-      <b>${echapper(scene.nom || 'Scène en cours')}</b>
-      ${situation ? `<span>${echapper(situation)}</span>` : ''}
+      <span class="hote-vignette" aria-hidden="true" style="--vignette:${couleurScene(config?.docId || scene.nom)}"></span>
+      <span class="hote-courante-t"><b>${echapper(scene.nom || 'Scène en cours')}</b>
+      ${situation ? `<span>${echapper(situation)}</span>` : ''}</span>
     </div>` : ''}
     <div class="hote-menu">
       ${edition?.postures?.length ? `<div class="hote-etiquette">Mode</div><div class="hote-seg" role="group" aria-label="Mode">${edition.postures.map((p) => `<button type="button" data-posture="${echapper(p.id)}" aria-pressed="${!!p.courante}"${p.offerte ? '' : ' disabled'}>${echapper(p.nom)}</button>`).join('')}</div>` : ''}
       ${edition && !edition.postures?.length ? `<button id="m-edition">${IC.crayon}<span>${echapper(edition.libelle)}<small>${echapper(edition.aide || 'Les outils d’auteur reviennent sur la carte')}</small></span></button>` : ''}
+      ${synchro || (hl && typeof hl.preparerHorsLigne === 'function') ? '<hr class="hote-sep">' : ''}
       ${synchro ? `<div class="hote-ligne">${IC.synchro}<span class="hote-ligne-t">Synchronisation<small id="m-synchro-etat">${echapper(phraseSynchro(synchro))}</small></span><button id="m-synchro" type="button" class="hote-act">Envoyer</button></div>` : ''}
-      ${local ? `<button id="m-envoyer">${IC.hors}<span>Envoyer vers Grist<small>Scène sur cet appareil seulement : à envoyer dans un document</small></span></button>` : ''}
-      ${hl && typeof hl.preparerHorsLigne === 'function' ? `<div class="hote-ligne">${IC.hors}<span class="hote-ligne-t">Disponible hors ligne<small id="m-hors-etat">…</small></span><button id="m-hors" type="button" class="hote-act">Préparer</button></div>
-      <button id="m-hors-liberer" hidden>${IC.corbeille}<span>Libérer l’espace<small>La scène demandera de nouveau le réseau pour s’ouvrir</small></span></button>` : ''}
-      ${recentes.length ? `<div class="hote-sous-titre">Scènes récentes</div>${recentes.map((s) => `<button data-recente="${echapper(s.id)}">${IC.scenes}<span>${echapper(s.nom || 'Sans titre')}<small>${echapper([libelleRole(s.acces), depuis(s.maj)].filter(Boolean).join(' — '))}</small></span></button>`).join('')}` : ''}
-      ${changeable ? `<button id="m-nouvelle">${IC.crayon}<span>Nouvelle scène<small>Dans Grist, ou sur cet appareil</small></span></button>` : ''}
-      ${changeable ? `<button id="m-scenes">${IC.scenes}<span>Toutes les scènes<small>${
-        modifie ? 'Des modifications ne sont pas enregistrées' : 'Revenir à la liste de vos projets'
-      }</small></span></button>` : ''}
-      ${changeable ? `<button id="m-connexion">${IC.cle}<span>Instance et clé<small>${
-        echapper(config?.baseUrl || '')}</small></span></button>` : ''}
-      ${changeable ? `<button id="m-deconnexion">${IC.sortie}<span>Se déconnecter<small>Efface la clé de cet appareil</small></span></button>` : ''}
+      ${hl && typeof hl.preparerHorsLigne === 'function' ? `<button id="m-hors">${IC.hors}<span>Disponible hors ligne<small id="m-hors-etat">…</small></span></button>` : ''}
+      ${recentes.length || changeable ? '<hr class="hote-sep">' : ''}
+      ${recentes.length ? `<div class="hote-sous-titre">Scènes récentes</div>${recentes.map((s) => `<button data-recente="${echapper(s.id)}">${IC.scenes}<span>${echapper(s.nom || 'Sans titre')}<small>${echapper([libelleRole(s.acces), depuis(s.maj)].filter(Boolean).join(' · '))}</small></span></button>`).join('')}` : ''}
+      ${changeable ? `<button id="m-scenes">${IC.scenes}<span>Toutes les scènes${modifie ? '<small>Des modifications ne sont pas enregistrées</small>' : ''}</span></button>` : ''}
     </div>
     ${version ? `<p class="hote-version">Version ${echapper(version)}</p>` : ''}`;
 
@@ -1161,12 +1162,9 @@ export function ouvrirMenuPrincipal({
   const hors = boite.querySelector('#m-hors');
   if (hors) {
     const etatHors = boite.querySelector('#m-hors-etat');
-    const liberer = boite.querySelector('#m-hors-liberer');
     const majHors = async () => {
       const e = await hl.etatHorsLigne().catch(() => null);
       etatHors.textContent = phrasePreparation(e);
-      liberer.hidden = !e;
-      hors.textContent = e ? 'Actualiser' : 'Préparer';
     };
     majHors();
     hors.onclick = async () => {
@@ -1176,11 +1174,6 @@ export function ouvrirMenuPrincipal({
       catch (err) { erreur = err; etatHors.textContent = String(err?.message || err); }
       hors.disabled = false;
       if (!erreur) majHors();
-    };
-    liberer.onclick = async () => {
-      if (!portee.confirm('Libérer l’espace ? La scène demandera de nouveau le réseau pour s’ouvrir.')) return;
-      await hl.libererHorsLigne();
-      majHors();
     };
   }
 

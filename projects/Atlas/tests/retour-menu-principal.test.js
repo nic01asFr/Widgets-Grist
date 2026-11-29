@@ -23,7 +23,7 @@ test('le menu principal donne le mode en trois boutons (maquette « Depuis la ca
   assert.match(hote, /<div class="hote-etiquette">Mode<\/div><div class="hote-seg" role="group" aria-label="Mode">/);
   assert.match(hote, /edition\.choisir\(b\.dataset\.posture\)/);
   assert.ok(!hote.includes('id="m-fermer"'), 'la croix ferme le menu');
-  assert.match(hote, /<span>Toutes les scènes<small>/);
+  assert.match(hote, /<span>Toutes les scènes\$\{modifie/);
   assert.match(hote, /!\(scene\?\.nom && s\.nom === scene\.nom\)/);
   assert.match(app, /postures: POSTURES\.map\(\(p\) => \(\{ id: p, nom: LIBELLES\[p\]\.nom, offerte: posturesDisponibles\(\)\.includes\(p\), courante: p === postureDepuis\(CONFIG\) \}\)\)/);
   assert.match(app, /choisir: \(p\) => \{ appliquerPosture\(p, \{ memoriser: true \}\)/);
