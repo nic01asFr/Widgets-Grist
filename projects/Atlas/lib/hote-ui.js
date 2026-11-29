@@ -115,6 +115,16 @@ html[data-marque="icone"] .hote-marque span { display: none; }
 .hote-etapes li.en-cours { color: var(--ink, #1F1B14); font-weight: 600; }
 .hote-etapes li.en-cours::before { content: '◐'; color: var(--accent, #C44536); }
 .hote-resume { font-size: .88rem; color: var(--muted, #7A6F5E); }
+.hote [hidden] { display: none !important; }
+.hote-onglets { display: flex; border-bottom: 1px solid var(--hairline-strong, #C9C0A8); margin: 0 0 .2rem; }
+.hote-onglets button { flex: 1; min-height: 44px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  font: inherit; font-size: .92rem; color: var(--muted, #7A6F5E); cursor: pointer; }
+.hote-onglets button[aria-selected="true"] { color: var(--ink, #1F1B14); font-weight: 600; border-bottom-color: var(--ink, #1F1B14); }
+.hote-onglets button:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: -2px; }
+.hote-compte { display: flex; flex-direction: column; gap: .6rem; }
+.hote-compte dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; font-size: .9rem; }
+.hote-compte dt { color: var(--muted, #7A6F5E); }
+.hote-compte dd { margin: 0; overflow-wrap: anywhere; }
 .hote-puces { display: flex; flex-wrap: wrap; gap: .4rem; }
 .hote-puces button { font: inherit; font-size: .8rem; padding: .35rem .7rem; border-radius: 999px; cursor: pointer;
   color: var(--ink, #1F1B14); background: none; border: 1px solid var(--hairline-strong, #C9C0A8); }
@@ -387,6 +397,20 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
   let texte = '';
   boite.innerHTML = `${MARQUE}
     <h2>Vos scènes</h2>
+    <div class="hote-onglets" role="tablist" aria-label="Accueil">
+      <button type="button" role="tab" data-onglet="scenes" aria-selected="true">Scènes</button>
+      <button type="button" role="tab" data-onglet="appareil" aria-selected="false">Sur l’appareil</button>
+      <button type="button" role="tab" data-onglet="compte" aria-selected="false">Compte</button>
+    </div>
+    <div class="hote-compte" id="h-compte" hidden>
+      <dl>
+        <dt>Instance</dt><dd>${echapper(config?.baseUrl || '')}</dd>
+        <dt>Clé</dt><dd>${config?.jeton ? '••••••••' + echapper(String(config.jeton).slice(-4)) : 'aucune'}</dd>
+        ${(typeof document !== 'undefined' && versionInstallee(document)) ? `<dt>Version</dt><dd>${echapper(versionInstallee(document))}</dd>` : ''}
+      </dl>
+      <button class="hote-btn creux" id="h-changer2">Changer d’instance ou de clé</button>
+      <button class="hote-btn creux" id="h-deco">Se déconnecter</button>
+    </div>
     ${onNouvelle ? '<button class="hote-btn creux" id="h-nouvelle">＋ Nouvelle scène</button>' : ''}
     <div class="hote-outils">
       <input type="search" id="h-filtre" placeholder="Rechercher une scène…" aria-label="Rechercher une scène" autocomplete="off">
@@ -395,12 +419,29 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
     <div class="hote-puces" id="h-puces" role="group" aria-label="Filtrer par rôle"></div>
     <div class="hote-progres" id="h-progres"></div>
     <div class="hote-liste" id="h-liste"></div>
-    <button class="hote-lien" id="h-changer">Changer d’instance ou de clé</button>`;
+    `;
 
   const liste = boite.querySelector('#h-liste');
   const progres = boite.querySelector('#h-progres');
   const puces = boite.querySelector('#h-puces');
-  boite.querySelector('#h-changer').onclick = onChanger;
+  // Trois onglets : toutes les scènes, ce que l'appareil garde (hors ligne et locales), le compte.
+  let onglet = 'scenes';
+  const zones = { liste, progres, puces, outils: boite.querySelector('.hote-outils'), compte: boite.querySelector('#h-compte'), nouvelle: boite.querySelector('#h-nouvelle') };
+  const montrerOnglet = (o) => {
+    onglet = o;
+    boite.querySelectorAll('[data-onglet]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.onglet === o)));
+    const compte = o === 'compte';
+    zones.compte.hidden = !compte;
+    for (const k of ['liste', 'progres', 'puces', 'outils', 'nouvelle']) if (zones[k]) zones[k].hidden = compte || (k === 'puces' && o === 'appareil');
+    if (!compte) rendre();
+  };
+  boite.querySelector('.hote-onglets').onclick = (e) => { const b = e.target.closest('[data-onglet]'); if (b) montrerOnglet(b.dataset.onglet); };
+  boite.querySelector('#h-changer2').onclick = onChanger;
+  boite.querySelector('#h-deco').onclick = () => {
+    if (!portee.confirm('Se déconnecter efface la clé de cet appareil. Les scènes déjà préparées restent. Continuer ?')) return;
+    if (!deconnecter(stockage)) { poserAvis(boite, 'Impossible de se déconnecter : le stockage de l’appareil est indisponible.'); return; }
+    portee.location.reload();
+  };
   const nouvelle = boite.querySelector('#h-nouvelle');
   if (nouvelle) nouvelle.onclick = onNouvelle;
 
@@ -446,12 +487,12 @@ async function montrerScenes(boite, config, portee, { onChoix, onChanger, onNouv
       const n = filtrerScenes(tous, { acces: f.id, prets }).length;
       return `<button type="button" data-filtre="${f.id}" aria-pressed="${f.id === prefs.acces}"${f.id !== 'tous' && !n ? ' disabled' : ''}>${echapper(f.libelle)}${f.id === 'tous' || n ? ` · ${n}` : ''}</button>`;
     }).join('');
-    const vues = trierScenes(filtrerScenes(tous, { acces: prefs.acces, texte, prets }), prefs.tri);
+    const vues = trierScenes(filtrerScenes(tous, { acces: onglet === 'appareil' ? 'hors-ligne' : prefs.acces, texte, prets }), prefs.tri);
     liste.replaceChildren(...vues.map(carte));
     if (!vues.length && tous.length) {
       const v = document.createElement('div');
       v.className = 'hote-avis';
-      v.textContent = 'Aucune scène ne correspond à cette recherche.';
+      v.textContent = onglet === 'appareil' ? 'Aucune scène préparée sur cet appareil. Ouvrez une scène puis choisissez « Disponible hors ligne » dans le menu.' : 'Aucune scène ne correspond à cette recherche.';
       liste.appendChild(v);
     }
   };
