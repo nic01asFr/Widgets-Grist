@@ -170,6 +170,14 @@ export const FILTRES = Object.freeze([
   { id: 'hors-ligne', libelle: 'Hors ligne' },
 ]);
 
+/** Les filtres de l'accueil en deux colonnes (tablette, bureau) : Modifiables = propriétaire ou éditeur. */
+export const FILTRES_LARGES = Object.freeze([
+  { id: 'tous', libelle: 'Toutes' },
+  { id: 'modifiables', libelle: 'Modifiables' },
+  { id: 'lecture', libelle: 'Lecture' },
+  { id: 'hors-ligne', libelle: 'Hors ligne' },
+]);
+
 const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Une copie triée : les plus récentes d'abord, par nom, ou regroupées par organisation puis espace. */
@@ -194,6 +202,8 @@ export function filtrerScenes(scenes, { acces = 'tous', texte = '', prets = new 
   return (scenes || []).filter((s) => {
     if (acces === 'hors-ligne' && !prets.has(s.id)) return false;
     if (['owners', 'editors', 'viewers'].includes(acces) && s.acces !== acces) return false;
+    if (acces === 'modifiables' && !['owners', 'editors'].includes(s.acces)) return false;
+    if (acces === 'lecture' && s.acces !== 'viewers') return false;
     if (!t) return true;
     return sansAccent(`${s.nom || ''} ${s.org || ''} ${s.espace || ''}`).includes(t);
   });
@@ -208,7 +218,7 @@ export function lirePrefsListe(stockage) {
     const o = JSON.parse(stockage?.getItem?.(CLE_LISTE) || 'null');
     return {
       tri: TRIS.some((x) => x.id === o?.tri) ? o.tri : defaut.tri,
-      acces: FILTRES.some((x) => x.id === o?.acces) ? o.acces : defaut.acces,
+      acces: [...FILTRES, ...FILTRES_LARGES].some((x) => x.id === o?.acces) ? o.acces : defaut.acces,
     };
   } catch (_) { return defaut; }
 }

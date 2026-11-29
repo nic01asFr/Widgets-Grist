@@ -29,11 +29,12 @@ test('le menu principal donne le mode en trois boutons (maquette « Depuis la ca
   assert.match(app, /choisir: \(p\) => \{ appliquerPosture\(p, \{ memoriser: true \}\)/);
 });
 
-test('l’accueil des scènes a trois onglets (Scènes, Sur l’appareil, Compte) et le compte y porte clé masquée et déconnexion', async () => {
+test('l’accueil des scènes : trois onglets en barre du bas, deux colonnes dès 601 px, compte avec clé masquée et déconnexion', async () => {
   const { readFileSync } = await import('node:fs');
   const hote = readFileSync(new URL('../lib/hote-ui.js', import.meta.url), 'utf8');
-  for (const o of ['scenes', 'appareil', 'compte']) assert.ok(hote.includes(`data-onglet="${o}"`), o);
-  assert.match(hote, /acces: onglet === 'appareil' \? 'hors-ligne' : prefs\.acces/);
+  for (const o of ['scenes', 'appareil', 'compte']) assert.ok(hote.includes(`['${o}',`) || hote.includes(`id="p-${o}"`), o);
+  assert.ok(hote.includes('class="hote-tabbar"') && hote.includes('@media (min-width: 601px)') && hote.includes('id="h-apercu"'));
   assert.match(hote, /'••••••••' \+ echapper\(String\(config\.jeton\)\.slice\(-4\)\)/);
   assert.ok(hote.includes('id="h-deco"') && hote.includes('id="h-changer2"'));
+  assert.ok(hote.includes('atlas_posture|${scene.id}'), 'le mode choisi est retenu à la clé que l’application relit');
 });

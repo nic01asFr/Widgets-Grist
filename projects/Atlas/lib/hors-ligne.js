@@ -742,6 +742,34 @@ export async function scenesPreparees(stockage, baseUrl) {
 }
 
 /**
+ * Les modifications qui attendent d'être envoyées sur cet appareil, toutes scènes d'une instance confondues : de quoi dire
+ * « 3 en attente » à l'accueil, où aucune scène n'est ouverte.
+ *
+ * @returns {Promise<number>}
+ */
+export async function modificationsEnAttente(stockage, baseUrl) {
+  try {
+    const prefixe = `${baseUrl || ''}|`;
+    return (await stockage.list('file')).filter((e) => typeof e.doc === 'string' && e.doc.startsWith(prefixe)
+      && (e.etat === ETATS.EN_ATTENTE || e.etat === ETATS.EN_COURS)).length;
+  } catch (_) { return 0; }
+}
+
+/**
+ * Libère l'espace d'une scène préparée (`scenesPreparees` en donne l'état) sans avoir ouvert la scène : mêmes clés que
+ * `ClientHorsLigne.libererHorsLigne`, pour l'accueil, qui n'a pas de client par scène.
+ */
+export async function libererScenePreparee(stockage, etat) {
+  if (!etat || typeof etat.doc !== 'string') return false;
+  const k = etat.doc;
+  for (const t of etat.tables || []) await stockage.delete('cache', `${k}|table:${t.nom}`);
+  await stockage.delete('cache', `${k}|tables`);
+  for (const id of etat.photos?.ids || []) await stockage.delete('divers', `pjreel:${k}|${id}`);
+  await stockage.delete('divers', 'pret:' + k);
+  return true;
+}
+
+/**
  * Habille un client REST pour l'application : stockage durable si l'appareil en offre un, réseau de l'appareil.
  * Rend le client lui-même si le mode n'est pas autonome (dans un widget, Grist tient ses propres garanties).
  */
