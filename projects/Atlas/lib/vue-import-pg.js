@@ -449,6 +449,12 @@ export async function ouvrirImportPg(hote) {
   function demarrerDirecte({ clientDirect, url, connexion, schema, table, couleur, gristId = null }) {
     const id = idDirecte(connexion, schema, table);
     if (directes.has(id)) { hote.annoncer('Cette table est déjà sur la carte.', 'warning'); return null; }
+    // Une table remise sur la carte par la mémoire du document (liste `pgCouches`) qui a AUSSI une liaison gardée est une seule et même couche : elle en reprend
+    // l'identifiant, sinon la liste la montrait deux fois (en direct et « à afficher ») et proposait de la garder une seconde fois.
+    if (gristId == null && hote.liaisons) {
+      const gardee = hote.liaisons().find((l) => l.url === url && l.connexion === connexion && l.schema === schema && l.table === table);
+      if (gardee) gristId = gardee.gristId;
+    }
     const entree = { couleur, url, gristId, client: clientDirect, libelle: `${schema}.${table}`, etat: 'lecture de la zone visible…', couche: null, visible: true };
     const surEtat = (e) => {
       if (entree.visible) entree.etat = libelleEtat(e);

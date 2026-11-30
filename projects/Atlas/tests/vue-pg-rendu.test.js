@@ -327,3 +327,14 @@ describe('un panneau d’import n’est pas recouvert par la liste des couches',
     assert.match(geo.slice(0, 420), /panneauCouchesAffiche\(\)/);
   });
 });
+
+describe('une table à la fois en direct et gardée n’est listée qu’une fois', () => {
+  it('demarrerDirecte reprend l’identifiant de la liaison gardée de la même table', () => {
+    const src = readFileSync(new URL('../lib/vue-import-pg.js', import.meta.url), 'utf8');
+    const i = src.indexOf('function demarrerDirecte(');
+    const corps = src.slice(i, i + 1500);
+    assert.match(corps, /gristId == null && hote\.liaisons/);
+    assert.match(corps, /l\.url === url && l\.connexion === connexion && l\.schema === schema && l\.table === table/);
+    assert.match(corps, /gristId = gardee\.gristId/);
+  });
+});
