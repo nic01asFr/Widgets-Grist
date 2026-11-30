@@ -4735,10 +4735,19 @@ function wireLayerReorder(root) {
     });
 }
 
+/**
+ * Le panneau « Couches » est-il VRAIMENT affiché ? Le module courant reste « couches » quand on ouvre dessous un panneau
+ * d'import (PostgreSQL, OSM, IGN) : se fier à lui seul redessinait la liste des couches PAR-DESSUS ce panneau, à la première
+ * relecture d'apparence ou de table (une table PostgreSQL choisie faisait disparaitre son panneau, sa fiche restait figee
+ * sur « Lecture de la zone visible… »). Le titre du panneau dit ce qui est a l'ecran.
+ */
+function panneauCouchesAffiche() {
+    const titre = $('module-title');
+    return !!titre && titre.textContent === 'Couches' && (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo');
+}
+
 function refreshLayersPanelIfOpen() {
-    if (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo') {
-        renderLayersPanel(STATE.currentModule);
-    }
+    if (panneauCouchesAffiche()) renderLayersPanel(STATE.currentModule);
 }
 
 /** Resynchronise toutes les couches (rechargement, prefs Grist, sortie récit). */
@@ -6123,7 +6132,7 @@ function geoTableMeta(g) {
 async function refreshGeoTables() {
     if (!CONFIG.grist.ready) { _geoTables = []; return; }
     try { _geoTables = await scanGeoTables(grist.docApi); } catch (e) { _geoTables = []; }
-    if (STATE.currentModule === 'couches') renderLayersPanel('couches');
+    if (panneauCouchesAffiche() && STATE.currentModule === 'couches') renderLayersPanel('couches');
 }
 
 function availableTablesSection() {
@@ -6269,8 +6278,7 @@ function ouvrirMenuCouche(layer, ancre) {
 
 /** Le panneau Couches se redessine quand les couches PostgreSQL changent — seulement s'il est CE QU'ON VOIT (jamais par-dessus le panneau PostgreSQL ou un autre module). */
 function rafraichirCouchesPg() {
-    const titre = $('module-title');
-    if (titre && titre.textContent === 'Couches' && (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo')) renderLayersPanel(STATE.currentModule);
+    if (panneauCouchesAffiche()) renderLayersPanel(STATE.currentModule);
 }
 /** Le menu d'une couche PostgreSQL du panneau Couches : le reste (modifier, garder, oublier) se fait dans le panneau PostgreSQL, qui porte la connexion. */
 function menuCouchePg(id, ev) {

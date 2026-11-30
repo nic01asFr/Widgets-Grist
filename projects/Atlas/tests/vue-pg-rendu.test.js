@@ -316,3 +316,14 @@ describe('état et libellés du panneau PostgreSQL', () => {
     assert.match(html, /\.pg-ligne \.layer-meta > span, \.pg-table \.layer-meta > span \{[^}]*flex-shrink: 1/);
   });
 });
+
+describe('un panneau d’import n’est pas recouvert par la liste des couches', () => {
+  it('refreshLayersPanelIfOpen et refreshGeoTables se fient au titre affiché, pas au seul module courant', () => {
+    const src = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+    assert.match(src, /function panneauCouchesAffiche\(\) \{[^}]*module-title[^}]*textContent === 'Couches'/);
+    const rafraichir = src.slice(src.indexOf('function refreshLayersPanelIfOpen()'));
+    assert.match(rafraichir.slice(0, 160), /panneauCouchesAffiche\(\)/);
+    const geo = src.slice(src.indexOf('async function refreshGeoTables()'));
+    assert.match(geo.slice(0, 420), /panneauCouchesAffiche\(\)/);
+  });
+});
