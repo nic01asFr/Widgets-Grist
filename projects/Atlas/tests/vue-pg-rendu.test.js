@@ -304,3 +304,14 @@ describe('« Comment ça marche » du panneau PostgreSQL', () => {
     assert.match(src, /id="pg-aide">\$\{htmlAide\(\{ ouvert: !etat\.connecte \}\)\}/);
   });
 });
+
+describe('état d\'une couche PostgreSQL dans la liste commune des couches', () => {
+  it('passe à la ligne au lieu d\'être coupé', () => {
+    const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
+    const regle = html.match(/\.layer-item\[data-pg\] \.layer-meta \{([^}]*)\}/);
+    assert.ok(regle, 'règle absente');
+    assert.match(regle[1], /flex-wrap: wrap/);
+    assert.match(regle[1], /white-space: normal/);
+    assert.match(regle[1], /overflow: visible/);
+  });
+});
