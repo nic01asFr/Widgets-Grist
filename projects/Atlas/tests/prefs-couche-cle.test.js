@@ -170,6 +170,8 @@ test('ni en lecture, ni hors Grist, ni pour une couche distante ou vide', () => 
   assert.equal(peutPasserEnTable(copieOsm, { lecture: true }), false);
   assert.equal(peutPasserEnTable(copieOsm, { grist: false }), false);
   assert.equal(peutPasserEnTable({ ...copieOsm, _distant: true }), false);
+  // Une couche PostgreSQL en direct : la base reste la source, rien à copier en table (KeyError 'id' constaté à l'enregistrement).
+  assert.equal(peutPasserEnTable({ ...copieOsm, _pgLive: { table: 'zones' } }), false);
   assert.equal(peutPasserEnTable({ ...copieOsm, geojson: { features: [] } }), false);
   assert.equal(peutPasserEnTable(null), false);
 });

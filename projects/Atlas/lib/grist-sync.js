@@ -162,7 +162,7 @@ export function coucheAvecLignes(layer) {
  */
 export function peutPasserEnTable(layer, { lecture = false, grist = true } = {}) {
   const n = layer?.geojson?.features?.length || 0;
-  return !lecture && !!grist && !!layer && !coucheAvecLignes(layer) && !layer._distant && n > 0;
+  return !lecture && !!grist && !!layer && !coucheAvecLignes(layer) && !layer._distant && !layer._pgLive && n > 0;
 }
 
 /**
