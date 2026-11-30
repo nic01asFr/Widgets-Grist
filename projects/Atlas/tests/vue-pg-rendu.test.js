@@ -305,13 +305,14 @@ describe('« Comment ça marche » du panneau PostgreSQL', () => {
   });
 });
 
-describe('état d\'une couche PostgreSQL dans la liste commune des couches', () => {
-  it('passe à la ligne au lieu d\'être coupé', () => {
+describe('état et libellés du panneau PostgreSQL', () => {
+  it('passent à la ligne au lieu d’être coupés (couche en direct et table de la base)', () => {
     const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
-    const regle = html.match(/\.layer-item\[data-pg\] \.layer-meta \{([^}]*)\}/);
+    const regle = html.match(/\.pg-ligne \.layer-meta, \.pg-table \.layer-meta \{([^}]*)\}/);
     assert.ok(regle, 'règle absente');
     assert.match(regle[1], /flex-wrap: wrap/);
     assert.match(regle[1], /white-space: normal/);
     assert.match(regle[1], /overflow: visible/);
+    assert.match(html, /\.pg-ligne \.layer-meta > span, \.pg-table \.layer-meta > span \{[^}]*flex-shrink: 1/);
   });
 });

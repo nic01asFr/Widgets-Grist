@@ -1336,9 +1336,11 @@
         #pg-racine .section { margin-top: 14px; }
         #pg-etat:empty { display: none; }
         .pg-ligne .layer-meta { flex-wrap: wrap; }
-        /* Dans la liste commune des couches, la ligne d'état d'une couche PostgreSQL passe a la ligne au lieu d'etre coupee ("123 entites affichees (tuiles)", "modifiable"). */
-        .layer-item[data-pg] .layer-meta { flex-wrap: wrap; white-space: normal; overflow: visible; }
-        .layer-item[data-pg] .layer-meta > span { min-width: 0; flex-shrink: 1; overflow-wrap: anywhere; }
+        /* Le panneau PostgreSQL : la ligne d'etat d'une couche ("534 entites affichees (tuiles)") et celle d'une table ("geographique · modifiable") passent a la ligne
+           au lieu d'etre coupees par la regle generale des listes (une seule ligne, rognee). */
+        .pg-ligne .layer-meta, .pg-table .layer-meta { white-space: normal; overflow: visible; flex-wrap: wrap; }
+        .pg-ligne .layer-meta > span, .pg-table .layer-meta > span { flex-shrink: 1; min-width: 0; overflow-wrap: anywhere; }
+        .pg-table .table-nom { overflow: visible; }
         .pg-ligne .layer-meta > span { min-width: 0; overflow-wrap: anywhere; }
         .pg-table .layer-meta { flex-wrap: wrap; overflow: visible; white-space: normal; }
         .pg-ligne button.layer-vis { background: transparent; border: none; padding: 0; display: inline-flex; align-items: center; }
