@@ -335,6 +335,8 @@ describe('une table à la fois en direct et gardée n’est listée qu’une foi
     const corps = src.slice(i, i + 1500);
     assert.match(corps, /gristId == null && hote\.liaisons/);
     assert.match(corps, /l\.url === url && l\.connexion === connexion && l\.schema === schema && l\.table === table/);
-    assert.match(corps, /gristId = gardee\.gristId/);
+    assert.match(corps, /gristId = gardee\.gristId; aMemoriser = true/);
+    // Adopter l'identifiant ne doit pas sortir la table de la mémoire du document (elle ne reviendrait plus à la réouverture).
+    assert.match(src, /filter\(\(d\) => \(d\.gristId == null \|\| d\.aMemoriser\) && d\.url/);
   });
 });

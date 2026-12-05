@@ -148,7 +148,7 @@ const memoireCouches = { prete: false, restauree: false, ailleurs: [], manquante
 function persister() {
   const hote = hoteCourant;
   if (!hote || !memoireCouches.prete || typeof hote.memoriserCouches !== 'function' || hote.lectureSeule()) return;
-  const posees = [...directes.values()].filter((d) => d.gristId == null && d.url && d.couche && d.couche.params).map((d) => ({
+  const posees = [...directes.values()].filter((d) => (d.gristId == null || d.aMemoriser) && d.url && d.couche && d.couche.params).map((d) => ({
     url: d.url, connexion: d.couche.params.connexion, schema: d.couche.params.schema, table: d.couche.params.table, couleur: d.couleur, visible: d.visible !== false,
   }));
   const valeur = listeAEnregistrer({ posees, manquantes: memoireCouches.manquantes, ailleurs: memoireCouches.ailleurs });
@@ -451,11 +451,13 @@ export async function ouvrirImportPg(hote) {
     if (directes.has(id)) { hote.annoncer('Cette table est déjà sur la carte.', 'warning'); return null; }
     // Une table remise sur la carte par la mémoire du document (liste `pgCouches`) qui a AUSSI une liaison gardée est une seule et même couche : elle en reprend
     // l'identifiant, sinon la liste la montrait deux fois (en direct et « à afficher ») et proposait de la garder une seconde fois.
+    // Elle reste dans la liste `pgCouches` (`aMemoriser`) : sans cela elle ne reviendrait plus sur la carte à la réouverture.
+    let aMemoriser = false;
     if (gristId == null && hote.liaisons) {
       const gardee = hote.liaisons().find((l) => l.url === url && l.connexion === connexion && l.schema === schema && l.table === table);
-      if (gardee) gristId = gardee.gristId;
+      if (gardee) { gristId = gardee.gristId; aMemoriser = true; }
     }
-    const entree = { couleur, url, gristId, client: clientDirect, libelle: `${schema}.${table}`, etat: 'lecture de la zone visible…', couche: null, visible: true };
+    const entree = { couleur, url, gristId, aMemoriser, client: clientDirect, libelle: `${schema}.${table}`, etat: 'lecture de la zone visible…', couche: null, visible: true };
     const surEtat = (e) => {
       if (entree.visible) entree.etat = libelleEtat(e);
       if (e.phase === 'ok' && e.tronque) hote.annoncer(`${entree.libelle} : résultat tronqué, zoomez.`, 'warning');
