@@ -17,6 +17,12 @@ import { origineLisible } from './pg-liaisons.js?v=20261109a';
 export const nombre = (n) => Number(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
 const pluriel = (n, un, plusieurs) => (Number(n) > 1 ? plusieurs : un);
 
+/**
+ * L'estimation de PostgreSQL (`reltuples`) vaut 0 ou -1 tant que la table n'a pas été analysée : « ~0 lignes » affirmait alors qu'une
+ * table pleine est vide. On ne montre un compte que s'il est strictement positif ; sinon on n'en dit rien.
+ */
+export const estimationConnue = (n) => n != null && Number.isFinite(Number(n)) && Number(n) > 0;
+
 const STYLE_ALERTE = 'margin:8px 0;padding:8px 10px;font-size:12.5px;line-height:1.4;border-left:3px solid #d9a21b;background:rgba(217,162,27,.12);border-radius:4px';
 const STYLE_REFUS = 'margin:8px 0;padding:8px 10px;font-size:12.5px;line-height:1.4;border-left:3px solid #c0392b;background:rgba(192,57,43,.1);border-radius:4px';
 const alerte = (texte) => `<div style="${STYLE_ALERTE}" role="alert">${echapper(texte)}</div>`;
@@ -143,11 +149,11 @@ export function htmlTables(tables, choisie) {
   const lignes = tables.map((t) => {
     const actif = !!choisie && choisie.schema === t.schema && choisie.table === t.table;
     const meta = [t.schema, t.geo ? 'géographique' : 'sans carte', t.modifiable ? 'modifiable' : null].filter(Boolean).join(' · ');
-    const titre = [t.geo ? 'géographique' : 'sans géométrie', t.modifiable ? 'modifiable' : null, t.lignes != null ? `~${nombre(t.lignes)} lignes` : null, t.commentaire].filter(Boolean).join(' — ');
+    const titre = [t.geo ? 'géographique' : 'sans géométrie', t.modifiable ? 'modifiable' : null, estimationConnue(t.lignes) ? `~${nombre(t.lignes)} lignes` : null, t.commentaire].filter(Boolean).join(' — ');
     return `<button type="button" class="table-item pg-table${actif ? ' actif' : ''}" data-table="${echapper(t.schema)}.${echapper(t.table)}"
       aria-pressed="${actif ? 'true' : 'false'}" title="${echapper(titre)}" ${t.geo || t.modifiable ? '' : 'disabled'}>
       <span class="table-nom"><span>${echapper(t.table)}</span><span class="layer-meta"><span>${echapper(meta)}</span></span></span>
-      ${t.lignes != null ? `<span class="table-compte">~${nombre(t.lignes)}</span>` : ''}
+      ${estimationConnue(t.lignes) ? `<span class="table-compte">~${nombre(t.lignes)}</span>` : ''}
     </button>`;
   }).join('');
   return `<div class="table-liste">${lignes}</div>`;
@@ -258,7 +264,7 @@ export function htmlApercu(etat) {
  */
 export function htmlFicheTable(etat, info) {
   const t = etat.table;
-  const sous = info ? [info.geo ? 'géographique' : 'sans carte', info.modifiable ? 'modifiable' : null, info.lignes != null ? `~${nombre(info.lignes)} lignes` : null].filter(Boolean).join(' · ') : '';
+  const sous = info ? [info.geo ? 'géographique' : 'sans carte', info.modifiable ? 'modifiable' : null, estimationConnue(info.lignes) ? `~${nombre(info.lignes)} lignes` : null].filter(Boolean).join(' · ') : '';
   return {
     tete: `<div class="insp-eyebrow">Base PostgreSQL · ${echapper(t ? t.schema : '')}</div>
       <div class="insp-title">${echapper(t ? t.table : 'Table')}</div>

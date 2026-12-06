@@ -145,6 +145,18 @@ describe('vue-pg-rendu — la fiche de connexion (à droite)', () => {
   });
 });
 
+describe('vue-pg-rendu — le compte estimé dans la liste des tables', () => {
+  it('le compte n’est montré que s’il est strictement positif', () => {
+    const tables = (lignes) => [{ schema: 'metier', table: 'batiment', geo: true, modifiable: true, lignes, commentaire: null }];
+    assert.match(htmlTables(tables(500000), null), /table-compte">~500 000</);
+    for (const lignes of [0, -1, null]) {
+      const h = htmlTables(tables(lignes), null);
+      assert.doesNotMatch(h, /table-compte/, `lignes = ${lignes}`);
+      assert.doesNotMatch(h, /~0/, `lignes = ${lignes}`);
+    }
+  });
+});
+
 describe('vue-pg-rendu — la fiche d’une table (à droite)', () => {
   const info = { schema: 'public', table: 'batiment', geo: true, modifiable: true, lignes: 1200 };
   const pret = { table: { schema: 'public', table: 'batiment' }, phase: 'pret', couche: { nb_entites: 3, avertissements: [] }, plan: { ok: true }, nom: 'Bâtiments', peutEnregistrer: true, modifiable: { cle: ['id'] } };
@@ -154,6 +166,14 @@ describe('vue-pg-rendu — la fiche d’une table (à droite)', () => {
     assert.match(tete, /Base PostgreSQL · public/);
     assert.match(tete, /batiment/);
     assert.match(tete, /géographique · modifiable · ~1 200 lignes/);
+  });
+
+  it('une estimation à 0, négative ou absente ne s’affiche pas : « ~0 lignes » dirait qu’une table pleine est vide', () => {
+    for (const lignes of [0, -1, null, undefined]) {
+      const { tete } = htmlFicheTable(pret, { ...info, lignes });
+      assert.doesNotMatch(tete, /lignes/, `lignes = ${lignes}`);
+      assert.match(tete, /géographique · modifiable/);
+    }
   });
 
   it('trois choix, du plus simple au plus engageant, chacun avec sa phrase', () => {
@@ -338,5 +358,18 @@ describe('une table à la fois en direct et gardée n’est listée qu’une foi
     assert.match(corps, /gristId = gardee\.gristId; aMemoriser = true/);
     // Adopter l'identifiant ne doit pas sortir la table de la mémoire du document (elle ne reviendrait plus à la réouverture).
     assert.match(src, /filter\(\(d\) => \(d\.gristId == null \|\| d\.aMemoriser\) && d\.url/);
+  });
+});
+
+describe('index_v7.html — la bulle suit la surface du thème', () => {
+  const html = readFileSync(new URL('../index_v7.html', import.meta.url), 'utf8');
+  it('le fond de la bulle et la fiche simple prennent --surface (MapLibre les peint en blanc, l’encre d’un thème sombre y disparaît)', () => {
+    assert.match(html, /\.maplibregl-popup\.atlas-view-popup \.maplibregl-popup-content,\s*\.maplibregl-popup\.atlas-bulle-popup \.maplibregl-popup-content \{ background: var\(--surface, #fff\); color: var\(--ink/);
+  });
+  it('la pointe prend la même couleur, quel que soit le côté d’ancrage', () => {
+    for (const cote of ['border-bottom-color', 'border-top-color', 'border-right-color', 'border-left-color']) {
+      assert.ok(html.includes(`.maplibregl-popup-tip { ${cote}: var(--surface, #fff); }`), cote);
+      assert.match(html, new RegExp(`atlas-view-popup[^{]*maplibregl-popup-tip[^{]*[{] ${cote}:`), cote);
+    }
   });
 });

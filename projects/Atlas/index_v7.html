@@ -1814,6 +1814,26 @@
             padding: 10px 12px; border-radius: 10px;
             font-family: inherit; box-shadow: 0 8px 28px rgba(30,20,10,0.16);
         }
+        /* Le fond de la bulle suit la surface du thème : MapLibre le peint en blanc, et l'encre d'un thème sombre y devenait gris pâle sur blanc.
+           La pointe prend la même couleur, sinon elle reste blanche contre une bulle sombre. */
+        .maplibregl-popup.atlas-view-popup .maplibregl-popup-content,
+        .maplibregl-popup.atlas-bulle-popup .maplibregl-popup-content { background: var(--surface, #fff); color: var(--ink, #1e140a); }
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--surface, #fff); }
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--surface, #fff); }
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface, #fff); }
+        .maplibregl-popup.atlas-view-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip,
+        .maplibregl-popup.atlas-bulle-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface, #fff); }
         .atlas-popup { overflow-y: auto; overscroll-behavior: contain; }
         /* La croix de la fiche : celle de MapLibre est un « × » de quelques pixels. Un rond de 30 px dans le coin, une zone de 44 px au doigt. */
         .maplibregl-popup.atlas-view-popup .maplibregl-popup-close-button {

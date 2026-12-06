@@ -158,7 +158,7 @@ import {
   formatGeometrie,
 } from './lib/geo-tables.js?v=20261002c';
 import { lireLiaison, ligneLiaison } from './lib/pg-liaisons.js?v=20261109a';
-import { htmlCouchesPgPanneau } from './lib/vue-pg-rendu.js?v=20261128g';
+import { htmlCouchesPgPanneau } from './lib/vue-pg-rendu.js?v=20261206a';
 import { typeDominant, identifiantsCoucheAtlas, valeursDepuisStats, bornesDepuisStats } from './lib/pg-couche-atlas.js?v=20261128b';
 import {
   layerFieldNames,
