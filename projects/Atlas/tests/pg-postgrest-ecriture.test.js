@@ -76,7 +76,7 @@ function monde(reglages = {}) {
         const ecriture = !!(corps && corps.ecriture);
         const valeur = `jeton${m.emis.length + 1}${ecriture ? 'e' : 'l'}`;
         m.emis.push({ valeur, ecriture });
-        return json({ access_token: valeur, expires_in: 600, role: ecriture ? 'atlas_editeur' : 'atlas_lecteur', email: 'alice@exemple.fr' });
+        return json({ access_token: valeur, expires_in: 600, role: ecriture ? 'atlas_editeur' : 'atlas_lecteur', email: 'alice@exemple.fr', ...(m.peutEcrire === undefined ? {} : { peut_ecrire: m.peutEcrire }) });
       }
       return json({ detail: 'Not Found' }, 404);
     }
@@ -168,6 +168,17 @@ describe('pg-postgrest — conventions d’écriture (fonctions pures)', () => {
     assert.match(declarationModifiable(ligneTable('t'), texte).raison, /version/);
     assert.deepEqual(declarationModifiable(ligneTable('t', { insertion: false, modification: false }), COLONNES), { decl: null, raison: null });
   });
+});
+
+describe('pg-postgrest — « peut_ecrire » : ce que la personne peut faire, dit par l’échangeur', () => {
+  for (const [rendu, attendu] of [[true, true], [false, false], [undefined, null]]) {
+    it(`peut_ecrire ${rendu === undefined ? 'absent (ancien échangeur)' : rendu} → ${attendu}`, async () => {
+      const m = monde({ peutEcrire: rendu });
+      const r = await client(m).commande('pg_gateway_tables_modifiables', { connexion: 'base' });
+      assert.equal(r.peut_ecrire, attendu);
+      assert.deepEqual(m.emis.map((e) => e.ecriture), [false], 'toujours aucun jeton d’écriture pour le savoir');
+    });
+  }
 });
 
 describe('pg-postgrest — tables modifiables et lecture des lignes', () => {

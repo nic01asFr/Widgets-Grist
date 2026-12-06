@@ -23,6 +23,14 @@ const pluriel = (n, un, plusieurs) => (Number(n) > 1 ? plusieurs : un);
  */
 export const estimationConnue = (n) => n != null && Number.isFinite(Number(n)) && Number(n) > 0;
 
+/** La taille d'une table, dite honnêtement : un compte exact, « plus de 100 000 » quand le compte s'arrête au plafond, sinon l'estimation (~), sinon rien. */
+export function texteLignes(t) {
+  if (!t) return null;
+  if (t.lignesPlafonnees) return `plus de ${nombre(Math.max(0, Number(t.lignes) - 1))} lignes`;
+  if (t.lignesExactes) return `${nombre(t.lignes)} ${pluriel(t.lignes, 'ligne', 'lignes')}`;
+  return estimationConnue(t.lignes) ? `~${nombre(t.lignes)} lignes` : null;
+}
+
 const STYLE_ALERTE = 'margin:8px 0;padding:8px 10px;font-size:12.5px;line-height:1.4;border-left:3px solid #d9a21b;background:rgba(217,162,27,.12);border-radius:4px';
 const STYLE_REFUS = 'margin:8px 0;padding:8px 10px;font-size:12.5px;line-height:1.4;border-left:3px solid #c0392b;background:rgba(192,57,43,.1);border-radius:4px';
 const alerte = (texte) => `<div style="${STYLE_ALERTE}" role="alert">${echapper(texte)}</div>`;
@@ -39,7 +47,17 @@ export function listerTables(schema, filtre = '', modifiables = null) {
     for (const t of sc.tables) {
       if (TABLES_SYSTEME.has(t.nom) && !(t.geometries || []).length) continue;
       if (f && !`${sc.nom}.${t.nom}`.toLowerCase().includes(f)) continue;
-      sortie.push({ schema: sc.nom, table: t.nom, geo: (t.geometries || []).length > 0, modifiable: !!modifiables && modifiables.has(`${sc.nom}.${t.nom}`), lignes: t.lignes_estimees, commentaire: t.commentaire });
+      // L'estimation de PostgreSQL d'abord ; à 0 ou absente, le compte borné que la base a fait (une table jamais analysée n'est pas vide pour autant).
+      const estimee = estimationConnue(t.lignes_estimees);
+      const comptee = !estimee && Number.isFinite(Number(t.lignes_comptees)) && t.lignes_comptees != null && Number(t.lignes_comptees) >= 0;
+      const catalogue = !!modifiables && modifiables.has(`${sc.nom}.${t.nom}`);
+      // « modifiable » dit ce que la PERSONNE peut faire : la table est déclarée ET l'annuaire lui accorde l'écriture (`peut_ecrire` faux = lecture seule pour elle).
+      const lectureSeulePourMoi = catalogue && modifiables.peutEcrire === false;
+      sortie.push({
+        schema: sc.nom, table: t.nom, geo: (t.geometries || []).length > 0, modifiable: catalogue && !lectureSeulePourMoi, lectureSeulePourMoi,
+        lignes: comptee ? Number(t.lignes_comptees) : t.lignes_estimees, lignesExactes: comptee && !t.lignes_plafonnees, lignesPlafonnees: comptee && t.lignes_plafonnees === true,
+        commentaire: t.commentaire,
+      });
     }
   }
   return sortie.sort((a, b) => (b.geo - a.geo) || `${a.schema}.${a.table}`.localeCompare(`${b.schema}.${b.table}`));
@@ -148,12 +166,12 @@ export function htmlTables(tables, choisie) {
   if (!tables.length) return '<div class="range-info">Aucune table à afficher.</div>';
   const lignes = tables.map((t) => {
     const actif = !!choisie && choisie.schema === t.schema && choisie.table === t.table;
-    const meta = [t.schema, t.geo ? 'géographique' : 'sans carte', t.modifiable ? 'modifiable' : null].filter(Boolean).join(' · ');
-    const titre = [t.geo ? 'géographique' : 'sans géométrie', t.modifiable ? 'modifiable' : null, estimationConnue(t.lignes) ? `~${nombre(t.lignes)} lignes` : null, t.commentaire].filter(Boolean).join(' — ');
+    const meta = [t.schema, t.geo ? 'géographique' : 'sans carte', t.modifiable ? 'modifiable' : (t.lectureSeulePourMoi ? 'lecture seule pour vous' : null)].filter(Boolean).join(' · ');
+    const titre = [t.geo ? 'géographique' : 'sans géométrie', t.modifiable ? 'modifiable' : (t.lectureSeulePourMoi ? 'lecture seule pour vous' : null), texteLignes(t), t.commentaire].filter(Boolean).join(' — ');
     return `<button type="button" class="table-item pg-table${actif ? ' actif' : ''}" data-table="${echapper(t.schema)}.${echapper(t.table)}"
       aria-pressed="${actif ? 'true' : 'false'}" title="${echapper(titre)}" ${t.geo || t.modifiable ? '' : 'disabled'}>
       <span class="table-nom"><span>${echapper(t.table)}</span><span class="layer-meta"><span>${echapper(meta)}</span></span></span>
-      ${estimationConnue(t.lignes) ? `<span class="table-compte">~${nombre(t.lignes)}</span>` : ''}
+      ${texteLignes(t) ? `<span class="table-compte">${echapper(t.lignesPlafonnees ? `> ${nombre(Number(t.lignes) - 1)}` : (t.lignesExactes ? nombre(t.lignes) : `~${nombre(t.lignes)}`))}</span>` : ''}
     </button>`;
   }).join('');
   return `<div class="table-liste">${lignes}</div>`;
@@ -264,7 +282,7 @@ export function htmlApercu(etat) {
  */
 export function htmlFicheTable(etat, info) {
   const t = etat.table;
-  const sous = info ? [info.geo ? 'géographique' : 'sans carte', info.modifiable ? 'modifiable' : null, estimationConnue(info.lignes) ? `~${nombre(info.lignes)} lignes` : null].filter(Boolean).join(' · ') : '';
+  const sous = info ? [info.geo ? 'géographique' : 'sans carte', info.modifiable ? 'modifiable' : (info.lectureSeulePourMoi ? 'lecture seule pour vous' : null), texteLignes(info)].filter(Boolean).join(' · ') : '';
   return {
     tete: `<div class="insp-eyebrow">Base PostgreSQL · ${echapper(t ? t.schema : '')}</div>
       <div class="insp-title">${echapper(t ? t.table : 'Table')}</div>

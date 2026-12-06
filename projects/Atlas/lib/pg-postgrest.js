@@ -170,6 +170,7 @@ export async function sonderEchangeur(url, fetchImpl = (...a) => fetch(...a)) {
 export function creerClientPostgrest({ url, acces, annonce = null, fetchImpl = (...a) => fetch(...a), maintenant = Date.now }) {
   const echangeur = nettoyer(url);
   const jetons = new Map();   // niveau ('lecture' | 'ecriture') -> { valeur, expire }
+  let peutEcrire = null;      // `peut_ecrire` rendu par l'échangeur avec le jeton : vrai/faux d'après l'annuaire, null avec un ancien échangeur qui ne le dit pas
   const enCours = new Map();  // niveau -> promesse de l'échange en cours
   const memo = new Map();     // cache de lecture du catalogue : contrat, tables, colonnes
   let postgrest = annonce && annonce.postgrest ? nettoyer(annonce.postgrest) : null;
@@ -220,6 +221,7 @@ export function creerClientPostgrest({ url, acces, annonce = null, fetchImpl = (
         throw new ErreurPasserelle('L’échangeur n’a pas rendu de jeton.', { code: 'jeton_absent', cote: 'serveur', statut: rep.status });
       }
       const duree = Number.isFinite(corps.expires_in) && corps.expires_in > 0 ? corps.expires_in * 1000 : 60000;
+      if (typeof corps.peut_ecrire === 'boolean') peutEcrire = corps.peut_ecrire;
       jetons.set(niveau, { valeur: corps.access_token, expire: maintenant() + Math.max(0, duree - MARGE_JETON_MS) });
       return corps.access_token;
     }
@@ -466,7 +468,8 @@ export function creerClientPostgrest({ url, acces, annonce = null, fetchImpl = (
   const commandes = {
     async pg_gateway_tables_modifiables() {
       const { declarations, raisons } = await modifiables(true);
-      return { connexion: ALIAS, tables: declarations, lot_max: LOT_MAX, avertissements: raisons };
+      await jeton('lecture'); // pour que `peut_ecrire` soit connu, même si aucun jeton n'a encore été pris
+      return { connexion: ALIAS, tables: declarations, lot_max: LOT_MAX, avertissements: raisons, peut_ecrire: peutEcrire };
     },
 
     async pg_gateway_lire({ schema, table, cles, limite, decalage }) {
@@ -540,7 +543,8 @@ export function creerClientPostgrest({ url, acces, annonce = null, fetchImpl = (
           if (!g.srid) avertissements.push(`« ${t.schema_nom}.${t.table_nom} » : la colonne « ${g.colonne} » n’a pas de système de coordonnées déclaré : l’afficher par zone est impossible.`);
         }
         parSchema.get(t.schema_nom).tables.push({
-          nom: t.table_nom, genre: t.nature, lignes_estimees: t.lignes_estimees ?? null, commentaire: null, nb_colonnes: null, geometries,
+          nom: t.table_nom, genre: t.nature, lignes_estimees: t.lignes_estimees ?? null, lignes_comptees: t.lignes_comptees ?? null, lignes_plafonnees: t.lignes_plafonnees === true,
+          commentaire: null, nb_colonnes: null, geometries,
           cle: t.cle || [], securite_par_ligne: !!t.securite_par_ligne,
         });
       }

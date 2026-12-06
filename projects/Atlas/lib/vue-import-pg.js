@@ -25,7 +25,7 @@ import { mettreAPlat } from './vue-import.js?v=20260911a';
 import { creerAccesPg } from './pg-acces.js?v=20261109a';
 import { creerAccesGrist, creerAccesAuto, memoriserConfirmation } from './pg-acces-grist.js?v=20261122b';
 import { bboxDepuisBornes, texteErreur } from './pg-passerelle.js?v=20261122b';
-import { creerClientAuto, typeGristDe } from './pg-postgrest.js?v=20261128b';
+import { creerClientAuto, typeGristDe } from './pg-postgrest.js?v=20261206b';
 import { lireAdresseDocument, demarrage, adresseAEnregistrer } from './pg-adresse.js?v=20261128a';
 import { lireCouches, repartir, listeAEnregistrer, masquerALaRestauration, phraseVolumineuse } from './pg-memoire-couches.js?v=20261206a';
 import { planImportPg } from './pg-import.js?v=20261109a';
@@ -40,7 +40,7 @@ import { lireCopies, detacherCopie } from './pg-sync-session.js?v=20261109f';
 import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261129b';
 import {
   listerTables, htmlBase, htmlAide, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
-} from './vue-pg-rendu.js?v=20261206a';
+} from './vue-pg-rendu.js?v=20261206b';
 import { confirmerDialogue } from './dialogue.js?v=20261129a';
 
 // Le rendu pur vit dans `vue-pg-rendu.js` ; ces noms restent exportés d'ici pour qui les importait.
@@ -745,6 +745,7 @@ export async function ouvrirImportPg(hote) {
       try {
         const m = await client.commande('pg_gateway_tables_modifiables', { connexion: etat.connexion });
         etat.modifiables = new Map(m.tables.map((t) => [`${t.schema}.${t.table}`, t]));
+        etat.modifiables.peutEcrire = m.peut_ecrire === false ? false : (m.peut_ecrire === true ? true : null); // faux : lecture seule pour cette personne ; null : ancien échangeur, on ne sait pas
       } catch { etat.modifiables = null; } // écriture non configurée sur cette connexion : pas de copie synchronisable
       dessinerBase();
       dessinerListe();

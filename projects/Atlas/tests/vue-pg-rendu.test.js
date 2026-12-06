@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   htmlBase, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, listerTables,
-  htmlCouchesPgPanneau, htmlManquantes, htmlAide,
+  htmlCouchesPgPanneau, htmlManquantes, htmlAide, texteLignes,
 } from '../lib/vue-pg-rendu.js';
 
 const SCHEMA = {
@@ -371,5 +371,36 @@ describe('index_v7.html — la bulle suit la surface du thème', () => {
       assert.ok(html.includes(`.maplibregl-popup-tip { ${cote}: var(--surface, #fff); }`), cote);
       assert.match(html, new RegExp(`atlas-view-popup[^{]*maplibregl-popup-tip[^{]*[{] ${cote}:`), cote);
     }
+  });
+});
+
+describe('vue-pg-rendu — la taille d’une table et ce que la personne peut en faire', () => {
+  const schemaDe = (t) => ({ schemas: [{ nom: 'm', tables: [{ nom: 't', geometries: [{ colonne: 'g', type: 'Point', srid: 4326 }], ...t }] }] });
+  const une = (t, modifiables = null) => listerTables(schemaDe(t), '', modifiables)[0];
+
+  it('une estimation positive est montrée avec « ~ », un compte exact sans', () => {
+    assert.equal(texteLignes(une({ lignes_estimees: 500000 })), '~500 000 lignes');
+    assert.equal(texteLignes(une({ lignes_estimees: 0, lignes_comptees: 3, lignes_plafonnees: false })), '3 lignes');
+    assert.equal(texteLignes(une({ lignes_estimees: -1, lignes_comptees: 1, lignes_plafonnees: false })), '1 ligne');
+  });
+  it('un compte arrêté au plafond dit « plus de 100 000 »', () => {
+    assert.equal(texteLignes(une({ lignes_estimees: 0, lignes_comptees: 100001, lignes_plafonnees: true })), 'plus de 100 000 lignes');
+  });
+  it('sans estimation ni compte (ancienne base, table étrangère), on n’affirme rien', () => {
+    assert.equal(texteLignes(une({ lignes_estimees: 0 })), null);
+    assert.equal(texteLignes(une({ lignes_estimees: null, lignes_comptees: null })), null);
+  });
+  it('l’estimation fiable l’emporte sur un compte : aucun coût côté base, rien à montrer de plus', () => {
+    assert.equal(texteLignes(une({ lignes_estimees: 20, lignes_comptees: 99, lignes_plafonnees: false })), '~20 lignes');
+  });
+  it('« modifiable » suit la personne : déclarée ET peut_ecrire ; faux = « lecture seule pour vous »', () => {
+    const decl = (peut) => Object.assign(new Map([['m.t', {}]]), { peutEcrire: peut });
+    assert.equal(une({ lignes_estimees: 5 }, decl(true)).modifiable, true);
+    assert.equal(une({ lignes_estimees: 5 }, decl(null)).modifiable, true, 'ancien échangeur : comportement d’avant');
+    const lecture = une({ lignes_estimees: 5 }, decl(false));
+    assert.equal(lecture.modifiable, false);
+    assert.equal(lecture.lectureSeulePourMoi, true);
+    assert.match(htmlTables([lecture], null), /lecture seule pour vous/);
+    assert.equal(une({ lignes_estimees: 5 }, null).lectureSeulePourMoi, false, 'table non déclarée : rien à dire');
   });
 });
