@@ -40,7 +40,7 @@ import { lireCopies, detacherCopie } from './pg-sync-session.js?v=20261109f';
 import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261129b';
 import {
   listerTables, htmlBase, htmlAide, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
-} from './vue-pg-rendu.js?v=20261206b';
+} from './vue-pg-rendu.js?v=20261206c';
 import { confirmerDialogue } from './dialogue.js?v=20261129a';
 
 // Le rendu pur vit dans `vue-pg-rendu.js` ; ces noms restent exportés d'ici pour qui les importait.
@@ -833,6 +833,7 @@ export async function ouvrirImportPg(hote) {
     etat.table = { schema, table: reste.join('.') };
     etat.nom = etat.table.table;
     etat.modifiable = etat.modifiables ? (etat.modifiables.get(`${schema}.${etat.table.table}`) || null) : null;
+    etat.lectureSeulePourMoi = !!(etat.modifiable && etat.modifiables.peutEcrire === false); // déclarée modifiable, mais l'annuaire ne l'accorde pas à cette personne
     etat.fiche = 'table';
     etat.couche = null; etat.plan = null; etat.resultat = null;
     const info = infoTable();

@@ -403,4 +403,11 @@ describe('vue-pg-rendu — la taille d’une table et ce que la personne peut en
     assert.match(htmlTables([lecture], null), /lecture seule pour vous/);
     assert.equal(une({ lignes_estimees: 5 }, null).lectureSeulePourMoi, false, 'table non déclarée : rien à dire');
   });
+  it('la fiche d’une personne en lecture seule ne promet pas de renvoyer ses changements', () => {
+    const base = { table: { schema: 'm', table: 't' }, phase: 'pret', couche: null, modifiable: { table: 't' }, lectureSeule: false, sansDocument: false };
+    assert.match(htmlApercu({ ...base, lectureSeulePourMoi: false }), /vous pouvez renvoyer vos changements/);
+    const sans = htmlApercu({ ...base, lectureSeulePourMoi: true });
+    assert.doesNotMatch(sans, /vous pouvez renvoyer/);
+    assert.match(sans, /n’avez pas le droit d’y écrire/);
+  });
 });

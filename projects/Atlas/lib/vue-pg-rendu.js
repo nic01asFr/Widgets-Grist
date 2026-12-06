@@ -247,7 +247,9 @@ export function htmlApercu(etat) {
     etat.sansDocument ? alerte('Atlas n’est pas ouvert dans un document Grist : on peut afficher la table, pas la copier.') : '',
   ].join('');
   const sync = etat.modifiable
-    ? choix('Copier et synchroniser', 'Toute la table, que la passerelle déclare modifiable. Vous la comparez ensuite avec PostgreSQL et vous pouvez renvoyer vos changements.',
+    ? choix('Copier et synchroniser', etat.lectureSeulePourMoi
+      ? 'Toute la table. Vous la comparez ensuite avec PostgreSQL, mais vous n’avez pas le droit d’y écrire : vos changements ne pourront pas être renvoyés.'
+      : 'Toute la table, que la passerelle déclare modifiable. Vous la comparez ensuite avec PostgreSQL et vous pouvez renvoyer vos changements.',
       `<button type="button" class="btn btn-soft btn-full" data-act="importer-sync" ${bloqueDoc ? 'disabled' : ''}>Copier et synchroniser</button>`)
     : '';
   if (!etat.couche && etat.phase === 'pret') {
