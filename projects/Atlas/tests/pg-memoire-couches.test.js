@@ -169,4 +169,10 @@ describe('pg-memoire-couches — une couche volumineuse n’est pas remise d’o
     assert.match(phraseVolumineuse('m.t', 100001, true), /\(plus de 100.000\)/);
     assert.match(phraseVolumineuse('m.t', 500000), /\(~500.000\)/);
   });
+
+  it('l’application (sans jeton de document) ne rouvre pas le panneau PostgreSQL et dit où le trouver', () => {
+    const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+    assert.match(app, /CONFIG\.viewMode \|\| !CONFIG\.grist\.ready \|\| estApplicationNative\(\)\) return;\s+const options = await lireOptionsPg\(\);/);
+    assert.match(app, /openPG: \(opts = \{\}\) => estApplicationNative\(\) \? \(showToast\('PostgreSQL se consulte depuis le widget/);
+  });
 });

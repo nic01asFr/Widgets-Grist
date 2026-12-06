@@ -13184,7 +13184,8 @@ async function memoriserCouchesPg(valeur) { await ecrireCleConfigPg('pgCouches',
 /** À l'ouverture du document : si des tables PostgreSQL y sont mémorisées ET que le document a son adresse, on ouvre le panneau PG, qui connecte et les remet. */
 async function remettreCouchesPg() {
     try {
-        if (CONFIG.viewMode || !CONFIG.grist.ready) return;
+        // L'application n'a pas de jeton de document (`getAccessToken` rend null hors widget) : PostgreSQL n'y est pas joignable, on ne rouvre pas un panneau en erreur.
+        if (CONFIG.viewMode || !CONFIG.grist.ready || estApplicationNative()) return;
         const options = await lireOptionsPg();
         if (!options || !options.pgAdresse) return;
         const brut = await lireCouchesPgDoc();
@@ -16900,7 +16901,7 @@ const A = {
 
     // Couches
     openOSM, runOSM,
-    openPG: (opts = {}) => import('./lib/vue-import-pg.js?v=20261206e').then((m) => { STATE.pgVue = m; return m.ouvrirImportPg({ restauration: !!(opts && opts.restauration === true), petitEcran: () => document.body.classList.contains('mobile-layout'), couchesDocument: lireCouchesPgDoc, memoriserCouches: memoriserCouchesPg, rafraichirCouches: rafraichirCouchesPg, options: lireOptionsPg, memoriserAdresse: memoriserAdressePg, creerCoucheAtlas: creerRenduCoucheAtlas, creerCoucheAtlasTuiles: creerRenduTuilesAtlas, carte: map, corps: $('module-body'), titre: titreModule, annoncer: showToast, retour: () => A.openModule('couches'), lectureSeule: () => !canWrite(CONFIG.viewMode), tables: () => grist.docApi.listTables(), importer: importerCouchePg, liaisons: () => STATE.liaisonsPg || [], enregistrerLiaison: enregistrerLiaisonPg, supprimerLiaison: supprimerLiaisonPg, importerCopie: importerCopiePg, docApi: () => grist.docApi, fiche: fichePg, menu: ouvrirMenuActions, icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') }); }).catch((e) => showToast('Import PostgreSQL indisponible : ' + e.message, 'error')),
+    openPG: (opts = {}) => estApplicationNative() ? (showToast('PostgreSQL se consulte depuis le widget Atlas ouvert dans Grist : l’application n’a pas le jeton de document qu’il exige.', 'info'), Promise.resolve()) : import('./lib/vue-import-pg.js?v=20261206e').then((m) => { STATE.pgVue = m; return m.ouvrirImportPg({ restauration: !!(opts && opts.restauration === true), petitEcran: () => document.body.classList.contains('mobile-layout'), couchesDocument: lireCouchesPgDoc, memoriserCouches: memoriserCouchesPg, rafraichirCouches: rafraichirCouchesPg, options: lireOptionsPg, memoriserAdresse: memoriserAdressePg, creerCoucheAtlas: creerRenduCoucheAtlas, creerCoucheAtlasTuiles: creerRenduTuilesAtlas, carte: map, corps: $('module-body'), titre: titreModule, annoncer: showToast, retour: () => A.openModule('couches'), lectureSeule: () => !canWrite(CONFIG.viewMode), tables: () => grist.docApi.listTables(), importer: importerCouchePg, liaisons: () => STATE.liaisonsPg || [], enregistrerLiaison: enregistrerLiaisonPg, supprimerLiaison: supprimerLiaisonPg, importerCopie: importerCopiePg, docApi: () => grist.docApi, fiche: fichePg, menu: ouvrirMenuActions, icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') }); }).catch((e) => showToast('Import PostgreSQL indisponible : ' + e.message, 'error')),
     pgBascule: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.basculerCouchePg(id); },
     pgZoom: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.zoomCouchePg(id); },
     pgMenu: (id, ev) => menuCouchePg(id, ev),
