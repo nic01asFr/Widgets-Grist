@@ -76,3 +76,23 @@ export function listeAEnregistrer({ posees, manquantes = [], ailleurs = [] }) {
   }
   return JSON.stringify(liste);
 }
+
+/** Au-delà de ce nombre estimé de lignes, une couche remise sur un petit écran n'est pas affichée d'office (elle reste gardée). */
+export const SEUIL_VOLUMINEUSE = 100000;
+
+/**
+ * Une couche gardée « visible » doit-elle être remise MASQUÉE à la réouverture ? Oui sur un petit écran (disposition S), si elle est
+ * volumineuse. L'estimation de PostgreSQL à 0, négative ou absente ne dit rien : on n'en masque pas.
+ * Cette règle ne touche pas à la liste écrite dans le document : la couche y reste « visible », seul l'affichage de cette session change.
+ * @param {{lignes?: number|null, petitEcran: boolean, visible?: boolean, seuil?: number}} p
+ */
+export function masquerALaRestauration({ lignes, petitEcran, visible = true, seuil = SEUIL_VOLUMINEUSE }) {
+  const n = Number(lignes);
+  return !!petitEcran && visible !== false && lignes != null && Number.isFinite(n) && n > seuil;
+}
+
+/** La phrase qui dit pourquoi une couche gardée n'est pas affichée. */
+export function phraseVolumineuse(libelle, lignes) {
+  const nombre = Number(lignes).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+  return `${libelle} : couche volumineuse (~${nombre}), masquée : touchez l’œil pour l’afficher.`;
+}

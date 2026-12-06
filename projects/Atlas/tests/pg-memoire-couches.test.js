@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CLE_COUCHES, lireCouches, repartir, listeAEnregistrer } from '../lib/pg-memoire-couches.js';
+import {
+  CLE_COUCHES, lireCouches, repartir, listeAEnregistrer, SEUIL_VOLUMINEUSE, masquerALaRestauration, phraseVolumineuse,
+} from '../lib/pg-memoire-couches.js';
 
 const A = { url: 'http://localhost:8080', connexion: 'base', schema: 'metier', table: 'gros', couleur: '#d62728', visible: true };
 const B = { url: 'http://localhost:8080', connexion: 'base', schema: 'metier', table: 'zones', couleur: '#1f77b4', visible: false };
@@ -115,5 +117,34 @@ describe('garde-fous du branchement : mémoire des couches PostgreSQL', () => {
     assert.ok(f.indexOf('lue.refus') < f.indexOf('memoireCouches.prete = true'), 'prete reste faux si la liste est illisible');
     assert.match(f, /memoireCouches\.manquantes\.push\(e\)/);
     assert.match(f, /Elle reste dans la liste de ce document/);
+  });
+});
+
+describe('pg-memoire-couches — une couche volumineuse n’est pas remise d’office sur un petit écran', () => {
+  it('le seuil est de 100 000 lignes estimées', () => assert.equal(SEUIL_VOLUMINEUSE, 100000));
+
+  it('masquée seulement sur petit écran, visible dans la liste, et au-dessus du seuil', () => {
+    assert.equal(masquerALaRestauration({ lignes: 500000, petitEcran: true }), true);
+    assert.equal(masquerALaRestauration({ lignes: 500000, petitEcran: false }), false, 'ordinateur et tablette : affichée');
+    assert.equal(masquerALaRestauration({ lignes: 100000, petitEcran: true }), false, 'le seuil lui-même n’est pas dépassé');
+    assert.equal(masquerALaRestauration({ lignes: 100001, petitEcran: true }), true);
+    assert.equal(masquerALaRestauration({ lignes: 500000, petitEcran: true, visible: false }), false, 'déjà masquée : rien à décider');
+  });
+
+  it('une estimation absente, nulle, négative ou illisible ne masque rien', () => {
+    for (const lignes of [null, undefined, 0, -1, 'abc', NaN]) assert.equal(masquerALaRestauration({ lignes, petitEcran: true }), false, String(lignes));
+  });
+
+  it('la phrase dit la couche, le volume et le geste', () => {
+    assert.equal(phraseVolumineuse('metier.gros', 500000), 'metier.gros : couche volumineuse (~500 000), masquée : touchez l’œil pour l’afficher.');
+  });
+
+  it('le masquage n’écrit rien : la liste du document garde la couche visible', () => {
+    // `persister` écrit `visible: d.visible !== false || d.masqueeParVolume` : une couche masquée par la remise reste « visible » dans la liste.
+    const code = readFileSync(new URL('../lib/vue-import-pg.js', import.meta.url), 'utf8');
+    assert.match(code, /visible: d\.visible !== false \|\| !!d\.masqueeParVolume/);
+    assert.match(code, /d\.masqueeParVolume = false;/, 'tout geste sur la visibilité remplace le masquage');
+    const A2 = { ...A, visible: true };
+    assert.equal(JSON.parse(listeAEnregistrer({ posees: [A2] }))[0].visible, true);
   });
 });

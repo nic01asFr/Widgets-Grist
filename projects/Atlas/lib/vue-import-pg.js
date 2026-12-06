@@ -27,7 +27,7 @@ import { creerAccesGrist, creerAccesAuto, memoriserConfirmation } from './pg-acc
 import { bboxDepuisBornes, texteErreur } from './pg-passerelle.js?v=20261122b';
 import { creerClientAuto, typeGristDe } from './pg-postgrest.js?v=20261128b';
 import { lireAdresseDocument, demarrage, adresseAEnregistrer } from './pg-adresse.js?v=20261128a';
-import { lireCouches, repartir, listeAEnregistrer } from './pg-memoire-couches.js?v=20261128a';
+import { lireCouches, repartir, listeAEnregistrer, masquerALaRestauration, phraseVolumineuse } from './pg-memoire-couches.js?v=20261206a';
 import { planImportPg } from './pg-import.js?v=20261109a';
 import { creerCoucheDirecte, libelleEtat, empriseEntites } from './pg-direct.js?v=20261128c';
 import { creerCoucheTuiles, modeDe } from './pg-tuiles.js?v=20261128c';
@@ -135,6 +135,7 @@ let hoteCourant = null;
 
 /** Montrer ou masquer une couche en direct : les lectures s'arrêtent avec elle ; une vraie couche d'Atlas change aussi de visibilité. */
 function poserVisibilite(d, visible) {
+  d.masqueeParVolume = false; // tout geste (ou toute décision d'Atlas) sur la visibilité remplace le masquage de la remise
   if (visible) { d.visible = true; d.etat = 'lecture de la zone visible…'; if (d.rendu) d.rendu.visible(true); d.couche.demarrer(); } else {
     d.couche.arreter(); d.visible = false; d.etat = 'masquée'; if (d.rendu) d.rendu.visible(false);
   }
@@ -149,7 +150,7 @@ function persister() {
   const hote = hoteCourant;
   if (!hote || !memoireCouches.prete || typeof hote.memoriserCouches !== 'function' || hote.lectureSeule()) return;
   const posees = [...directes.values()].filter((d) => (d.gristId == null || d.aMemoriser) && d.url && d.couche && d.couche.params).map((d) => ({
-    url: d.url, connexion: d.couche.params.connexion, schema: d.couche.params.schema, table: d.couche.params.table, couleur: d.couleur, visible: d.visible !== false,
+    url: d.url, connexion: d.couche.params.connexion, schema: d.couche.params.schema, table: d.couche.params.table, couleur: d.couleur, visible: d.visible !== false || !!d.masqueeParVolume,
   }));
   const valeur = listeAEnregistrer({ posees, manquantes: memoireCouches.manquantes, ailleurs: memoireCouches.ailleurs });
   memoireCouches.file = memoireCouches.file.then(() => hote.memoriserCouches(valeur)).catch((e) => {
@@ -700,6 +701,16 @@ export async function ouvrirImportPg(hote) {
       });
       if (!lancee) continue;
       if (!e.visible) poserVisibilite(lancee.entree, false);
+      else {
+        // Une couche volumineuse n'est pas affichée d'office sur un petit écran : elle reste gardée, et visible dans la liste du document.
+        const info = tables.find((x) => x.schema === e.schema && x.table === e.table);
+        const petitEcran = typeof hote.petitEcran === 'function' && hote.petitEcran();
+        if (info && masquerALaRestauration({ lignes: info.lignes, petitEcran })) {
+          poserVisibilite(lancee.entree, false);
+          lancee.entree.masqueeParVolume = true;
+          hote.annoncer(phraseVolumineuse(`${e.schema}.${e.table}`, info.lignes), 'info');
+        }
+      }
       remises++;
     }
     memoireCouches.prete = true;
