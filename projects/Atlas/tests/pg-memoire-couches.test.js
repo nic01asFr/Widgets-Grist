@@ -147,4 +147,11 @@ describe('pg-memoire-couches — une couche volumineuse n’est pas remise d’o
     const A2 = { ...A, visible: true };
     assert.equal(JSON.parse(listeAEnregistrer({ posees: [A2] }))[0].visible, true);
   });
+
+  it('l’apparence gardée ne remet pas à l’écran une couche déjà masquée', () => {
+    // Atlas_LayerPrefs garde `Visible = vrai` ; relue après coup, elle défaisait le masquage (constaté sur téléphone, 06/12/2026).
+    const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+    const motif = /const masquee(?:Avant|Apres) = layer\.visible === false;\s+applyLayerPrefs\(layer, prefs\);\s+if \(masqueeAvant\) layer\.visible = false;/g;
+    assert.equal((app.match(motif) || []).length, 2, 'les deux rendus PostgreSQL (tables modestes et tuiles) gardent le masquage');
+  });
 });

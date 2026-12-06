@@ -6318,7 +6318,10 @@ function creerRenduCoucheAtlas({ id, libelle, couleur, geometrie, cle, url, conn
     if (CONFIG.grist.ready) {
         loadLayerPrefs(grist.docApi).then((prefs) => {
             if (!STATE.layers.includes(layer) || !prefs.has(cle)) return;
+            // Une couche déjà masquée (par la personne ou par la règle des grosses couches) le reste : l'apparence gardée ne la remet pas à l'écran.
+            const masqueeAvant = layer.visible === false;
             applyLayerPrefs(layer, prefs);
+            if (masqueeAvant) layer.visible = false;
             initSymbolization(layer);
             addLayerToMap(layer);
             updateLegend();
@@ -6411,7 +6414,10 @@ function creerRenduTuilesAtlas({ id, libelle, couleur, geometrie, cle, url, conn
     if (CONFIG.grist.ready) {
         loadLayerPrefs(grist.docApi).then((prefs) => {
             if (!STATE.layers.includes(layer) || !prefs.has(cle)) return;
+            // Une couche déjà masquée (par la personne ou par la règle des grosses couches) le reste : l'apparence gardée ne la remet pas à l'écran.
+            const masqueeAvant = layer.visible === false;
             applyLayerPrefs(layer, prefs);
+            if (masqueeAvant) layer.visible = false;
             initSymbolization(layer);
             if (layer._tuilesPg.gabarit) addLayerToMap(layer);
             updateLegend();
