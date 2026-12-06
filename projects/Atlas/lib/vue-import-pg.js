@@ -27,7 +27,7 @@ import { creerAccesGrist, creerAccesAuto, memoriserConfirmation } from './pg-acc
 import { bboxDepuisBornes, texteErreur } from './pg-passerelle.js?v=20261122b';
 import { creerClientAuto, typeGristDe } from './pg-postgrest.js?v=20261206b';
 import { lireAdresseDocument, demarrage, adresseAEnregistrer } from './pg-adresse.js?v=20261128a';
-import { lireCouches, repartir, listeAEnregistrer, masquerALaRestauration, phraseVolumineuse } from './pg-memoire-couches.js?v=20261206a';
+import { lireCouches, repartir, listeAEnregistrer, masquerALaRestauration, phraseVolumineuse } from './pg-memoire-couches.js?v=20261206b';
 import { planImportPg } from './pg-import.js?v=20261109a';
 import { creerCoucheDirecte, libelleEtat, empriseEntites } from './pg-direct.js?v=20261128c';
 import { creerCoucheTuiles, modeDe } from './pg-tuiles.js?v=20261128c';
@@ -40,7 +40,7 @@ import { lireCopies, detacherCopie } from './pg-sync-session.js?v=20261109f';
 import { htmlCopies, ouvrirSynchro } from './vue-sync-pg.js?v=20261129b';
 import {
   listerTables, htmlBase, htmlAide, htmlDirectes, htmlManquantes, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, nombre,
-} from './vue-pg-rendu.js?v=20261206c';
+} from './vue-pg-rendu.js?v=20261206e';
 import { confirmerDialogue } from './dialogue.js?v=20261129a';
 
 // Le rendu pur vit dans `vue-pg-rendu.js` ; ces noms restent exportés d'ici pour qui les importait.
@@ -583,7 +583,7 @@ export async function ouvrirImportPg(hote) {
     if (!(await confirmerDialogue({ titre: 'Oublier la liaison ?', message: '« ' + (libelle || gristId) + ' » disparaît du document.' + '\n\nLa table PostgreSQL n’est pas touchée.', confirmer: 'Oublier', danger: true }))) return;
     try {
       await hote.supprimerLiaison(gristId);
-      if (d) { d.couche.arreter(); if (d.rendu) d.rendu.retirer(); directes.delete(idListe); }
+      if (d) { d.couche.arreter(); if (d.rendu) d.rendu.retirer(); directes.delete(idListe); persister(); } // une liaison aussi mémorisée dans `pgCouches` ne doit pas y revenir
       hote.annoncer('Liaison oubliée.', 'success');
     } catch (e) {
       hote.annoncer(`Impossible d’oublier la liaison : ${(e && e.message) || e}`, 'error');
@@ -708,7 +708,7 @@ export async function ouvrirImportPg(hote) {
         if (info && masquerALaRestauration({ lignes: info.lignes, petitEcran })) {
           poserVisibilite(lancee.entree, false);
           lancee.entree.masqueeParVolume = true;
-          hote.annoncer(phraseVolumineuse(`${e.schema}.${e.table}`, info.lignes), 'info');
+          hote.annoncer(phraseVolumineuse(`${e.schema}.${e.table}`, info.lignes, info.lignesPlafonnees === true), 'info');
         }
       }
       remises++;

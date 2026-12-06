@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   htmlBase, htmlBlocTables, htmlTables, htmlFicheConnexion, htmlFicheTable, htmlApercu, listerTables,
-  htmlCouchesPgPanneau, htmlManquantes, htmlAide, texteLignes,
+  htmlCouchesPgPanneau, htmlManquantes, htmlAide, texteLignes, plancherPlafonne,
 } from '../lib/vue-pg-rendu.js';
 
 const SCHEMA = {
@@ -340,7 +340,7 @@ describe('état et libellés du panneau PostgreSQL', () => {
 describe('un panneau d’import n’est pas recouvert par la liste des couches', () => {
   it('refreshLayersPanelIfOpen et refreshGeoTables se fient au titre affiché, pas au seul module courant', () => {
     const src = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
-    assert.match(src, /function panneauCouchesAffiche\(\) \{[^}]*module-title[^}]*textContent === 'Couches'/);
+    assert.match(src, /function panneauCouchesAffiche\(\) \{[^}]*module-title[^}]*'Couches'[^}]*textContent === nom/);
     const rafraichir = src.slice(src.indexOf('function refreshLayersPanelIfOpen()'));
     assert.match(rafraichir.slice(0, 160), /panneauCouchesAffiche\(\)/);
     const geo = src.slice(src.indexOf('async function refreshGeoTables()'));
@@ -409,5 +409,20 @@ describe('vue-pg-rendu — la taille d’une table et ce que la personne peut en
     const sans = htmlApercu({ ...base, lectureSeulePourMoi: true });
     assert.doesNotMatch(sans, /vous pouvez renvoyer/);
     assert.match(sans, /n’avez pas le droit d’y écrire/);
+  });
+  it('une table sans géométrie, déclarée modifiable mais en lecture seule pour la personne, reste sélectionnable (copie et comparaison)', () => {
+    const schema = { schemas: [{ nom: 'ref', tables: [{ nom: 'codes', geometries: [], lignes_estimees: 12 }] }] };
+    const decl = (peut) => Object.assign(new Map([['ref.codes', {}]]), { peutEcrire: peut });
+    const html = (peut) => htmlTables(listerTables(schema, '', decl(peut)), null);
+    assert.doesNotMatch(html(false), /disabled/, 'lecture seule pour vous : on peut la choisir');
+    assert.doesNotMatch(html(true), /disabled/);
+    assert.match(htmlTables(listerTables(schema, '', null), null), /disabled/, 'une table sans carte et non déclarée reste grisée');
+  });
+  it('« plafond + 1 » est calculé à un seul endroit, et jamais négatif', () => {
+    assert.equal(plancherPlafonne({ lignes: 100001 }), 100000);
+    assert.equal(plancherPlafonne({ lignes: 0 }), 0);
+    assert.equal(texteLignes({ lignes: 0, lignesPlafonnees: true }), 'plus de 0 lignes');
+    const tab = listerTables({ schemas: [{ nom: 'm', tables: [{ nom: 't', geometries: [{}], lignes_estimees: 0, lignes_comptees: 0, lignes_plafonnees: true }] }] }, '', null);
+    assert.doesNotMatch(htmlTables(tab, null), /> -1/);
   });
 });

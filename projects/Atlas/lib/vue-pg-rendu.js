@@ -23,10 +23,13 @@ const pluriel = (n, un, plusieurs) => (Number(n) > 1 ? plusieurs : un);
  */
 export const estimationConnue = (n) => n != null && Number.isFinite(Number(n)) && Number(n) > 0;
 
+/** Le compte borné s'arrête à « plafond + 1 » : ce qu'on sait, c'est « plus que le plafond ». Jamais négatif. */
+export const plancherPlafonne = (t) => Math.max(0, Number(t && t.lignes) - 1);
+
 /** La taille d'une table, dite honnêtement : un compte exact, « plus de 100 000 » quand le compte s'arrête au plafond, sinon l'estimation (~), sinon rien. */
 export function texteLignes(t) {
   if (!t) return null;
-  if (t.lignesPlafonnees) return `plus de ${nombre(Math.max(0, Number(t.lignes) - 1))} lignes`;
+  if (t.lignesPlafonnees) return `plus de ${nombre(plancherPlafonne(t))} lignes`;
   if (t.lignesExactes) return `${nombre(t.lignes)} ${pluriel(t.lignes, 'ligne', 'lignes')}`;
   return estimationConnue(t.lignes) ? `~${nombre(t.lignes)} lignes` : null;
 }
@@ -169,9 +172,9 @@ export function htmlTables(tables, choisie) {
     const meta = [t.schema, t.geo ? 'géographique' : 'sans carte', t.modifiable ? 'modifiable' : (t.lectureSeulePourMoi ? 'lecture seule pour vous' : null)].filter(Boolean).join(' · ');
     const titre = [t.geo ? 'géographique' : 'sans géométrie', t.modifiable ? 'modifiable' : (t.lectureSeulePourMoi ? 'lecture seule pour vous' : null), texteLignes(t), t.commentaire].filter(Boolean).join(' — ');
     return `<button type="button" class="table-item pg-table${actif ? ' actif' : ''}" data-table="${echapper(t.schema)}.${echapper(t.table)}"
-      aria-pressed="${actif ? 'true' : 'false'}" title="${echapper(titre)}" ${t.geo || t.modifiable ? '' : 'disabled'}>
+      aria-pressed="${actif ? 'true' : 'false'}" title="${echapper(titre)}" ${t.geo || t.modifiable || t.lectureSeulePourMoi ? '' : 'disabled'}>
       <span class="table-nom"><span>${echapper(t.table)}</span><span class="layer-meta"><span>${echapper(meta)}</span></span></span>
-      ${texteLignes(t) ? `<span class="table-compte">${echapper(t.lignesPlafonnees ? `> ${nombre(Number(t.lignes) - 1)}` : (t.lignesExactes ? nombre(t.lignes) : `~${nombre(t.lignes)}`))}</span>` : ''}
+      ${texteLignes(t) ? `<span class="table-compte">${echapper(t.lignesPlafonnees ? `> ${nombre(plancherPlafonne(t))}` : (t.lignesExactes ? nombre(t.lignes) : `~${nombre(t.lignes)}`))}</span>` : ''}
     </button>`;
   }).join('');
   return `<div class="table-liste">${lignes}</div>`;

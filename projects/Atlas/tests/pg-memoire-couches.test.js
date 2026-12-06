@@ -154,4 +154,19 @@ describe('pg-memoire-couches — une couche volumineuse n’est pas remise d’o
     const motif = /const masquee(?:Avant|Apres) = layer\.visible === false;\s+applyLayerPrefs\(layer, prefs\);\s+if \(masqueeAvant\) layer\.visible = false;/g;
     assert.equal((app.match(motif) || []).length, 2, 'les deux rendus PostgreSQL (tables modestes et tuiles) gardent le masquage');
   });
+
+  it('« Oublier cette liaison » réécrit la mémoire du document, sinon la table revient à la réouverture', () => {
+    const code = readFileSync(new URL('../lib/vue-import-pg.js', import.meta.url), 'utf8');
+    assert.match(code, /directes\.delete\(idListe\); persister\(\); \}/);
+  });
+
+  it('la légende de la lecture seule se redessine comme le panneau des couches', () => {
+    const app = readFileSync(new URL('../app_v7.js', import.meta.url), 'utf8');
+    assert.match(app, /const nom = CONFIG\.viewMode \? 'Légende' : 'Couches';[\s\S]{0,160}titre\.textContent === nom/);
+  });
+
+  it('une table dont le compte s’arrête au plafond est dite « plus de 100 000 », pas « ~100 001 »', () => {
+    assert.match(phraseVolumineuse('m.t', 100001, true), /\(plus de 100.000\)/);
+    assert.match(phraseVolumineuse('m.t', 500000), /\(~500.000\)/);
+  });
 });

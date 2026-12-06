@@ -92,7 +92,9 @@ export function masquerALaRestauration({ lignes, petitEcran, visible = true, seu
 }
 
 /** La phrase qui dit pourquoi une couche gardée n'est pas affichée. */
-export function phraseVolumineuse(libelle, lignes) {
-  const nombre = Number(lignes).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
-  return `${libelle} : couche volumineuse (~${nombre}), masquée : touchez l’œil pour l’afficher.`;
+export function phraseVolumineuse(libelle, lignes, plafonnee = false) {
+  // Un compte arrêté au plafond (plafond + 1) ne dit pas la taille : « plus de 100 000 », pas « ~100 001 ».
+  const fmt = (n) => Number(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+  const taille = plafonnee ? `plus de ${fmt(Math.max(0, Number(lignes) - 1))}` : `~${fmt(lignes)}`;
+  return `${libelle} : couche volumineuse (${taille}), masquée : touchez l’œil pour l’afficher.`;
 }
