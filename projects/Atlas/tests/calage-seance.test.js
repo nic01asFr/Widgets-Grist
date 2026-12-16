@@ -78,7 +78,7 @@ describe('SeanceCalage — déplacer un repère posé', () => {
     const s = new SeanceCalage({ largeur: L, hauteur: H });
     poser(s, 100, 100); poser(s, 900, 800); poser(s, 200, 900);
     assert.equal(s.vue().qualite, 'bon');
-    assert.equal(s.deplacerSurImage(2, 260, 900), true);
+    assert.equal(s.deplacerSurImage(2, 600, 900), true);
     assert.equal(s.vue().qualite, 'mauvais');
     s.deplacerSurImage(2, 99999, -50);
     assert.deepEqual([s.points[2].px, s.points[2].py], [L, 0]);
@@ -157,5 +157,18 @@ describe('SeanceCalage — la vue', () => {
     ] });
     assert.equal(s.vue().peutPoser, true);
     assert.equal(s.attente, 'image');
+  });
+});
+
+describe('SeanceCalage — le jugement suit la taille du terrain', () => {
+  it("un écart de quelques mètres sur un terrain de plusieurs centaines de mètres n'est pas jugé mauvais", () => {
+    const s = new SeanceCalage({ largeur: L, hauteur: H });
+    poser(s, 100, 100); poser(s, 900, 800);
+    s.poserSurImage(200, 900);
+    const [lon, lat] = carteDe(200, 900);
+    s.poserSurCarte(lon + 0.00006, lat); // environ 5 m
+    const v = s.vue();
+    assert.ok(v.points[2].ecartMetres > 1);
+    assert.notEqual(v.qualite, 'mauvais');
   });
 });

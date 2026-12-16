@@ -6,14 +6,33 @@
  * recalcule le calage à chaque paire et relie à chaque point son écart.
  * L'interface (lib/calage-panneau.js) ne fait que l'afficher.
  */
-import { caler, pointsRequis, ecartEnPixels } from './calage-image.js?v=20261216a';
+import { caler, pointsRequis, ecartEnPixels } from './calage-image.js?v=20261216b';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
-/** Écart, en pixels de l'image, sous lequel le calage est dit bon. */
-export const SEUIL_BON_PX = 3;
-/** Écart, en pixels de l'image, au-delà duquel on prévient. */
-export const SEUIL_MAUVAIS_PX = 10;
+/**
+ * Le jugement tient à la taille du terrain couvert, pas au pixel : un plan schématique à 0,2 m
+ * par pixel ne se cale pas à 3 pixels près. Le pire écart est comparé à la diagonale de l'image
+ * en mètres ; sous 2 pixels de l'image, le calage est bon quelle que soit l'étendue.
+ */
+export const SEUIL_BON_RELATIF = 0.01;
+export const SEUIL_MAUVAIS_RELATIF = 0.03;
+export const SEUIL_BON_PX = 2;
+
+/** Part de la diagonale de l'image (en mètres) que représente le pire écart, ou null. */
+export function ecartRelatif(calage, largeur, hauteur) {
+  if (!calage || !calage.ok || !(calage.echelle > 0)) return null;
+  const diagonale = Math.hypot(largeur, hauteur) * calage.echelle;
+  return diagonale > 0 ? calage.pire / diagonale : null;
+}
+
+/** 'bon' | 'moyen' | 'mauvais' pour un calage, ou null s'il n'est pas jugeable. */
+export function jugerCalage(calage, largeur, hauteur) {
+  const rel = ecartRelatif(calage, largeur, hauteur);
+  if (rel === null) return null;
+  if (ecartEnPixels(calage) <= SEUIL_BON_PX || rel <= SEUIL_BON_RELATIF) return 'bon';
+  return rel <= SEUIL_MAUVAIS_RELATIF ? 'moyen' : 'mauvais';
+}
 
 export class SeanceCalage {
   /**
@@ -108,7 +127,7 @@ export class SeanceCalage {
     // Le jugement exige un point de plus que le minimum : sans lui, l'écart est nul par construction.
     if (calage && calage.ok && this.points.length > requis) {
       ecartPx = ecartEnPixels(calage);
-      qualite = ecartPx <= SEUIL_BON_PX ? 'bon' : (ecartPx <= SEUIL_MAUVAIS_PX ? 'moyen' : 'mauvais');
+      qualite = jugerCalage(calage, this.largeur, this.hauteur);
     }
     const points = this.points.map((p, i) => ({
       ...p,
