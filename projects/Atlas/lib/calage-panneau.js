@@ -4,21 +4,31 @@
  * Le geste : cliquer un repère sur l'image, puis le même repère sur la carte.
  * Après deux repères l'image apparaît en aperçu sur la carte ; chaque repère
  * de plus affine le calage et son écart s'affiche en mètres. La logique est
- * dans lib/calage-seance.js ; ce module ne fait que dessiner et relayer les
- * clics.
+ * dans lib/calage-seance.js, la géométrie du zoom dans lib/calage-zoom.js ; ce
+ * module dessine et relaye les gestes.
+ *
+ * Sur l'image : molette ou pincement pour zoomer autour du curseur, glisser
+ * pour déplacer, une loupe pour viser au pixel près, repères déplaçables.
+ * Sur la carte : vue à plat (2D) verrouillée pendant le calage, réticule à la
+ * place du curseur, marqueurs déplaçables.
  *
  * Il ne connaît pas le document : à la validation il rend la couche
  * (lib/couche-image.js) à celui qui l'a ouvert.
  */
 import { SeanceCalage } from './calage-seance.js?v=20261216a';
 import { coucheImageCalee, sourceImage } from './couche-image.js?v=20261216a';
+import { echelleAjustee, pixelSousLeCurseur, zoomerAutour, distance, fondDeLoupe } from './calage-zoom.js?v=20261216a';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 const ID_APERCU = 'calage-apercu';
+const RAYON_LOUPE = 56;
+const GROSSISSEMENT_LOUPE = 4;
+/** Seuil, en pixels écran, au-delà duquel un appui qui bouge est un déplacement et non un clic. */
+const SEUIL_GLISSER = 5;
 
 const CSS = `
-.cal-panneau { position: fixed; z-index: 9000; left: 12px; top: 64px; bottom: 12px; width: min(400px, calc(100vw - 24px)); box-sizing: border-box;
+.cal-panneau { position: fixed; z-index: 9000; left: 12px; top: 64px; bottom: 12px; width: min(420px, calc(100vw - 24px)); box-sizing: border-box;
   display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: auto; border-radius: 14px;
   background: var(--surface, #fff); color: var(--ink, #1F1B14); box-shadow: 0 8px 30px rgba(0,0,0,.28); font-family: var(--sans, system-ui, sans-serif); font-size: .88rem; }
 .cal-panneau h2 { margin: 0; font-size: 1rem; font-weight: 600; }
@@ -26,20 +36,32 @@ const CSS = `
 .cal-consigne { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2, #F2EEE3); line-height: 1.4; }
 .cal-consigne[data-attente="carte"] { background: var(--accent, #C44536); color: #fff; }
 .cal-barre { display: flex; gap: 6px; align-items: center; }
+.cal-barre .cal-niveau { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted, #5A5F70); }
+.cal-barre .cal-aide { flex: 1; text-align: right; font-size: .76rem; color: var(--muted, #5A5F70); line-height: 1.25; }
 .cal-barre button, .cal-pied button, .cal-pt button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--hairline-strong, #C9C0A8); background: var(--surface, #fff); color: inherit; padding: 5px 10px; min-height: 32px; }
-.cal-image { position: relative; flex: 1 1 200px; min-height: 160px; overflow: auto; border: 1px solid var(--hairline-strong, #C9C0A8); border-radius: 8px; background: #8883; touch-action: pan-x pan-y; }
-.cal-image-interne { position: relative; display: block; line-height: 0; }
-.cal-image img { display: block; max-width: none; cursor: crosshair; user-select: none; -webkit-user-drag: none; }
+.cal-image { position: relative; flex: 1 1 220px; min-height: 180px; overflow: auto; border: 1px solid var(--hairline-strong, #C9C0A8); border-radius: 8px; background: #8883;
+  touch-action: none; cursor: crosshair; outline: none; overscroll-behavior: contain; }
+.cal-image:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: 1px; }
+.cal-image.glisse { cursor: grabbing; }
+.cal-image.carte { cursor: not-allowed; }
+.cal-image-interne { position: relative; display: inline-block; line-height: 0; vertical-align: top; }
+.cal-image img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .cal-rep { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid #fff; background: var(--accent, #C44536); color: #fff;
-  font: 600 11px/18px var(--sans, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; }
-.cal-rep.attente { background: #fff; color: var(--accent, #C44536); border-color: var(--accent, #C44536); }
+  font: 600 11px/18px var(--sans, system-ui, sans-serif); text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.5); cursor: move; touch-action: none; }
+.cal-rep.attente { background: #fff; color: var(--accent, #C44536); border-color: var(--accent, #C44536); cursor: crosshair; pointer-events: none; }
+.cal-loupe { position: fixed; z-index: 9100; width: ${RAYON_LOUPE * 2}px; height: ${RAYON_LOUPE * 2}px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.35);
+  background-color: #fff; background-repeat: no-repeat; pointer-events: none; display: none; }
+.cal-loupe::before, .cal-loupe::after { content: ''; position: absolute; background: var(--accent, #C44536); }
+.cal-loupe::before { left: 50%; top: 8px; bottom: 8px; width: 1px; margin-left: -.5px; }
+.cal-loupe::after { top: 50%; left: 8px; right: 8px; height: 1px; margin-top: -.5px; }
 .cal-points { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .cal-pt { display: flex; align-items: center; gap: 8px; }
 .cal-pt .cal-pt-n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent, #C44536); color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
 .cal-pt .cal-pt-e { flex: 1; font-variant-numeric: tabular-nums; }
 .cal-pt .cal-pt-e.fort { color: var(--danger, #B3261E); font-weight: 600; }
 .cal-reglages { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
-.cal-reglages select, .cal-reglages input[type=range] { width: 100%; font: inherit; }
+.cal-reglages select { width: 100%; font: inherit; }
+.cal-reglages input[type=range].rng { width: 100%; margin: 0; }
 .cal-bilan { margin: 0; padding: 6px 10px; border-radius: 8px; font-variant-numeric: tabular-nums; }
 .cal-bilan[data-qualite="bon"] { background: #2e7d3220; }
 .cal-bilan[data-qualite="moyen"] { background: #ed910020; }
@@ -49,8 +71,14 @@ const CSS = `
 .cal-pied button:disabled { opacity: .4; cursor: not-allowed; }
 .cal-panneau button:focus-visible { outline: 2px solid var(--accent, #C44536); outline-offset: 2px; }
 .cal-marqueur { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: var(--accent, #C44536); color: #fff;
-  font: 600 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
-@media (max-width: 600px) { .cal-panneau { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 62vh; border-radius: 14px 14px 0 0; } }
+  font: 600 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.5); cursor: move; }
+.cal-reticule { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; pointer-events: none; display: none; }
+.cal-reticule i { position: absolute; background: var(--accent, #C44536); box-shadow: 0 0 0 1px #fff; }
+.cal-reticule i:nth-child(1) { left: -22px; top: 0; width: 14px; height: 1px; }
+.cal-reticule i:nth-child(2) { left: 8px; top: 0; width: 14px; height: 1px; }
+.cal-reticule i:nth-child(3) { left: 0; top: -22px; width: 1px; height: 14px; }
+.cal-reticule i:nth-child(4) { left: 0; top: 8px; width: 1px; height: 14px; }
+@media (max-width: 600px) { .cal-panneau { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 66vh; border-radius: 14px 14px 0 0; } }
 `;
 
 function el(doc, tag, attrs = {}, enfants = []) {
@@ -89,11 +117,12 @@ export function ouvrirCalage(o) {
   const { map, maplibregl, image } = o;
   const seance = new SeanceCalage({ largeur: image.largeur, hauteur: image.hauteur, modele: o.modele || 'similitude', points: o.points || [] });
   let opacite = Number.isFinite(o.opacite) ? o.opacite : 0.8;
-  let zoomImage = 1;
   let nom = image.nom || 'Image calée';
   let marqueurs = [];
   let ecouteCarte = null;
   let ferme = false;
+  // Taille affichée de l'image (pixels écran) : le zoom est un facteur de l'ajustement à la zone.
+  let affichee = { largeur: image.largeur, hauteur: image.hauteur };
 
   const style = el(doc, 'style', { texte: CSS });
   const racine = el(doc, 'div', { class: 'cal-panneau', role: 'dialog', 'aria-label': 'Caler une image' });
@@ -103,20 +132,26 @@ export function ouvrirCalage(o) {
   const titre = el(doc, 'h2', { texte: 'Caler une image sur la carte' });
   const champNom = el(doc, 'input', { class: 'cal-nom', type: 'text', value: nom, 'aria-label': 'Nom de la couche' });
   const consigne = el(doc, 'p', { class: 'cal-consigne' });
-  const zoomMoins = el(doc, 'button', { type: 'button', texte: 'Image −', title: "Réduire l'image" });
-  const zoomPlus = el(doc, 'button', { type: 'button', texte: 'Image +', title: "Agrandir l'image pour viser plus juste" });
-  const barre = el(doc, 'div', { class: 'cal-barre' }, [zoomMoins, zoomPlus]);
-  const img = el(doc, 'img', { alt: "Image à caler : cliquez sur un repère", draggable: 'false' });
+  const zoomMoins = el(doc, 'button', { type: 'button', texte: '−', title: 'Éloigner (ou molette)', 'aria-label': "Éloigner l'image" });
+  const zoomPlus = el(doc, 'button', { type: 'button', texte: '+', title: 'Agrandir (ou molette)', 'aria-label': "Agrandir l'image" });
+  const ajuster = el(doc, 'button', { type: 'button', texte: 'Ajuster', title: "Voir toute l'image" });
+  const niveau = el(doc, 'span', { class: 'cal-niveau', 'aria-live': 'polite' });
+  const aide = el(doc, 'span', { class: 'cal-aide', texte: 'Molette : zoom · Glisser : déplacer' });
+  const barre = el(doc, 'div', { class: 'cal-barre' }, [zoomMoins, niveau, zoomPlus, ajuster, aide]);
+  const img = el(doc, 'img', { alt: "Image à caler", draggable: 'false' });
   img.src = image.url;
   const couche = el(doc, 'div', { class: 'cal-image-interne' }, [img]);
-  const zoneImage = el(doc, 'div', { class: 'cal-image' }, [couche]);
+  const zoneImage = el(doc, 'div', { class: 'cal-image', tabindex: '0', role: 'group', 'aria-label': "Image à caler : cliquez un repère, molette pour zoomer, glisser pour déplacer" }, [couche]);
+  const loupe = el(doc, 'div', { class: 'cal-loupe', 'aria-hidden': 'true' });
+  loupe.style.backgroundImage = `url("${image.url}")`;
+  doc.body.append(loupe);
   const liste = el(doc, 'ul', { class: 'cal-points' });
   const choixModele = el(doc, 'select', { 'aria-label': 'Type de calage' }, [
     el(doc, 'option', { value: 'similitude', texte: 'Plan à l’échelle (sans déformation)' }),
     el(doc, 'option', { value: 'affine', texte: 'Scan déformé (étirement permis)' }),
   ]);
   choixModele.value = seance.modele;
-  const curseur = el(doc, 'input', { type: 'range', min: '0', max: '100', value: String(Math.round(opacite * 100)), 'aria-label': 'Opacité' });
+  const curseur = el(doc, 'input', { type: 'range', class: 'rng acc', min: '0', max: '100', step: '1', value: String(Math.round(opacite * 100)), 'aria-label': 'Opacité de l’aperçu', title: 'Double-clic : 80 %' });
   const reglages = el(doc, 'div', { class: 'cal-reglages' }, [
     el(doc, 'span', { texte: 'Calage' }), choixModele,
     el(doc, 'span', { texte: 'Opacité' }), curseur,
@@ -127,19 +162,48 @@ export function ouvrirCalage(o) {
   const pied = el(doc, 'div', { class: 'cal-pied' }, [annuler, poser]);
   racine.append(titre, champNom, consigne, barre, zoneImage, liste, reglages, bilan, pied);
 
-  function dimensionnerImage() {
-    const base = Math.max(160, zoneImage.clientWidth - 4);
-    img.style.width = `${Math.round(base * zoomImage)}px`;
-    img.style.height = 'auto';
-    dessinerReperes();
+  // ---------------------------------------------------------------- zoom de l'image
+
+  const echelleDeBase = () => echelleAjustee(Math.max(1, zoneImage.clientWidth - 4), Math.max(1, zoneImage.clientHeight - 4), image.largeur, image.hauteur);
+  const bornesAffichage = () => {
+    const e = echelleDeBase();
+    return { min: image.largeur * e * 0.5, max: image.largeur * e * 16 };
+  };
+  function appliquerTaille() {
+    img.style.width = `${Math.round(affichee.largeur)}px`;
+    img.style.height = `${Math.round(affichee.hauteur)}px`;
+    const rel = affichee.largeur / (image.largeur * echelleDeBase());
+    niveau.textContent = `×${(Math.round(rel * 10) / 10).toString().replace('.', ',')}`;
+  }
+  function etatZoom() {
+    return { largeur: affichee.largeur, hauteur: affichee.hauteur, defilementX: zoneImage.scrollLeft, defilementY: zoneImage.scrollTop };
+  }
+  /** Zoome autour d'un point de la zone (coordonnées dans la zone). */
+  function zoomer(facteur, centre) {
+    const zr = zoneImage.getBoundingClientRect();
+    const c = centre || { x: zr.width / 2, y: zr.height / 2 };
+    const r = zoomerAutour(etatZoom(), facteur, c, bornesAffichage());
+    affichee = { largeur: r.largeur, hauteur: r.hauteur };
+    appliquerTaille();
+    zoneImage.scrollLeft = r.defilementX;
+    zoneImage.scrollTop = r.defilementY;
+  }
+  function ajusterVue() {
+    const e = echelleDeBase();
+    affichee = { largeur: image.largeur * e, hauteur: image.hauteur * e };
+    appliquerTaille();
+    zoneImage.scrollLeft = 0;
+    zoneImage.scrollTop = 0;
   }
 
-  /** Les repères sur l'image, en pourcentage : ils suivent le zoom sans recalcul. */
+  // ---------------------------------------------------------------- repères sur l'image
+
+  /** Les repères sont dans le conteneur au plus près de l'image (`inline-block`) : leur pourcentage suit le zoom. */
   function dessinerReperes() {
     couche.querySelectorAll('.cal-rep').forEach((n) => n.remove());
     const v = seance.vue();
     v.points.forEach((p, i) => {
-      const r = el(doc, 'span', { class: 'cal-rep', texte: String(i + 1) });
+      const r = el(doc, 'span', { class: 'cal-rep', texte: String(i + 1), title: 'Glisser pour déplacer ce repère', 'data-indice': String(i) });
       r.style.left = `${(p.px / image.largeur) * 100}%`;
       r.style.top = `${(p.py / image.hauteur) * 100}%`;
       couche.append(r);
@@ -152,13 +216,174 @@ export function ouvrirCalage(o) {
     }
   }
 
+  function pixelDe(e) {
+    return pixelSousLeCurseur(img.getBoundingClientRect(), e.clientX, e.clientY, image.largeur, image.hauteur);
+  }
+
+  // Gestes sur l'image : un appui qui ne bouge pas pose un repère, un appui qui glisse déplace la vue,
+  // un appui sur un repère le déplace, deux doigts zooment.
+  const contacts = new Map();
+  let geste = null; // { type: 'attente' | 'repere' | 'pincement', ... }
+  let pincement = null;
+
+  function centreDansZone(cx, cy) {
+    const zr = zoneImage.getBoundingClientRect();
+    return { x: cx - zr.left, y: cy - zr.top };
+  }
+
+  zoneImage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (zoneImage.setPointerCapture) { try { zoneImage.setPointerCapture(e.pointerId); } catch (_) { /* contact déjà relâché */ } }
+    contacts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (contacts.size === 2) {
+      const [a, b] = [...contacts.values()];
+      pincement = { d: distance(a, b) };
+      geste = { type: 'pincement' };
+      return;
+    }
+    const cible = e.target.closest && e.target.closest('.cal-rep[data-indice]');
+    if (cible) {
+      geste = { type: 'repere', indice: Number(cible.dataset.indice), depart: { x: e.clientX, y: e.clientY }, bouge: false };
+      e.preventDefault();
+      return;
+    }
+    geste = { type: 'attente', depart: { x: e.clientX, y: e.clientY }, defilement: { x: zoneImage.scrollLeft, y: zoneImage.scrollTop }, glisse: false };
+  });
+
+  zoneImage.addEventListener('pointermove', (e) => {
+    if (contacts.has(e.pointerId)) contacts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (geste && geste.type === 'pincement' && contacts.size >= 2) {
+      const [a, b] = [...contacts.values()];
+      const d = distance(a, b);
+      if (pincement.d > 0 && d > 0) {
+        zoomer(d / pincement.d, centreDansZone((a.x + b.x) / 2, (a.y + b.y) / 2));
+        pincement.d = d;
+      }
+      return;
+    }
+    if (geste && geste.type === 'repere') {
+      const p = pixelDe(e);
+      if (p && (geste.bouge || Math.hypot(e.clientX - geste.depart.x, e.clientY - geste.depart.y) > 2)) {
+        geste.bouge = true;
+        seance.deplacerSurImage(geste.indice, p.px, p.py);
+        rendre({ garderEcoute: true, garderReperes: true });
+        const repere = couche.querySelector(`.cal-rep[data-indice="${geste.indice}"]`);
+        if (repere) { repere.style.left = `${(p.px / image.largeur) * 100}%`; repere.style.top = `${(p.py / image.hauteur) * 100}%`; }
+        montrerLoupe(e);
+      }
+      return;
+    }
+    if (geste && geste.type === 'attente') {
+      const dx = e.clientX - geste.depart.x;
+      const dy = e.clientY - geste.depart.y;
+      if (!geste.glisse && Math.hypot(dx, dy) > SEUIL_GLISSER) { geste.glisse = true; zoneImage.classList.add('glisse'); cacherLoupe(); }
+      if (geste.glisse) {
+        zoneImage.scrollLeft = geste.defilement.x - dx;
+        zoneImage.scrollTop = geste.defilement.y - dy;
+        return;
+      }
+    }
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') montrerLoupe(e);
+  });
+
+  function finGeste(e) {
+    contacts.delete(e.pointerId);
+    const g = geste;
+    if (contacts.size < 2) pincement = null;
+    if (!g) return;
+    if (g.type === 'pincement') { if (contacts.size === 0) geste = null; return; }
+    geste = null;
+    zoneImage.classList.remove('glisse');
+    if (e.type === 'pointercancel') return;
+    if (g.type === 'repere') { rendre(); return; }
+    if (g.type === 'attente' && !g.glisse) {
+      const p = pixelDe(e);
+      if (p && seance.poserSurImage(p.px, p.py)) { cacherLoupe(); rendre(); }
+    }
+  }
+  zoneImage.addEventListener('pointerup', finGeste);
+  zoneImage.addEventListener('pointercancel', finGeste);
+  zoneImage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') cacherLoupe(); });
+
+  zoneImage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    // Molette (lignes ou pixels) et pincement du pavé tactile (ctrl + petits deltas) : même formule douce.
+    const k = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : (e.ctrlKey ? 0.01 : 0.0016)));
+    zoomer(k, centreDansZone(e.clientX, e.clientY));
+    montrerLoupe(e);
+  }, { passive: false });
+
+  zoneImage.addEventListener('keydown', (e) => {
+    const pas = 40;
+    if (e.key === '+' || e.key === '=') { zoomer(1.25); e.preventDefault(); }
+    else if (e.key === '-' || e.key === '_') { zoomer(1 / 1.25); e.preventDefault(); }
+    else if (e.key === '0') { ajusterVue(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { zoneImage.scrollLeft -= pas; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { zoneImage.scrollLeft += pas; e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { zoneImage.scrollTop -= pas; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { zoneImage.scrollTop += pas; e.preventDefault(); }
+  });
+
+  // ---------------------------------------------------------------- loupe de visée
+
+  function montrerLoupe(e) {
+    if (seance.attente !== 'image' && !(geste && geste.type === 'repere')) { cacherLoupe(); return; }
+    const r = img.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    if (x < 0 || y < 0 || x > r.width || y > r.height) { cacherLoupe(); return; }
+    const f = fondDeLoupe({ affichee: { largeur: r.width, hauteur: r.height }, x, y, grossissement: GROSSISSEMENT_LOUPE, rayon: RAYON_LOUPE });
+    loupe.style.backgroundSize = f.taille;
+    loupe.style.backgroundPosition = f.position;
+    // Posée au-dessus-droite du curseur pour ne pas le masquer ; rabattue si elle sortirait de la fenêtre.
+    const vue = doc.defaultView || window;
+    let gauche = e.clientX + 24;
+    let haut = e.clientY - RAYON_LOUPE * 2 - 18;
+    if (gauche + RAYON_LOUPE * 2 > vue.innerWidth) gauche = e.clientX - RAYON_LOUPE * 2 - 24;
+    if (haut < 4) haut = e.clientY + 24;
+    loupe.style.left = `${gauche}px`;
+    loupe.style.top = `${haut}px`;
+    loupe.style.display = 'block';
+  }
+  function cacherLoupe() { loupe.style.display = 'none'; }
+
+  // ---------------------------------------------------------------- carte : 2D, réticule, marqueurs
+
+  const reticule = el(doc, 'div', { class: 'cal-reticule', 'aria-hidden': 'true' }, [el(doc, 'i'), el(doc, 'i'), el(doc, 'i'), el(doc, 'i')]);
+  const conteneurCarte = typeof map.getContainer === 'function' ? map.getContainer() : null;
+  if (conteneurCarte) conteneurCarte.append(reticule);
+  const surSouris = (e) => {
+    const r = conteneurCarte.getBoundingClientRect();
+    reticule.style.left = `${e.clientX - r.left}px`;
+    reticule.style.top = `${e.clientY - r.top}px`;
+    reticule.style.display = 'block';
+  };
+  const surSortie = () => { reticule.style.display = 'none'; };
+
+  // La vue est à plat tant que dure le calage : sous inclinaison ou rotation, un repère visé n'est plus juste.
+  const avant2D = {
+    padding: typeof map.getPadding === 'function' ? map.getPadding() : null,
+    rotation: !!(map.dragRotate && map.dragRotate.isEnabled && map.dragRotate.isEnabled()),
+    touch: !!(map.touchZoomRotate && map.touchZoomRotate.isEnabled && map.touchZoomRotate.isEnabled()),
+  };
+  if (typeof map.getPitch === 'function' && map.getPitch() > 0) map.easeTo({ pitch: 0, duration: 300 });
+  if (avant2D.rotation) map.dragRotate.disable();
+  if (map.touchZoomRotate && map.touchZoomRotate.disableRotation) map.touchZoomRotate.disableRotation();
+  const remettreAPlat = () => { if (!ferme && typeof map.getPitch === 'function' && map.getPitch() > 0.5) map.easeTo({ pitch: 0, duration: 150 }); };
+  map.on('pitchend', remettreAPlat);
+  // Le panneau recouvre la gauche de la carte : on décale la zone utile pour que ce qu'on vise reste visible.
+  const largeFenetre = (doc.defaultView && doc.defaultView.innerWidth) || 1024;
+  if (avant2D.padding && largeFenetre > 600) map.easeTo({ padding: { ...avant2D.padding, left: Math.min(racine.offsetWidth + 24, largeFenetre * 0.6) }, duration: 300 });
+
   function dessinerMarqueursCarte() {
     marqueurs.forEach((m) => m.remove());
     marqueurs = [];
     if (!maplibregl || !maplibregl.Marker) return;
     seance.vue().points.forEach((p, i) => {
-      const n = el(doc, 'div', { class: 'cal-marqueur', texte: String(i + 1) });
-      marqueurs.push(new maplibregl.Marker({ element: n }).setLngLat([p.lon, p.lat]).addTo(map));
+      const n = el(doc, 'div', { class: 'cal-marqueur', texte: String(i + 1), title: 'Glisser pour déplacer ce repère' });
+      const m = new maplibregl.Marker({ element: n, draggable: true }).setLngLat([p.lon, p.lat]).addTo(map);
+      m.on('dragend', () => { const ll = m.getLngLat(); seance.deplacerSurCarte(i, ll.lng, ll.lat); rendre(); });
+      marqueurs.push(m);
     });
   }
 
@@ -182,8 +407,18 @@ export function ouvrirCalage(o) {
 
   function ecouterCarte(actif) {
     if (ecouteCarte) { map.off('click', ecouteCarte); ecouteCarte = null; }
-    map.getCanvas().style.cursor = actif ? 'crosshair' : '';
+    if (conteneurCarte) {
+      conteneurCarte.removeEventListener('mousemove', surSouris);
+      conteneurCarte.removeEventListener('mouseleave', surSortie);
+    }
+    reticule.style.display = 'none';
+    map.getCanvas().style.cursor = actif ? 'none' : '';
     if (!actif) return;
+    // Le curseur de la carte laisse la place au réticule (plus fin, visible sur tous les fonds).
+    if (conteneurCarte) {
+      conteneurCarte.addEventListener('mousemove', surSouris);
+      conteneurCarte.addEventListener('mouseleave', surSortie);
+    }
     ecouteCarte = (e) => {
       if (e.originalEvent && e.originalEvent.stopPropagation) e.originalEvent.stopPropagation();
       if (seance.poserSurCarte(e.lngLat.lng, e.lngLat.lat)) rendre();
@@ -191,11 +426,14 @@ export function ouvrirCalage(o) {
     map.on('click', ecouteCarte);
   }
 
-  function rendre() {
+  // ---------------------------------------------------------------- rendu
+
+  function rendre({ garderEcoute = false, garderReperes = false } = {}) {
     if (ferme) return;
     const v = seance.vue();
     consigne.textContent = v.message;
     consigne.dataset.attente = v.attente;
+    zoneImage.classList.toggle('carte', v.attente === 'carte');
     liste.replaceChildren(...v.points.map((p) => {
       const fort = p.ecartMetres != null && v.calage && v.calage.echelle > 0 && p.ecartMetres / v.calage.echelle > 10;
       const enLigne = el(doc, 'li', { class: 'cal-pt' }, [
@@ -219,20 +457,26 @@ export function ouvrirCalage(o) {
       bilan.dataset.qualite = v.erreur ? 'mauvais' : '';
     }
     poser.disabled = !v.peutPoser;
-    dessinerReperes();
+    // Pendant qu'on glisse un repère, on ne le recrée pas : il perdrait la prise du pointeur.
+    if (!garderReperes) dessinerReperes();
     dessinerMarqueursCarte();
     apercu(v);
-    ecouterCarte(v.attente === 'carte');
+    if (!garderEcoute) ecouterCarte(v.attente === 'carte');
   }
 
   function fermer() {
     if (ferme) return;
     ferme = true;
     ecouterCarte(false);
+    map.off('pitchend', remettreAPlat);
     marqueurs.forEach((m) => m.remove());
     if (map.getLayer(ID_APERCU)) map.removeLayer(ID_APERCU);
     if (map.getSource(ID_APERCU)) map.removeSource(ID_APERCU);
-    if (margeAvant) map.easeTo({ padding: margeAvant, duration: 300 });
+    if (avant2D.padding) map.easeTo({ padding: avant2D.padding, duration: 300 });
+    if (avant2D.rotation && map.dragRotate) map.dragRotate.enable();
+    if (avant2D.touch && map.touchZoomRotate && map.touchZoomRotate.enableRotation) map.touchZoomRotate.enableRotation();
+    reticule.remove();
+    loupe.remove();
     racine.remove();
     style.remove();
     doc.removeEventListener('keydown', surTouche);
@@ -245,17 +489,12 @@ export function ouvrirCalage(o) {
     if (o.surAnnuler) o.surAnnuler();
   }
 
-  img.addEventListener('click', (e) => {
-    const r = img.getBoundingClientRect();
-    if (!(r.width > 0 && r.height > 0)) return;
-    const px = ((e.clientX - r.left) / r.width) * image.largeur;
-    const py = ((e.clientY - r.top) / r.height) * image.hauteur;
-    if (seance.poserSurImage(px, py)) rendre();
-  });
-  zoomPlus.addEventListener('click', () => { zoomImage = Math.min(6, zoomImage * 1.5); dimensionnerImage(); });
-  zoomMoins.addEventListener('click', () => { zoomImage = Math.max(0.5, zoomImage / 1.5); dimensionnerImage(); });
+  zoomPlus.addEventListener('click', () => zoomer(1.4));
+  zoomMoins.addEventListener('click', () => zoomer(1 / 1.4));
+  ajuster.addEventListener('click', ajusterVue);
   choixModele.addEventListener('change', () => { seance.changerModele(choixModele.value); rendre(); });
-  curseur.addEventListener('input', () => { opacite = Number(curseur.value) / 100; rendre(); });
+  curseur.addEventListener('input', () => { opacite = Number(curseur.value) / 100; rendre({ garderEcoute: true }); });
+  curseur.addEventListener('dblclick', () => { opacite = 0.8; curseur.value = '80'; rendre({ garderEcoute: true }); });
   champNom.addEventListener('input', () => { nom = champNom.value; });
   annuler.addEventListener('click', () => { fermer(); if (o.surAnnuler) o.surAnnuler(); });
   poser.addEventListener('click', () => {
@@ -268,16 +507,11 @@ export function ouvrirCalage(o) {
     o.surPoser(r.couche);
   });
   doc.addEventListener('keydown', surTouche);
-  img.addEventListener('load', dimensionnerImage);
-
-  // Un plan se cale vu d'en haut : sous 55° d'inclinaison, les repères se placent de travers.
-  if (typeof map.getPitch === 'function' && map.getPitch() > 0) map.easeTo({ pitch: 0, duration: 300 });
-  // Le panneau recouvre la gauche de la carte : on décale la zone utile pour que ce qu'on vise reste visible.
-  const margeAvant = typeof map.getPadding === 'function' ? map.getPadding() : null;
-  const largeFenetre = (doc.defaultView && doc.defaultView.innerWidth) || 1024;
-  if (margeAvant && largeFenetre > 600) map.easeTo({ padding: { ...margeAvant, left: Math.min(racine.offsetWidth + 24, largeFenetre * 0.6) }, duration: 300 });
+  const surChargement = () => { ajusterVue(); dessinerReperes(); };
+  img.addEventListener('load', surChargement);
 
   rendre();
-  if (img.complete) dimensionnerImage();
+  if (img.complete && img.naturalWidth) surChargement();
+  else ajusterVue();
   return { fermer, seance };
 }

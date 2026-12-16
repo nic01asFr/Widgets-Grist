@@ -73,6 +73,27 @@ describe('SeanceCalage — le geste', () => {
   });
 });
 
+describe('SeanceCalage — déplacer un repère posé', () => {
+  it("le déplacement sur l'image recalcule le calage et reste dans l'image", () => {
+    const s = new SeanceCalage({ largeur: L, hauteur: H });
+    poser(s, 100, 100); poser(s, 900, 800); poser(s, 200, 900);
+    assert.equal(s.vue().qualite, 'bon');
+    assert.equal(s.deplacerSurImage(2, 260, 900), true);
+    assert.equal(s.vue().qualite, 'mauvais');
+    s.deplacerSurImage(2, 99999, -50);
+    assert.deepEqual([s.points[2].px, s.points[2].py], [L, 0]);
+  });
+  it('le déplacement sur la carte et les indices inconnus', () => {
+    const s = new SeanceCalage({ largeur: L, hauteur: H });
+    poser(s, 100, 100);
+    assert.equal(s.deplacerSurCarte(0, 5.4, 43.3), true);
+    assert.equal(s.points[0].lon, 5.4);
+    assert.equal(s.deplacerSurCarte(3, 5.4, 43.3), false);
+    assert.equal(s.deplacerSurImage(-1, 1, 1), false);
+    assert.equal(s.deplacerSurCarte(0, NaN, 43.3), false);
+  });
+});
+
 describe('SeanceCalage — la vue', () => {
   it('guide pas à pas et ne calcule rien avant le minimum de repères', () => {
     const s = new SeanceCalage({ largeur: L, hauteur: H });

@@ -60,6 +60,24 @@ export class SeanceCalage {
     return true;
   }
 
+  /** Déplace le repère d'une paire sur l'image (glisser un repère). */
+  deplacerSurImage(indice, px, py) {
+    if (!Number.isInteger(indice) || indice < 0 || indice >= this.points.length) return false;
+    if (!(Number.isFinite(px) && Number.isFinite(py))) return false;
+    this.points[indice].px = Math.max(0, Math.min(this.largeur, px));
+    this.points[indice].py = Math.max(0, Math.min(this.hauteur, py));
+    return true;
+  }
+
+  /** Déplace le vis-à-vis d'une paire sur la carte (glisser un marqueur). */
+  deplacerSurCarte(indice, lon, lat) {
+    if (!Number.isInteger(indice) || indice < 0 || indice >= this.points.length) return false;
+    if (!(Number.isFinite(lon) && Number.isFinite(lat))) return false;
+    this.points[indice].lon = lon;
+    this.points[indice].lat = lat;
+    return true;
+  }
+
   changerModele(modele) {
     if (modele !== 'similitude' && modele !== 'affine') return false;
     this.modele = modele;

@@ -11,6 +11,7 @@
  * symbologie, édition), elle est déjà écartée comme les fonds de tuiles.
  */
 import { caler, MODELES } from './calage-image.js?v=20261216a';
+import { normaliser, DEFAUT } from './raster-reglages.js?v=20261216a';
 
 export const VERSION = '0.1.0';
 
@@ -64,6 +65,7 @@ function idDepuisNom(nom) {
  * @param {Array}  d.points     points de correspondance { px, py, lon, lat }
  * @param {'similitude'|'affine'} [d.modele]
  * @param {number} [d.opacite]  0 à 1
+ * @param {object} [d.reglages] réglages d'affichage (lib/raster-reglages.js) ; l'opacité donnée plus haut prime
  * @param {string} [d.id]
  * @returns {{ok:true, couche:object, calage:object}|{ok:false, raison:string, message:string}}
  */
@@ -74,7 +76,8 @@ export function coucheImageCalee(d) {
   const calage = caler(d.points, { largeur: d.largeur, hauteur: d.hauteur, modele: d.modele });
   if (!calage.ok) return calage;
   const id = d.id && ID_RE.test(d.id) ? d.id : idDepuisNom(d.nom);
-  const opacite = Number.isFinite(d.opacite) ? Math.max(0, Math.min(1, d.opacite)) : 0.8;
+  const reglages = normaliser({ ...(d.reglages || {}), ...(Number.isFinite(d.opacite) ? { opacite: d.opacite } : {}) }, DEFAUT);
+  const opacite = reglages.opacite;
   const couche = {
     id,
     name: d.nom || 'Image calée',
@@ -83,6 +86,7 @@ export function coucheImageCalee(d) {
     controls: [],
     visible: true,
     opacity: opacite,
+    rasterReglages: reglages,
     _raster: true,
     _imageCalee: {
       url: d.url,
@@ -93,6 +97,9 @@ export function coucheImageCalee(d) {
       coins: calage.coins,
       rmse: calage.rmse,
       pire: calage.pire,
+      echelle: calage.echelle,
+      rotation: calage.rotation,
+      residus: calage.residus.map((r) => r.metres),
     },
     _bboxDeclaree: empriseDesCoins(calage.coins),
     _nFeaturesDeclare: null,
@@ -105,7 +112,8 @@ export function coucheImageCalee(d) {
 export function sourceImage(couche) {
   const i = couche?._imageCalee;
   if (!i || !coinsValides(i.coins) || !urlImageValide(i.url)) return null;
-  return { type: 'image', url: i.url, coordinates: i.coins };
+  // `urlAffichee` : l'image retraitée (papier transparent), recalculée à l'ouverture, jamais enregistrée.
+  return { type: 'image', url: i.urlAffichee || i.url, coordinates: i.coins };
 }
 
 /** Ce qu'on garde de la couche dans le projet. */
@@ -117,6 +125,7 @@ export function serialiserImage(couche) {
     nom: couche.name,
     visible: couche.visible !== false,
     opacite: Number.isFinite(couche.opacity) ? couche.opacity : 0.8,
+    reglages: normaliser({ ...(couche.rasterReglages || {}), opacite: couche.opacity }, DEFAUT),
     url: i.url,
     largeur: i.largeur,
     hauteur: i.hauteur,
@@ -133,7 +142,7 @@ export function restaurerImage(obj) {
   if (!obj || typeof obj !== 'object') return { ok: false, raison: 'absent', message: 'Rien à restaurer.' };
   const r = coucheImageCalee({
     id: obj.id, nom: obj.nom, url: obj.url, largeur: obj.largeur, hauteur: obj.hauteur,
-    points: obj.points, modele: MODELES.includes(obj.modele) ? obj.modele : 'similitude', opacite: obj.opacite,
+    points: obj.points, modele: MODELES.includes(obj.modele) ? obj.modele : 'similitude', opacite: obj.opacite, reglages: obj.reglages,
   });
   if (r.ok && obj.visible === false) r.couche.visible = false;
   return r;

@@ -4115,6 +4115,8 @@ function addRasterLayerToMap(layer) {
             id: layer.id, type: 'raster', source: layer.id,
             paint: { 'raster-opacity': Number.isFinite(layer.opacity) ? layer.opacity : 0.8, 'raster-fade-duration': 0 },
         }, layer));
+        appliquerReglagesRaster(layer);
+        if (layer.rasterReglages?.papier?.actif) appliquerPapier(layer, false);
         return true;
     }
     map.addSource(layer.id, {
@@ -6219,7 +6221,7 @@ function renderLayersPanel(mode) {
                     <span class="layer-swatch" style="background:${fondPastilleCouche(l)}"></span>
                     <div class="layer-info">
                         <div class="layer-name" title="${escapeHtml(l.name)}">${echapper(l.name)}</div>
-                        <div class="layer-meta">${l._imageCalee ? `<span title="Image calée sur ${l._imageCalee.points.length} repères${l._imageCalee.points.length > (l._imageCalee.modele === 'affine' ? 3 : 2) ? ' · écart moyen ' + Math.round(l._imageCalee.rmse * 10) / 10 + ' m' : ' · écart non jugeable'}">image · ${l._imageCalee.points.length > (l._imageCalee.modele === 'affine' ? 3 : 2) ? 'écart ' + Math.round(l._imageCalee.rmse) + ' m' : 'à vérifier'}</span>` : `<span>${formatLayerCount(l)} obj.</span>`}${is3D ? '<span class="badge3d">3D</span>' : ''}${linked
+                        <div class="layer-meta">${l._imageCalee ? etiquetteImageCalee(l) : `<span>${formatLayerCount(l)} obj.</span>`}${is3D ? '<span class="badge3d">3D</span>' : ''}${linked
                             ? '<span class="badge-saved" title="Objets liés aux lignes de ' + (l.sourceTable || 'la table') + ' — modifiables un par un">' + icLigne(IC.lien, 11) + ' table</span>'
                             : (l.gristId ? '<span class="badge-copie" title="Géométries copiées dans le document — pas de ligne par objet, donc pas de fiche modifiable">copie</span>' : '')}</div>
                     </div>
@@ -9514,6 +9516,8 @@ function renderInspector() {
     if (CONFIG.viewMode) { closeInspectorPanel(); return; }
     if ((STATE.currentModule === 'symbo' || STATE.currentModule === 'couches') && STATE.selectedLayer) {
         const layer = STATE.layers.find((l) => l.id === STATE.selectedLayer);
+        // Une image ou un fond de tuiles n'a ni couleur à graduer ni étiquette : son panneau est celui du raster.
+        if (layer && layer._raster && renderRasterInspector(layer)) { openInspectorPanel(); return; }
         if (layer) { renderSymbologyInspector(layer); openInspectorPanel(); return; }
     }
     closeInspectorPanel();
@@ -9658,6 +9662,137 @@ function renderSymbologyInspector(layer) {
         <button class="btn btn-soft" style="flex:1" onclick="A.resetSymbology('${layer.id}')">Réinitialiser</button>
         <button class="btn btn-primary" style="flex:2" onclick="A.saveLayer('${layer.id}')"
             title="Couleurs, tailles, modèle 3D et étiquettes de la couche — pas ses objets">Enregistrer l’apparence</button>`;
+}
+
+// ============================================================
+// PANNEAU RASTER — image calée et fond de tuiles : opacité, couleurs, rendu, papier transparent, calage
+// (lib/raster-reglages.js). Ni couleur à graduer ni étiquette : le panneau de symbologie ne s'y applique pas.
+// ============================================================
+let _rasterOnglet = 'Affichage';
+const fmtFr = (n, d = 1) => (Number.isFinite(n) ? n.toFixed(d).replace('.', ',') : '—');
+function reglagesRaster(layer) {
+    const R = _rasterReglagesModule;
+    const base = layer._imageCalee ? R.DEFAUT : { ...R.DEFAUT, opacite: 1 };
+    if (!layer.rasterReglages) layer.rasterReglages = R.normaliser({ opacite: Number.isFinite(layer.opacity) ? layer.opacity : base.opacite }, base);
+    return { R, base, r: layer.rasterReglages };
+}
+/** Pose les réglages sur la carte. */
+function appliquerReglagesRaster(layer) {
+    if (!map || !_rasterReglagesModule || !map.getLayer(layer.id)) return;
+    const { R, r } = reglagesRaster(layer);
+    layer.opacity = r.opacite;
+    for (const [k, v] of Object.entries(R.peintureRaster(r))) { try { map.setPaintProperty(layer.id, k, v); } catch (_) { /* propriété que cette version de la carte ne connaît pas */ } }
+}
+/** Le papier du scan rendu transparent : l'image retraitée remplace la source, l'original reste gardé. */
+let _papierMinuterie = null;
+function appliquerPapier(layer, differe) {
+    clearTimeout(_papierMinuterie);
+    const faire = async () => {
+        const i = layer._imageCalee; const src = map && map.getSource(layer.id);
+        if (!i || !src || typeof src.updateImage !== 'function') return;
+        const { r, R } = reglagesRaster(layer);
+        if (!r.papier.actif) { delete i.urlAffichee; src.updateImage({ url: i.url, coordinates: i.coins }); return; }
+        try {
+            const img = await new Promise((ok, ko) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => ko(new Error('image illisible')); e.src = i.url; });
+            const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+            const px = g.getImageData(0, 0, c.width, c.height);
+            const couleur = r.papier.couleur || R.couleurDuPapier(px.data, c.width, c.height);
+            if (!r.papier.couleur && couleur) { r.papier.couleur = couleur; }
+            R.rendrePapierTransparent(px.data, couleur, r.papier.tolerance);
+            g.putImageData(px, 0, 0);
+            i.urlAffichee = c.toDataURL('image/png');
+            src.updateImage({ url: i.urlAffichee, coordinates: i.coins });
+            if (STATE.selectedLayer === layer.id) renderInspector();
+        } catch (e) { showToast('Papier transparent : ' + (e && e.message ? e.message : e), 'warning'); }
+    };
+    if (differe) _papierMinuterie = setTimeout(faire, 140); else faire();
+}
+function curseurRaster(layer, lbl, cle, valeur, min, max, pas, affiche, aide) {
+    return `<div class="slider-head"><span class="lbl">${lbl}${aide ? infoBulle(aide) : ''}</span><span class="val">${affiche(valeur)}</span></div>
+        <input type="range" class="rng acc" min="${min}" max="${max}" step="${pas}" value="${valeur}" aria-label="${lbl}" title="Double-clic : valeur d’origine"
+            oninput="A.rasterReglage('${layer.id}','${cle}',this.value,this)" ondblclick="A.rasterDefaut('${layer.id}','${cle}')">`;
+}
+/** @returns {boolean} faux si le module des réglages n'est pas encore là (il se charge, le panneau se redessine). */
+function renderRasterInspector(layer) {
+    if (!_rasterReglagesModule) {
+        chargerModuleImage().then(() => { if (STATE.selectedLayer === layer.id) renderInspector(); }).catch(() => {});
+        return false;
+    }
+    const { R, base, r } = reglagesRaster(layer);
+    const image = !!layer._imageCalee;
+    const onglets = image ? ['Affichage', 'Calage'] : ['Affichage', 'Source'];
+    if (!onglets.includes(_rasterOnglet)) _rasterOnglet = 'Affichage';
+    const i = layer._imageCalee;
+    const sous = image
+        ? `${i.largeur} × ${i.hauteur} px · ${fmtFr(i.echelle, 2)} m/px · rotation ${Math.round(-i.rotation)}°`
+        : `tuiles distantes · zoom ${Number.isFinite(layer._zoom?.minzoom) ? layer._zoom.minzoom : 0} à ${Number.isFinite(layer._zoom?.maxzoom) ? layer._zoom.maxzoom : 19}`;
+    $('insp-head').innerHTML = `
+        <div class="insp-eyebrow"><span class="layer-swatch" style="background:var(--hairline-strong)"></span>${image ? 'Image calée' : 'Fond de tuiles'}</div>
+        <div class="insp-title">${echapper(layer.name)}</div>
+        <div class="insp-sub">${echapper(sous)}</div>`;
+    $('insp-tabs').innerHTML = onglets.map((t) => `<button class="insp-tab ${_rasterOnglet === t ? 'active' : ''}" onclick="A.rasterOnglet('${t}')">${t}</button>`).join('');
+    const body = $('insp-body');
+    const pct = (v) => Math.round(v * 100);
+    const aff = (v) => (v > 0 ? '+' : '') + v + ' %';
+    if (_rasterOnglet === 'Affichage') {
+        body.innerHTML = `
+            <div class="section">
+                ${curseurRaster(layer, 'Opacité', 'opacite', pct(r.opacite), 0, 100, 1, (v) => v + ' %', image ? 'Baissez-la pour voir la carte à travers le plan.' : '')}
+            </div>
+            <div class="section">
+                <div class="section-title">Couleurs</div>
+                ${curseurRaster(layer, 'Luminosité', 'luminosite', pct(r.luminosite), -100, 100, 1, aff)}
+                <div style="height:10px"></div>
+                ${curseurRaster(layer, 'Contraste', 'contraste', pct(r.contraste), -100, 100, 1, aff)}
+                <div style="height:10px"></div>
+                ${curseurRaster(layer, 'Saturation', 'saturation', pct(r.saturation), -100, 100, 1, aff, 'À −100 %, l’image passe en niveaux de gris.')}
+                <div style="height:10px"></div>
+                ${curseurRaster(layer, 'Teinte', 'teinte', r.teinte, 0, 360, 1, (v) => v + '°')}
+            </div>
+            <div class="section">
+                <div class="section-title">Rendu${infoBulle('« Pixels nets » garde les pixels carrés quand on zoome, utile pour une grille ou un raster classé. « Lissé » les fond entre eux.')}</div>
+                <div class="seg">
+                    <button class="${r.pixelsNets ? '' : 'active'}" onclick="A.rasterBasculer('${layer.id}','pixelsNets',false)">Lissé</button>
+                    <button class="${r.pixelsNets ? 'active' : ''}" onclick="A.rasterBasculer('${layer.id}','pixelsNets',true)">Pixels nets</button>
+                </div>
+            </div>
+            ${image ? `<div class="section">
+                <div class="section-title">Papier du scan${infoBulle('Un plan scanné a un fond de papier qui masque la carte. Rendu transparent, seuls les traits restent.')}</div>
+                <div class="toggle-row"><span class="tlabel">Rendre le papier transparent</span>
+                    <div class="toggle ${r.papier.actif ? 'on' : ''}" onclick="A.rasterBasculer('${layer.id}','papier',${!r.papier.actif})" role="switch" tabindex="0" aria-checked="${r.papier.actif}" aria-label="Rendre le papier transparent"></div></div>
+                ${r.papier.actif ? `
+                    <div class="slider-head" style="margin-top:6px"><span class="lbl">Couleur du papier</span><span class="val"><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--hairline-strong);background:${r.papier.couleur ? `rgb(${r.papier.couleur.join(',')})` : 'transparent'}"></span></span></div>
+                    <div style="height:8px"></div>
+                    ${curseurRaster(layer, 'Tolérance', 'tolerance', r.papier.tolerance, 0, 60, 1, (v) => v + ' %', 'Plus elle est haute, plus de gris clair part avec le papier.')}` : ''}
+            </div>` : ''}`;
+    } else if (_rasterOnglet === 'Calage') {
+        const requis = i.modele === 'affine' ? 3 : 2;
+        const juge = i.points.length > requis;
+        body.innerHTML = `
+            <div class="section">
+                <div class="section-title">Écart du calage</div>
+                <p class="h" style="margin:0 0 8px">${juge ? `Écart moyen ${fmtFr(i.rmse)} m, au pire ${fmtFr(i.pire)} m (${fmtFr(i.pire / i.echelle, 0)} px de l’image).` : 'Avec le minimum de repères, l’écart est nul par construction : posez un repère de plus pour le vérifier.'}</p>
+                <ul class="cal-liste" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+                    ${i.points.map((p, k) => `<li style="display:flex;gap:8px;align-items:baseline"><span class="badge" style="min-width:18px;text-align:center">${k + 1}</span><span style="flex:1;font-variant-numeric:tabular-nums">écart ${fmtFr(i.residus?.[k])} m</span></li>`).join('')}
+                </ul>
+            </div>
+            <div class="section">
+                <div class="section-title">Type de calage</div>
+                <p class="h" style="margin:0">${i.modele === 'affine' ? 'Scan déformé : l’image peut être étirée.' : 'Plan à l’échelle : l’image est tournée et mise à l’échelle, sans déformation.'}</p>
+            </div>`;
+    } else {
+        body.innerHTML = `
+            <div class="section">
+                <div class="section-title">Adresse des tuiles</div>
+                <p class="h" style="margin:0;word-break:break-all">${echapper((layer._tiles || []).join('\n') || 'inconnue')}</p>
+            </div>
+            ${layer._attribution ? `<div class="section"><div class="section-title">Crédits</div><p class="h" style="margin:0">${echapper(String(layer._attribution).replace(/<[^>]+>/g, ''))}</p></div>` : ''}`;
+    }
+    $('insp-foot').innerHTML = `
+        <button class="btn btn-soft" style="flex:1" ${R.modifie(r, base) ? '' : 'disabled'} onclick="A.rasterReinit('${layer.id}')">Réinitialiser</button>
+        ${image ? `<button class="btn btn-primary" style="flex:2" onclick="A.rasterRecaler('${layer.id}')">Recaler l’image…</button>` : `<button class="btn btn-soft" style="flex:2" onclick="A.zoomLayer('${layer.id}', event)">Zoomer sur la couche</button>`}`;
+    return true;
 }
 
 /** Ce que le sélecteur annonce d'un champ : une référence n'est pas un nombre. */
@@ -13462,9 +13597,18 @@ async function processFile(file) {
 // IMAGE CALEE — plan de batiment, carte ancienne : posee par ses quatre coins
 // (lib/couche-image.js), calee sur des reperes (lib/calage-panneau.js)
 // ============================================================
+/** La mention d'une image calée dans la liste des couches : courte (la ligne est étroite), le détail au survol. */
+function etiquetteImageCalee(l) {
+    const i = l._imageCalee;
+    const juge = i.points.length > (i.modele === 'affine' ? 3 : 2);
+    const detail = `Image calée sur ${i.points.length} repères` + (juge ? ` · écart moyen ${Math.round(i.rmse * 10) / 10} m, au pire ${Math.round(i.pire * 10) / 10} m` : ' · écart non jugeable');
+    return `<span title="${echapper(detail)}">image · ${juge ? '±' + Math.round(i.rmse) + ' m' : 'à vérifier'}</span>`;
+}
 let _coucheImageModule = null;
+let _rasterReglagesModule = null;
 async function chargerModuleImage() {
     if (!_coucheImageModule) _coucheImageModule = await import('./lib/couche-image.js?v=20261216a');
+    if (!_rasterReglagesModule) _rasterReglagesModule = await import('./lib/raster-reglages.js?v=20261216a');
     return _coucheImageModule;
 }
 /** Lit l'image, la reduit si elle est trop grande, la rend en donnee integree avec sa taille. */
@@ -13528,7 +13672,13 @@ async function recalerImage(id) {
     ouvrirCalage({
         map, maplibregl, image: { url: i.url, largeur: i.largeur, hauteur: i.hauteur, nom: l.name },
         points: i.points, modele: i.modele, opacite: l.opacity,
-        surPoser: (couche) => { couche.id = l.id; couche.visible = etait !== false; poserCoucheImage(couche, l.id); },
+        surPoser: (couche) => {
+            couche.id = l.id; couche.visible = etait !== false;
+            // Le recalage change la position, pas l'affichage réglé : couleurs, papier et rendu sont gardés.
+            if (_rasterReglagesModule) couche.rasterReglages = _rasterReglagesModule.normaliser({ ...(l.rasterReglages || {}), opacite: couche.opacity }, _rasterReglagesModule.DEFAUT);
+            poserCoucheImage(couche, l.id);
+            if (STATE.selectedLayer === l.id) renderInspector();
+        },
         surAnnuler: () => { if (map.getLayer(l.id)) map.setLayoutProperty(l.id, 'visibility', etait === false ? 'none' : 'visible'); },
     });
 }
@@ -18139,6 +18289,50 @@ const A = {
     },
     /** Les actions rares d'une couche : rafraîchir depuis sa table, supprimer. */
     ouvrirImageACaler() { ouvrirImageACaler(); },
+    rasterOnglet(t) { _rasterOnglet = t; renderInspector(); },
+    rasterReglage(id, cle, brut, el) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { r, base, R } = reglagesRaster(layer);
+        const v = Number(brut);
+        if (cle === 'tolerance') r.papier.tolerance = v;
+        else r[cle] = (cle === 'teinte') ? v : v / 100;
+        layer.rasterReglages = R.normaliser(r, base);
+        const lectures = { teinte: (x) => x + '°', tolerance: (x) => x + ' %', opacite: (x) => x + ' %' };
+        const tete = el && el.previousElementSibling && el.previousElementSibling.querySelector('.val');
+        if (tete) tete.textContent = (lectures[cle] || ((x) => (x > 0 ? '+' : '') + x + ' %'))(v);
+        appliquerReglagesRaster(layer);
+        if (cle === 'tolerance') appliquerPapier(layer, true);
+        markDirty();
+    },
+    /** Double-clic sur un curseur : ce réglage seul retrouve sa valeur d'origine. */
+    rasterDefaut(id, cle) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { r, base, R } = reglagesRaster(layer);
+        if (cle === 'tolerance') r.papier.tolerance = R.DEFAUT.papier.tolerance;
+        else r[cle] = cle === 'opacite' ? base.opacite : 0;
+        layer.rasterReglages = R.normaliser(r, base);
+        appliquerReglagesRaster(layer);
+        if (cle === 'tolerance') appliquerPapier(layer, true);
+        markDirty(); renderInspector();
+    },
+    rasterBasculer(id, cle, valeur) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { r, base, R } = reglagesRaster(layer);
+        if (cle === 'papier') r.papier.actif = !!valeur; else r[cle] = !!valeur;
+        layer.rasterReglages = R.normaliser(r, base);
+        appliquerReglagesRaster(layer);
+        if (cle === 'papier') appliquerPapier(layer, false);
+        markDirty(); renderInspector();
+    },
+    rasterReinit(id) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { base, R } = reglagesRaster(layer);
+        layer.rasterReglages = R.normaliser({}, base);
+        appliquerReglagesRaster(layer);
+        if (layer._imageCalee) appliquerPapier(layer, false);
+        markDirty(); renderInspector();
+    },
+    rasterRecaler(id) { recalerImage(id); },
     menuCouche(id, e) {
         e?.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id);
