@@ -154,6 +154,7 @@ export const PALETTE = Object.freeze([
   { texte: 'Soleil', va: 'module soleil' },
   { texte: 'Vue & rendu', va: 'module vues' },
   { texte: 'Importer un fichier', va: 'module couches › Fichier' },
+  { texte: 'Caler une image (plan, carte ancienne)', va: 'module couches › Image à caler' },
   { texte: 'Télécharger le projet (.json)', va: 'btn-save' },
   { texte: 'Exporter… (GeoJSON, CSV, KML, GPX, image)', va: 'btn-export' },
   { texte: 'Ouvrir un projet ou un GeoJSON', va: 'btn-load' },

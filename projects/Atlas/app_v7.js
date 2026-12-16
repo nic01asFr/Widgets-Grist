@@ -4106,6 +4106,17 @@ function removeLayerGfx(layer) {
 function addRasterLayerToMap(layer) {
     removeLayerGfx(layer);
     if (map.getSource(layer.id)) map.removeSource(layer.id);
+    if (layer._imageCalee) {
+        // Image posée par ses quatre coins (lib/couche-image.js) : une source `image`, pas de tuiles.
+        const src = _coucheImageModule.sourceImage(layer);
+        if (!src) return false;
+        map.addSource(layer.id, src);
+        map.addLayer(poserBornesZoom({
+            id: layer.id, type: 'raster', source: layer.id,
+            paint: { 'raster-opacity': Number.isFinite(layer.opacity) ? layer.opacity : 0.8, 'raster-fade-duration': 0 },
+        }, layer));
+        return true;
+    }
     map.addSource(layer.id, {
         type: 'raster',
         tiles: layer._tiles,
@@ -6155,6 +6166,7 @@ function availableTablesSection() {
             <div class="actions-grille">
                 ${CONFIG.grist.ready && canWrite(CONFIG.viewMode) ? `<button class="btn btn-soft" onclick="A.openNouvelleCouche()" title="Créer une couche vide, portée par une nouvelle table Grist">${icTrait(IC.plus)} Nouvelle</button>` : ''}
                 <button class="btn btn-soft" onclick="document.getElementById('file-input').click()" title="Ouvrir un fichier GeoJSON">${icTrait(IC.fichier)} Fichier</button>
+                <button class="btn btn-soft" onclick="A.ouvrirImageACaler()" title="Poser un plan ou une image sur la carte et la caler sur des repères">${icTrait(IC.cible)} Image à caler</button>
                 ${boutonsSourcesImport((n) => icTrait(IC[n]), echapper)}
                 ${CONFIG.grist.ready ? `<button class="btn btn-soft" onclick="A.openLinkTable()" title="Lier une autre table du document">${icTrait(IC.lien)} Autre table…</button>` : ''}
             </div>
@@ -6207,7 +6219,7 @@ function renderLayersPanel(mode) {
                     <span class="layer-swatch" style="background:${fondPastilleCouche(l)}"></span>
                     <div class="layer-info">
                         <div class="layer-name" title="${escapeHtml(l.name)}">${echapper(l.name)}</div>
-                        <div class="layer-meta"><span>${formatLayerCount(l)} obj.</span>${is3D ? '<span class="badge3d">3D</span>' : ''}${linked
+                        <div class="layer-meta">${l._imageCalee ? `<span title="Image calée sur ${l._imageCalee.points.length} repères${l._imageCalee.points.length > (l._imageCalee.modele === 'affine' ? 3 : 2) ? ' · écart moyen ' + Math.round(l._imageCalee.rmse * 10) / 10 + ' m' : ' · écart non jugeable'}">image · ${l._imageCalee.points.length > (l._imageCalee.modele === 'affine' ? 3 : 2) ? 'écart ' + Math.round(l._imageCalee.rmse) + ' m' : 'à vérifier'}</span>` : `<span>${formatLayerCount(l)} obj.</span>`}${is3D ? '<span class="badge3d">3D</span>' : ''}${linked
                             ? '<span class="badge-saved" title="Objets liés aux lignes de ' + (l.sourceTable || 'la table') + ' — modifiables un par un">' + icLigne(IC.lien, 11) + ' table</span>'
                             : (l.gristId ? '<span class="badge-copie" title="Géométries copiées dans le document — pas de ligne par objet, donc pas de fiche modifiable">copie</span>' : '')}</div>
                     </div>
@@ -6270,10 +6282,12 @@ function ouvrirMenuActions(ancre, titre, items, choisir) {
 function ouvrirMenuCouche(layer, ancre) {
     const items = [];
     if (isLinkedTableLayer(layer)) items.push({ id: 'rafraichir', nom: 'Rafraîchir depuis la table', ic: 'rafraichir' });
+    if (layer._imageCalee) items.push({ id: 'recaler', nom: 'Recaler l’image', ic: 'cible' });
     items.push({ id: 'supprimer', nom: 'Supprimer la couche', ic: 'corbeille', danger: true });
     ouvrirMenuActions(ancre, 'Actions pour ' + layer.name, items, (id) => {
         const evenement = { stopPropagation() {} };
-        if (id === 'rafraichir') A.refreshLayer(layer.id, evenement);
+        if (id === 'recaler') recalerImage(layer.id);
+        else if (id === 'rafraichir') A.refreshLayer(layer.id, evenement);
         else A.deleteLayer(layer.id, evenement);
     });
 }
@@ -13432,6 +13446,7 @@ function importerCouches(res) {
 }
 
 async function processFile(file) {
+    if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) { ouvrirImageACaler(file); return; }
     showLoading('Lecture du fichier…');
     try {
         const d = await decisionFichier(file.name, await file.text());
@@ -13441,6 +13456,81 @@ async function processFile(file) {
         const n = ajouterCoucheGeoJSON(file.name.replace(/\.[^.]+$/, ''), d.obj);
         if (n) showToast(`${n} élément${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''}`, 'success');
     } catch (e) { hideLoading(); showToast('Fichier illisible : ' + e.message, 'error'); }
+}
+
+// ============================================================
+// IMAGE CALEE — plan de batiment, carte ancienne : posee par ses quatre coins
+// (lib/couche-image.js), calee sur des reperes (lib/calage-panneau.js)
+// ============================================================
+let _coucheImageModule = null;
+async function chargerModuleImage() {
+    if (!_coucheImageModule) _coucheImageModule = await import('./lib/couche-image.js?v=20261216a');
+    return _coucheImageModule;
+}
+/** Lit l'image, la reduit si elle est trop grande, la rend en donnee integree avec sa taille. */
+async function lireImageACaler(file) {
+    const M = await chargerModuleImage();
+    const brut = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('lecture impossible')); r.readAsDataURL(file); });
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = brut; });
+    const t = M.tailleReduite(img.naturalWidth, img.naturalHeight);
+    if (!t && file.size > M.POIDS_MAX) throw new Error('image trop lourde (' + Math.round(file.size / 1048576) + ' Mo, maximum ' + Math.round(M.POIDS_MAX / 1048576) + ' Mo)');
+    if (!t) return { url: brut, largeur: img.naturalWidth, hauteur: img.naturalHeight };
+    const c = document.createElement('canvas');
+    c.width = t.largeur; c.height = t.hauteur;
+    c.getContext('2d').drawImage(img, 0, 0, t.largeur, t.hauteur);
+    return { url: c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.92), largeur: t.largeur, hauteur: t.hauteur, reduite: true };
+}
+function poserCoucheImage(couche, remplace) {
+    if (remplace) {
+        const i = STATE.layers.findIndex((l) => l.id === remplace);
+        if (i >= 0) { removeLayerGfx(STATE.layers[i]); STATE.layers.splice(i, 1, couche); }
+        else STATE.layers.push(couche);
+    } else {
+        // Un id deja pris (deuxieme image du meme nom) : on suffixe plutot que d'ecraser.
+        let n = 2; const base = couche.id;
+        while (STATE.layers.some((l) => l.id === couche.id)) couche.id = base + '-' + n++;
+        STATE.layers.splice(insertionIndex(STATE.layers, 'Polygon'), 0, couche);
+    }
+    addLayerToMap(couche);
+    updateRailBadge();
+    if (!remplace) fitToLayer(couche);
+    markDirty();
+    if (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo') renderLayersPanel(STATE.currentModule);
+    else openModule('couches');
+    showToast('Image posée · ' + couche.name, 'success');
+}
+async function ouvrirImageACaler(file) {
+    if (!file) {
+        const inp = $('image-input');
+        if (inp) { inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) ouvrirImageACaler(f); }; inp.click(); }
+        return;
+    }
+    showLoading('Lecture de l’image…');
+    try {
+        const img = await lireImageACaler(file);
+        hideLoading();
+        if (img.reduite) showToast('Image réduite à ' + img.largeur + ' × ' + img.hauteur + ' px pour rester légère', 'info');
+        const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=20261216a');
+        ouvrirCalage({
+            map, maplibregl, image: { url: img.url, largeur: img.largeur, hauteur: img.hauteur, nom: file.name.replace(/\.[^.]+$/, '') },
+            surPoser: (couche) => poserCoucheImage(couche, null),
+        });
+    } catch (e) { hideLoading(); showToast('Image non ouverte : ' + (e && e.message ? e.message : e), 'error'); }
+}
+async function recalerImage(id) {
+    const l = STATE.layers.find((x) => x.id === id);
+    if (!l || !l._imageCalee) return;
+    const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=20261216a');
+    const i = l._imageCalee;
+    const etait = l.visible;
+    // L'image actuelle est masquee pendant le recalage : l'apercu la remplace.
+    if (map.getLayer(l.id)) map.setLayoutProperty(l.id, 'visibility', 'none');
+    ouvrirCalage({
+        map, maplibregl, image: { url: i.url, largeur: i.largeur, hauteur: i.hauteur, nom: l.name },
+        points: i.points, modele: i.modele, opacite: l.opacity,
+        surPoser: (couche) => { couche.id = l.id; couche.visible = etait !== false; poserCoucheImage(couche, l.id); },
+        surAnnuler: () => { if (map.getLayer(l.id)) map.setLayoutProperty(l.id, 'visibility', etait === false ? 'none' : 'visible'); },
+    });
 }
 
 /**
@@ -15471,6 +15561,7 @@ async function ecrireLigneInventaire(layer) {
 
 async function saveLayerToGrist(layer, silent, { lancer = false } = {}) {
     if (!CONFIG.grist.ready) return false;
+    if (layer._imageCalee) return false;   // une image calée vit dans le projet, pas dans une table de couches (lot suivant : le document)
     // Pendant un récit, ce que la couche montre est l'état de l'étape, pas sa
     // configuration : l'écrire remplacerait les préférences par celles d'une
     // étape (fermer une sélection ou toucher un filtre suffisait). Relevé à
@@ -15531,7 +15622,9 @@ function buildProject() {
         settings: { ...STATE.settings, date: STATE.settings.date.toISOString() },
         // Une couche PostgreSQL en direct n'est JAMAIS dans le projet : ses entités sont celles de la base (droits et sécurité par ligne de la personne), elles ne se
         // déposent ni dans le fichier téléchargé ni dans la copie locale du navigateur (`atlas_autosave`). Elle revient par la liaison, et sa source reste la base.
-        layers: STATE.layers.filter((l) => !l._pgLive).map((l) => ({
+        // Les images calées se gardent à part : leurs points, pas des entités.
+        imagesCalees: STATE.layers.filter((l) => l._imageCalee).map((l) => _coucheImageModule.serialiserImage(l)),
+        layers: STATE.layers.filter((l) => !l._pgLive).filter((l) => !l._imageCalee).map((l) => ({
             id: l.id, name: l.name, color: l.color, visible: l.visible,
             geometryType: l.geometryType, source: l.source, geojson: l.geojson,
             style: l.style, _modelCat: l._modelCat, kind: l.kind,
@@ -15570,10 +15663,19 @@ async function restoreProject(p) {
         addLayerToMap(layer);
         if (layer.controls?.length) applyControls(layer);
     });
+    if (Array.isArray(p.imagesCalees) && p.imagesCalees.length) {
+        await chargerModuleImage();
+        for (const g of p.imagesCalees) {
+            const r = _coucheImageModule.restaurerImage(g);
+            if (!r.ok) { showToast('Image calée non remise : ' + r.message, 'warning'); continue; }
+            STATE.layers.push(r.couche);
+            addLayerToMap(r.couche);
+        }
+    }
     updateRailBadge(); Models3D.rebuildScene(); applyTerrain(); applyBuildingVisibility(); updateLighting();
     if (!CONFIG.viewMode) openModule('couches');
     else updateLegend();
-    showToast(`Projet chargé · ${p.layers?.length || 0} couches`, 'success');
+    showToast(`Projet chargé · ${(p.layers?.length || 0) + (p.imagesCalees?.length || 0)} couches`, 'success');
 }
 /**
  * « Ouvrir un projet » reconnaît ce qu'on lui donne (`lib/ouvrir-fichier.js`).
@@ -15816,6 +15918,7 @@ function buildCmdItems(q) {
         { label: 'Vue & rendu', kind: 'module', run: () => openModule('vues'), ic: icTrait(IC.cube) },
         ...entreesPaletteSources({ icone: (n) => icTrait(IC[n]), lancer: (src) => { openModule('couches'); A[src.ouvrir](); } }),
         { label: 'Importer un fichier', kind: 'action', run: () => $('file-input').click(), ic: icTrait(IC.fichier) },
+        { label: 'Caler une image (plan, carte ancienne)', kind: 'action', run: () => ouvrirImageACaler(), ic: icTrait(IC.cible) },
         { label: 'Télécharger le projet (.json)', kind: 'action', run: saveProject, ic: icTrait(IC.enregistrer) },
         { label: 'Exporter… (GeoJSON, CSV, KML, GPX, image)', kind: 'action', run: () => ouvrirMenuExport(), ic: icTrait(IC.exporter) },
         { label: 'Ouvrir un projet ou un GeoJSON', kind: 'action', run: loadProject, ic: icTrait(IC.dossier) },
@@ -18035,6 +18138,7 @@ const A = {
         }
     },
     /** Les actions rares d'une couche : rafraîchir depuis sa table, supprimer. */
+    ouvrirImageACaler() { ouvrirImageACaler(); },
     menuCouche(id, e) {
         e?.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id);
