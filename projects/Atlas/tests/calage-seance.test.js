@@ -172,3 +172,45 @@ describe('SeanceCalage — le jugement suit la taille du terrain', () => {
     assert.notEqual(v.qualite, 'mauvais');
   });
 });
+
+describe('SeanceCalage — prévision et repères provisoires', () => {
+  it("prévoit où tombe le repère d'image en attente, et signale un clic lointain", () => {
+    const s = new SeanceCalage({ largeur: L, hauteur: H });
+    poser(s, 100, 100); poser(s, 900, 800);
+    s.poserSurImage(500, 400);
+    const v = s.vue();
+    const [lon, lat] = carteDe(500, 400);
+    assert.ok(Math.abs(v.prevision.lon - lon) < 1e-7 && Math.abs(v.prevision.lat - lat) < 1e-7);
+    const bon = s.verifierSurCarte(lon, lat);
+    assert.equal(bon.grave, false);
+    assert.ok(bon.metres < 0.01);
+    const loin = s.verifierSurCarte(lon + 0.0006, lat); // environ 50 m
+    assert.equal(loin.grave, true);
+    s.annulerEnAttente();
+    assert.equal(s.verifierSurCarte(lon, lat), null);
+  });
+
+  it("un repère provisoire pèse peu : un vrai repère ne déplace presque pas l'image, et le déplacer le rend réel", () => {
+    const juste = new SeanceCalage({ largeur: L, hauteur: H });
+    poser(juste, 100, 100); poser(juste, 900, 800);
+    const pts = juste.points.map((p) => ({ ...p }));
+    const s = new SeanceCalage({ largeur: L, hauteur: H });
+    s.amorcer(pts);
+    assert.ok(s.vue().points.every((p) => p.provisoire));
+    // Un vrai repère décalé de 30 m : provisoires à poids faible ou à poids égal ?
+    const egal = new SeanceCalage({ largeur: L, hauteur: H, points: pts });
+    for (const x of [s, egal]) {
+      x.poserSurImage(200, 900);
+      const [lon, lat] = carteDe(200, 900);
+      x.poserSurCarte(lon + 0.00035, lat);
+    }
+    const coin = (x) => x.vue().calage.coins[0];
+    const ref = juste.vue().calage.coins[0];
+    const ecart = (c) => Math.hypot(c[0] - ref[0], c[1] - ref[1]);
+    // L'image ne bouge pas plus avec des provisoires qu'avec de vrais repères, au contraire : elle suit le vrai repère.
+    assert.ok(ecart(coin(s)) > ecart(coin(egal)) * 0.5);
+    assert.ok(s.vue().points[2].ecartMetres < egal.vue().points[2].ecartMetres);
+    s.deplacerSurImage(0, 101, 100);
+    assert.equal(s.vue().points[0].provisoire, false);
+  });
+});

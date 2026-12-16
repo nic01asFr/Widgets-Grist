@@ -8,7 +8,7 @@
  * quatre coins de l'aperçu ; on peut le garder tel quel (deux repères de
  * départ) ou l'affiner avec de vrais repères. Calcul pur, sans interface.
  */
-import { versMercator, depuisMercator } from './calage-image.js?v=20261216b';
+import { versMercator, depuisMercator } from './calage-image.js?v=20261216c';
 
 export const VERSION = '0.1.0';
 

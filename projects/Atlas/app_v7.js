@@ -13607,8 +13607,8 @@ function etiquetteImageCalee(l) {
 let _coucheImageModule = null;
 let _rasterReglagesModule = null;
 async function chargerModuleImage() {
-    if (!_coucheImageModule) _coucheImageModule = await import('./lib/couche-image.js?v=20261216b');
-    if (!_rasterReglagesModule) _rasterReglagesModule = await import('./lib/raster-reglages.js?v=20261216b');
+    if (!_coucheImageModule) _coucheImageModule = await import('./lib/couche-image.js?v=20261216c');
+    if (!_rasterReglagesModule) _rasterReglagesModule = await import('./lib/raster-reglages.js?v=20261216c');
     return _coucheImageModule;
 }
 /** Lit l'image, la reduit si elle est trop grande, la rend en donnee integree avec sa taille. */
@@ -13654,7 +13654,7 @@ async function ouvrirImageACaler(file) {
         const img = await lireImageACaler(file);
         hideLoading();
         if (img.reduite) showToast('Image réduite à ' + img.largeur + ' × ' + img.hauteur + ' px pour rester légère', 'info');
-        const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=20261216b');
+        const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=20261216c');
         ouvrirCalage({
             map, maplibregl, image: { url: img.url, largeur: img.largeur, hauteur: img.hauteur, nom: file.name.replace(/\.[^.]+$/, '') },
             surPoser: (couche) => poserCoucheImage(couche, null),
@@ -13664,7 +13664,7 @@ async function ouvrirImageACaler(file) {
 async function recalerImage(id) {
     const l = STATE.layers.find((x) => x.id === id);
     if (!l || !l._imageCalee) return;
-    const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=20261216b');
+    const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=20261216c');
     const i = l._imageCalee;
     const etait = l.visible;
     // L'image actuelle est masquee pendant le recalage : l'apercu la remplace.

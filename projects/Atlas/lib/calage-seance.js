@@ -6,9 +6,9 @@
  * recalcule le calage à chaque paire et relie à chaque point son écart.
  * L'interface (lib/calage-panneau.js) ne fait que l'afficher.
  */
-import { caler, pointsRequis, ecartEnPixels } from './calage-image.js?v=20261216b';
+import { caler, pointsRequis, ecartEnPixels, positionSurCarte, distanceMetres } from './calage-image.js?v=20261216c';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 /**
  * Le jugement tient à la taille du terrain couvert, pas au pixel : un plan schématique à 0,2 m
@@ -18,6 +18,13 @@ export const VERSION = '0.2.0';
 export const SEUIL_BON_RELATIF = 0.01;
 export const SEUIL_MAUVAIS_RELATIF = 0.03;
 export const SEUIL_BON_PX = 2;
+/** Poids d'un repère provisoire (issu d'un placement à la main) : il cède devant un repère posé. */
+export const POIDS_PROVISOIRE = 0.15;
+/** Un clic sur la carte plus loin que cette part de la diagonale de l'image de la position prévue est signalé. */
+export const SEUIL_PREVU_RELATIF = 0.03;
+
+/** Un repère est-il provisoire ? */
+export const estProvisoire = (p) => Number.isFinite(p && p.poids) && p.poids < 1;
 
 /** Part de la diagonale de l'image (en mètres) que représente le pire écart, ou null. */
 export function ecartRelatif(calage, largeur, hauteur) {
@@ -68,6 +75,11 @@ export class SeanceCalage {
     return true;
   }
 
+  /** Pose des repères de départ, provisoires : ils pèsent peu dans l'ajustement. */
+  amorcer(points) {
+    this.points = points.map((p) => ({ ...p, poids: POIDS_PROVISOIRE }));
+  }
+
   /** Renonce au repère d'image qui attend sa réponse. */
   annulerEnAttente() {
     this.pixelEnAttente = null;
@@ -83,6 +95,7 @@ export class SeanceCalage {
   deplacerSurImage(indice, px, py) {
     if (!Number.isInteger(indice) || indice < 0 || indice >= this.points.length) return false;
     if (!(Number.isFinite(px) && Number.isFinite(py))) return false;
+    delete this.points[indice].poids; // déplacé à la main : il devient un vrai repère
     this.points[indice].px = Math.max(0, Math.min(this.largeur, px));
     this.points[indice].py = Math.max(0, Math.min(this.hauteur, py));
     return true;
@@ -92,6 +105,7 @@ export class SeanceCalage {
   deplacerSurCarte(indice, lon, lat) {
     if (!Number.isInteger(indice) || indice < 0 || indice >= this.points.length) return false;
     if (!(Number.isFinite(lon) && Number.isFinite(lat))) return false;
+    delete this.points[indice].poids;
     this.points[indice].lon = lon;
     this.points[indice].lat = lat;
     return true;
@@ -101,6 +115,19 @@ export class SeanceCalage {
     if (modele !== 'similitude' && modele !== 'affine') return false;
     this.modele = modele;
     return true;
+  }
+
+  /**
+   * Compare un clic sur la carte à la position que le calage actuel prévoit pour le repère
+   * d'image en attente. `null` si rien à comparer.
+   */
+  verifierSurCarte(lon, lat) {
+    const v = this.vue();
+    if (!v.prevision || !(Number.isFinite(lon) && Number.isFinite(lat))) return null;
+    const metres = distanceMetres([lon, lat], [v.prevision.lon, v.prevision.lat]);
+    const diagonale = Math.hypot(this.largeur, this.hauteur) * v.calage.echelle;
+    const relatif = diagonale > 0 ? metres / diagonale : 0;
+    return { metres, relatif, grave: relatif > SEUIL_PREVU_RELATIF };
   }
 
   /** Reprend un point à zéro : retire la paire et remet son repère d'image en attente de nouvelle position carte. */
@@ -129,11 +156,20 @@ export class SeanceCalage {
       ecartPx = ecartEnPixels(calage);
       qualite = jugerCalage(calage, this.largeur, this.hauteur);
     }
-    const points = this.points.map((p, i) => ({
-      ...p,
-      indice: i,
-      ecartMetres: calage && calage.ok ? calage.residus[i].metres : null,
-    }));
+    const points = this.points.map((p, i) => {
+      const prevu = calage && calage.ok ? positionSurCarte(calage, this.largeur, this.hauteur, p.px, p.py) : null;
+      return {
+        ...p,
+        indice: i,
+        provisoire: estProvisoire(p),
+        ecartMetres: calage && calage.ok ? calage.residus[i].metres : null,
+        // Où l'image place ce repère, pour le comparer au clic posé sur la carte.
+        prevu: prevu ? { lon: prevu[0], lat: prevu[1] } : null,
+      };
+    });
+    const prevu = this.pixelEnAttente && calage && calage.ok
+      ? positionSurCarte(calage, this.largeur, this.hauteur, this.pixelEnAttente.px, this.pixelEnAttente.py)
+      : null;
     let message;
     if (this.pixelEnAttente) {
       message = "Cliquez maintenant sur la carte, au même endroit que le repère choisi sur l'image.";
@@ -157,6 +193,7 @@ export class SeanceCalage {
       requis,
       calage: calage && calage.ok ? calage : null,
       erreur: calage && !calage.ok ? calage : null,
+      prevision: prevu ? { lon: prevu[0], lat: prevu[1] } : null,
       qualite,
       ecartPx,
       message,

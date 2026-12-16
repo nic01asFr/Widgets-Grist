@@ -10,8 +10,8 @@
  * La couche porte `_raster` : partout où Atlas suppose du vectoriel (entités,
  * symbologie, édition), elle est déjà écartée comme les fonds de tuiles.
  */
-import { caler, MODELES } from './calage-image.js?v=20261216b';
-import { normaliser, DEFAUT } from './raster-reglages.js?v=20261216b';
+import { caler, MODELES } from './calage-image.js?v=20261216c';
+import { normaliser, DEFAUT } from './raster-reglages.js?v=20261216c';
 
 export const VERSION = '0.1.0';
 
@@ -93,7 +93,7 @@ export function coucheImageCalee(d) {
       largeur: d.largeur,
       hauteur: d.hauteur,
       modele: calage.modele,
-      points: d.points.map((p) => ({ px: p.px, py: p.py, lon: p.lon, lat: p.lat })),
+      points: d.points.map((p) => ({ px: p.px, py: p.py, lon: p.lon, lat: p.lat, ...(Number.isFinite(p.poids) && p.poids > 0 && p.poids < 1 ? { poids: p.poids } : {}) })),
       coins: calage.coins,
       rmse: calage.rmse,
       pire: calage.pire,

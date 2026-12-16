@@ -152,3 +152,17 @@ describe('caler — entrées invalides', () => {
     assert.equal(caler(null, { largeur: L, hauteur: H }).raison, 'point-invalide');
   });
 });
+
+describe('calage-image — poids des points', () => {
+  it("un point de poids faible cède devant les autres", async () => {
+    const { caler: c, versMercator: vm, depuisMercator: dm } = await import('../lib/calage-image.js');
+    const verite = (px, py) => { const [ox, oy] = vm(5.39, 43.3); return dm(ox + 0.25 * px, oy - 0.25 * py); };
+    const bons = [[0, 0], [800, 0], [0, 600]].map(([px, py]) => ({ px, py, lon: verite(px, py)[0], lat: verite(px, py)[1] }));
+    const faux = { px: 800, py: 600, lon: verite(800, 600)[0] + 0.0004, lat: verite(800, 600)[1] };
+    const egal = c([...bons, faux], { largeur: 800, hauteur: 600 });
+    const leger = c([...bons, { ...faux, poids: 0.05 }], { largeur: 800, hauteur: 600 });
+    const ref = c(bons, { largeur: 800, hauteur: 600 });
+    const dist = (a, b) => Math.hypot(a.coins[0][0] - b.coins[0][0], a.coins[0][1] - b.coins[0][1]);
+    assert.ok(dist(leger, ref) < dist(egal, ref) / 5);
+  });
+});

@@ -18,15 +18,15 @@
  * Il ne connaît pas le document : à la validation il rend la couche
  * (lib/couche-image.js) à celui qui l'a ouvert.
  */
-import { SeanceCalage } from './calage-seance.js?v=20261216b';
-import { coucheImageCalee, sourceImage } from './couche-image.js?v=20261216b';
+import { SeanceCalage } from './calage-seance.js?v=20261216c';
+import { coucheImageCalee, sourceImage } from './couche-image.js?v=20261216c';
 import {
   metresParPixelEcran, capPourOrienter, capLePlusCourt, placementParDefaut, coinsDuPlacement,
   deplacerPlacement, tirerCoin, pointsDuPlacement,
-} from './calage-placement.js?v=20261216b';
-import { echelleAjustee, pixelSousLeCurseur, zoomerAutour, distance, fondDeLoupe } from './calage-zoom.js?v=20261216b';
+} from './calage-placement.js?v=20261216c';
+import { echelleAjustee, pixelSousLeCurseur, zoomerAutour, distance, fondDeLoupe } from './calage-zoom.js?v=20261216c';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 const ID_APERCU = 'calage-apercu';
 const RAYON_LOUPE = 56;
@@ -85,6 +85,15 @@ const CSS = `
 .cal-reticule i:nth-child(2) { left: 8px; top: 0; width: 14px; height: 1px; }
 .cal-reticule i:nth-child(3) { left: 0; top: -22px; width: 1px; height: 14px; }
 .cal-reticule i:nth-child(4) { left: 0; top: 8px; width: 1px; height: 14px; }
+.cal-confirm { margin: 0; padding: 8px 10px; border-radius: 8px; background: #b3261e18; border: 1px solid #b3261e55; line-height: 1.4; display: none; }
+.cal-confirm .cal-confirm-boutons { display: flex; gap: 8px; margin-top: 6px; }
+.cal-confirm button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--hairline-strong, #C9C0A8); background: var(--surface, #fff); color: inherit; padding: 5px 10px; min-height: 32px; }
+.cal-ecarts { position: absolute; z-index: 4; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.cal-ecarts line { stroke: var(--accent, #C44536); stroke-width: 2; }
+.cal-ecarts .cal-pointe { fill: var(--accent, #C44536); }
+.cal-ecarts text { font: 600 11px system-ui, sans-serif; fill: var(--accent, #C44536); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.cal-ecarts .cal-fantome { fill: rgba(255,255,255,.35); stroke: var(--accent, #C44536); stroke-width: 2; stroke-dasharray: 4 3; }
+.cal-marqueur.provisoire, .cal-rep.provisoire { opacity: .55; border-style: dashed; }
 .cal-outils { display: flex; gap: 8px; flex-wrap: wrap; }
 .cal-outils button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--hairline-strong, #C9C0A8); background: var(--surface, #fff); color: inherit; padding: 5px 10px; min-height: 32px; }
 .cal-image.placement { cursor: default; opacity: .9; }
@@ -136,8 +145,9 @@ export function ouvrirCalage(o) {
   let ferme = false;
   // Placement à la main (avant tout repère) : null une fois validé ou écarté.
   let placement = null;
-  // Les deux repères issus d'un placement validé sont provisoires tant qu'on n'en a pas posé d'autres.
-  let provisoire = false;
+  // Clic sur la carte plus loin que prévu : il attend un mot de la personne avant de devenir un repère.
+  let aConfirmer = null;
+  let dernierRecentrage = null;
   // Taille affichée de l'image (pixels écran) : le zoom est un facteur de l'ajustement à la zone.
   let affichee = { largeur: image.largeur, hauteur: image.hauteur };
 
@@ -164,6 +174,10 @@ export function ouvrirCalage(o) {
   doc.body.append(loupe);
   const orienter = el(doc, 'button', { type: 'button', texte: "Orienter la carte comme l'image", title: "Tourne la carte pour que l'image soit droite à l'écran" });
   const outils = el(doc, 'div', { class: 'cal-outils' }, [orienter]);
+  const confirmTexte = el(doc, 'span');
+  const confirmGarder = el(doc, 'button', { type: 'button', texte: 'Garder quand même' });
+  const confirmCorriger = el(doc, 'button', { type: 'button', texte: 'Corriger' });
+  const confirm = el(doc, 'p', { class: 'cal-confirm', role: 'alert' }, [confirmTexte, el(doc, 'span', { class: 'cal-confirm-boutons' }, [confirmGarder, confirmCorriger])]);
   const liste = el(doc, 'ul', { class: 'cal-points' });
   const choixModele = el(doc, 'select', { 'aria-label': 'Type de calage' }, [
     el(doc, 'option', { value: 'similitude', texte: 'Plan à l’échelle (sans déformation)' }),
@@ -180,7 +194,7 @@ export function ouvrirCalage(o) {
   const sansPlacement = el(doc, 'button', { type: 'button', texte: 'Sans placement', title: 'Passer directement aux repères' });
   const poser = el(doc, 'button', { type: 'button', class: 'cal-ok', texte: "Poser l'image" });
   const pied = el(doc, 'div', { class: 'cal-pied' }, [annuler, sansPlacement, poser]);
-  racine.append(titre, champNom, consigne, outils, barre, zoneImage, liste, reglages, bilan, pied);
+  racine.append(titre, champNom, consigne, confirm, outils, barre, zoneImage, liste, reglages, bilan, pied);
 
   // ---------------------------------------------------------------- zoom de l'image
 
@@ -223,7 +237,7 @@ export function ouvrirCalage(o) {
     couche.querySelectorAll('.cal-rep').forEach((n) => n.remove());
     const v = seance.vue();
     v.points.forEach((p, i) => {
-      const r = el(doc, 'span', { class: 'cal-rep', texte: String(i + 1), title: 'Glisser pour déplacer ce repère', 'data-indice': String(i) });
+      const r = el(doc, 'span', { class: `cal-rep${p.provisoire ? ' provisoire' : ''}`, texte: String(i + 1), title: p.provisoire ? 'Repère provisoire : glisser pour le déplacer' : 'Glisser pour déplacer ce repère', 'data-indice': String(i) });
       r.style.left = `${(p.px / image.largeur) * 100}%`;
       r.style.top = `${(p.py / image.hauteur) * 100}%`;
       couche.append(r);
@@ -400,7 +414,7 @@ export function ouvrirCalage(o) {
     marqueurs = [];
     if (!maplibregl || !maplibregl.Marker) return;
     seance.vue().points.forEach((p, i) => {
-      const n = el(doc, 'div', { class: 'cal-marqueur', texte: String(i + 1), title: 'Glisser pour déplacer ce repère' });
+      const n = el(doc, 'div', { class: `cal-marqueur${p.provisoire ? ' provisoire' : ''}`, texte: String(i + 1), title: p.provisoire ? 'Repère provisoire : glisser pour le déplacer' : 'Glisser pour déplacer ce repère' });
       const m = new maplibregl.Marker({ element: n, draggable: true }).setLngLat([p.lon, p.lat]).addTo(map);
       m.on('dragend', () => { const ll = m.getLngLat(); seance.deplacerSurCarte(i, ll.lng, ll.lat); rendre(); });
       marqueurs.push(m);
@@ -437,6 +451,11 @@ export function ouvrirCalage(o) {
   svg.append(cadre);
   const poignees = [0, 1, 2, 3].map(() => { const c = doc.createElementNS(SVG, 'circle'); c.setAttribute('r', '9'); svg.append(c); return c; });
   if (conteneurCarte) conteneurCarte.append(svg);
+  // Flèches d'écart : de chaque repère posé vers l'endroit où l'image le place, et fantôme de la position prévue.
+  const svgEcarts = doc.createElementNS(SVG, 'svg');
+  svgEcarts.setAttribute('class', 'cal-ecarts');
+  svgEcarts.setAttribute('aria-hidden', 'true');
+  if (conteneurCarte) conteneurCarte.append(svgEcarts);
   let ecranCoins = [[0, 0], [0, 0], [0, 0], [0, 0]];
   let tirage = null;
 
@@ -447,6 +466,45 @@ export function ouvrirCalage(o) {
       centre: [c.lng, c.lat], mppEcran: metresParPixelEcran(c.lat, map.getZoom()), cap: map.getBearing(),
       largeur: image.largeur, hauteur: image.hauteur, zoneL: Math.max(200, vueL), zoneH: Math.max(200, conteneurCarte.clientHeight),
     });
+  }
+
+  const ligne = (x1, y1, x2, y2) => { const l = doc.createElementNS(SVG, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); return l; };
+  function dessinerEcarts() {
+    svgEcarts.replaceChildren();
+    const v = seance.vue();
+    if (placement || !v.calage) return;
+    // Écarts des repères posés : où l'image les place, par rapport à où on les a cliqués.
+    v.points.forEach((p) => {
+      if (!p.prevu || !(p.ecartMetres >= 0.5)) return;
+      const a = map.project([p.lon, p.lat]);
+      const b = map.project([p.prevu.lon, p.prevu.lat]);
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      if (d < 4) return;
+      svgEcarts.append(ligne(a.x, a.y, b.x, b.y));
+      const pointe = doc.createElementNS(SVG, 'circle');
+      pointe.setAttribute('class', 'cal-pointe'); pointe.setAttribute('cx', b.x); pointe.setAttribute('cy', b.y); pointe.setAttribute('r', '3.5');
+      svgEcarts.append(pointe);
+      const t = doc.createElementNS(SVG, 'text');
+      t.setAttribute('x', b.x + 8); t.setAttribute('y', b.y - 6);
+      t.textContent = `${p.ecartMetres < 10 ? p.ecartMetres.toFixed(1).replace('.', ',') : Math.round(p.ecartMetres)} m`;
+      svgEcarts.append(t);
+    });
+    // Position prévue pour le repère d'image en attente.
+    if (v.prevision) {
+      const q = map.project([v.prevision.lon, v.prevision.lat]);
+      const f = doc.createElementNS(SVG, 'circle');
+      f.setAttribute('class', 'cal-fantome'); f.setAttribute('cx', q.x); f.setAttribute('cy', q.y); f.setAttribute('r', '13');
+      svgEcarts.append(f);
+      const t = doc.createElementNS(SVG, 'text');
+      t.setAttribute('x', q.x + 17); t.setAttribute('y', q.y + 4); t.textContent = 'prévu';
+      svgEcarts.append(t);
+    }
+    if (aConfirmer) {
+      const q = map.project([aConfirmer.lon, aConfirmer.lat]);
+      const f = doc.createElementNS(SVG, 'circle');
+      f.setAttribute('class', 'cal-fantome'); f.setAttribute('cx', q.x); f.setAttribute('cy', q.y); f.setAttribute('r', '7');
+      svgEcarts.append(f);
+    }
   }
 
   function dessinerPoignees() {
@@ -543,7 +601,7 @@ export function ouvrirCalage(o) {
     const b = map.getBearing();
     map.easeTo({ bearing: b + capLePlusCourt((aligne ? 0 : capPourOrienter(rot)) - b), duration: 500 });
   });
-  const surMouvement = () => { dessinerPoignees(); majOrienter(); };
+  const surMouvement = () => { dessinerPoignees(); dessinerEcarts(); majOrienter(); };
   map.on('move', surMouvement);
   function majBilanPlacement() {
     if (!placement) return;
@@ -568,6 +626,16 @@ export function ouvrirCalage(o) {
     }
     ecouteCarte = (e) => {
       if (e.originalEvent && e.originalEvent.stopPropagation) e.originalEvent.stopPropagation();
+      const verif = seance.verifierSurCarte(e.lngLat.lng, e.lngLat.lat);
+      if (verif && verif.grave) {
+        // Beaucoup plus loin que prévu : on demande avant de laisser ce repère déformer l'image.
+        aConfirmer = { lon: e.lngLat.lng, lat: e.lngLat.lat };
+        const m = verif.metres < 10 ? verif.metres.toFixed(1).replace('.', ',') : Math.round(verif.metres);
+        confirmTexte.textContent = `Ce point est à ${m} m de la position prévue par le calage (cercle « prévu »). Mal placé ?`;
+        rendre({ garderEcoute: true });
+        return;
+      }
+      aConfirmer = null;
       if (seance.poserSurCarte(e.lngLat.lng, e.lngLat.lat)) rendre();
     };
     map.on('click', ecouteCarte);
@@ -578,6 +646,7 @@ export function ouvrirCalage(o) {
   function rendre({ garderEcoute = false, garderReperes = false } = {}) {
     if (ferme) return;
     const v = seance.vue();
+    if (v.attente !== 'carte') aConfirmer = null;
     consigne.textContent = v.message;
     consigne.dataset.attente = v.attente;
     zoneImage.classList.toggle('carte', v.attente === 'carte');
@@ -607,10 +676,8 @@ export function ouvrirCalage(o) {
       consigne.textContent = "Placez l'image à la main : glissez-la sur la carte, tirez un coin pour l'agrandir et la tourner, zoomez la carte pour affiner. Vous poserez ensuite des repères pour la vérifier.";
       consigne.dataset.attente = 'image';
       majBilanPlacement();
-    } else if (provisoire && v.points.length === 2) {
+    } else if (v.attente !== 'carte' && v.points.length > 0 && v.points.every((p) => p.provisoire)) {
       consigne.textContent = 'Placement gardé : les repères 1 et 2 sont provisoires. Posez-en d\'autres sur des détails nets pour vérifier le calage.';
-    } else {
-      provisoire = false;
     }
     zoneImage.classList.toggle('placement', !!placement);
     liste.style.display = placement ? 'none' : '';
@@ -618,7 +685,19 @@ export function ouvrirCalage(o) {
     poser.textContent = placement ? 'Valider le placement' : "Poser l'image";
     poser.disabled = placement ? false : !v.peutPoser;
     dessinerPoignees();
+    dessinerEcarts();
     majOrienter();
+    confirm.style.display = aConfirmer ? 'block' : 'none';
+    // Le point prévu est hors de la vue : on y amène la carte, sans zoomer, pour que le clic soit à portée.
+    const cle = v.pixelEnAttente && v.prevision ? `${v.pixelEnAttente.px},${v.pixelEnAttente.py}` : null;
+    if (cle && cle !== dernierRecentrage && conteneurCarte) {
+      const q = map.project([v.prevision.lon, v.prevision.lat]);
+      const gauche = avant2D.padding ? map.getPadding().left : 0;
+      if (q.x < gauche + 24 || q.x > conteneurCarte.clientWidth - 24 || q.y < 24 || q.y > conteneurCarte.clientHeight - 24) {
+        map.easeTo({ center: [v.prevision.lon, v.prevision.lat], duration: 400 });
+      }
+    }
+    dernierRecentrage = cle;
     // Pendant qu'on glisse un repère, on ne le recrée pas : il perdrait la prise du pointeur.
     if (!garderReperes) dessinerReperes();
     dessinerMarqueursCarte();
@@ -648,6 +727,7 @@ export function ouvrirCalage(o) {
       conteneurCarte.removeEventListener('pointercancel', finTirage);
     }
     svg.remove();
+    svgEcarts.remove();
     loupe.remove();
     racine.remove();
     style.remove();
@@ -669,12 +749,17 @@ export function ouvrirCalage(o) {
   curseur.addEventListener('dblclick', () => { opacite = 0.8; curseur.value = '80'; rendre({ garderEcoute: true }); });
   champNom.addEventListener('input', () => { nom = champNom.value; });
   annuler.addEventListener('click', () => { fermer(); if (o.surAnnuler) o.surAnnuler(); });
+  confirmGarder.addEventListener('click', () => {
+    const c = aConfirmer;
+    aConfirmer = null;
+    if (c && seance.poserSurCarte(c.lon, c.lat)) rendre(); else rendre();
+  });
+  confirmCorriger.addEventListener('click', () => { aConfirmer = null; rendre(); });
   sansPlacement.addEventListener('click', () => { placement = null; rendre(); });
   poser.addEventListener('click', () => {
     if (placement) {
-      seance.points = pointsDuPlacement(placement, image.largeur, image.hauteur);
+      seance.amorcer(pointsDuPlacement(placement, image.largeur, image.hauteur));
       placement = null;
-      provisoire = true;
       rendre();
       return;
     }

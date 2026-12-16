@@ -63,8 +63,18 @@ export function pointsRequis(modele) {
 function preparer(points) {
   return points.map((p) => {
     const [mx, my] = versMercator(p.lon, p.lat);
-    return { u: p.px, v: -p.py, mx, my, lat: p.lat };
+    // Un point peut compter moins que les autres (`poids` > 0, 1 par défaut) : un repère provisoire
+    // cède devant les repères posés à la main sans les déplacer.
+    const w = nombreFini(p.poids) && p.poids > 0 ? p.poids : 1;
+    return { u: p.px, v: -p.py, mx, my, lat: p.lat, w };
   });
+}
+
+function moyennePonderee(liste, cle) {
+  let sw = 0;
+  let s = 0;
+  for (const e of liste) { sw += e.w; s += e.w * e[cle]; }
+  return s / sw;
 }
 
 function moyenne(liste, cle) {
@@ -104,10 +114,10 @@ function alignes(pts, cleX, cleY) {
  * a un complexe (échelle et rotation).
  */
 function ajusterSimilitude(pts) {
-  const uc = moyenne(pts, 'u');
-  const vc = moyenne(pts, 'v');
-  const xc = moyenne(pts, 'mx');
-  const yc = moyenne(pts, 'my');
+  const uc = moyennePonderee(pts, 'u');
+  const vc = moyennePonderee(pts, 'v');
+  const xc = moyennePonderee(pts, 'mx');
+  const yc = moyennePonderee(pts, 'my');
   let nr = 0;
   let ni = 0;
   let d = 0;
@@ -116,9 +126,9 @@ function ajusterSimilitude(pts) {
     const zv = p.v - vc;
     const wx = p.mx - xc;
     const wy = p.my - yc;
-    nr += zu * wx + zv * wy; // Re(conj(z)·w)
-    ni += zu * wy - zv * wx; // Im(conj(z)·w)
-    d += zu * zu + zv * zv;
+    nr += p.w * (zu * wx + zv * wy); // Re(conj(z)·w)
+    ni += p.w * (zu * wy - zv * wx); // Im(conj(z)·w)
+    d += p.w * (zu * zu + zv * zv);
   }
   if (d === 0) return null;
   const ar = nr / d;
@@ -153,8 +163,8 @@ function resoudre3(M, y) {
 
 /** Affine par moindres carrés : mx = a·u + b·v + tx ; my = c·u + d·v + ty. */
 function ajusterAffine(pts) {
-  const uc = moyenne(pts, 'u');
-  const vc = moyenne(pts, 'v');
+  const uc = moyennePonderee(pts, 'u');
+  const vc = moyennePonderee(pts, 'v');
   // Centrage : le conditionnement reste bon avec des pixels de l'ordre de 1000.
   const N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   const bx = [0, 0, 0];
@@ -162,9 +172,9 @@ function ajusterAffine(pts) {
   for (const p of pts) {
     const r = [p.u - uc, p.v - vc, 1];
     for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 3; j++) N[i][j] += r[i] * r[j];
-      bx[i] += r[i] * p.mx;
-      by[i] += r[i] * p.my;
+      for (let j = 0; j < 3; j++) N[i][j] += p.w * r[i] * r[j];
+      bx[i] += p.w * r[i] * p.mx;
+      by[i] += p.w * r[i] * p.my;
     }
   }
   const sx = resoudre3(N, bx);
@@ -287,4 +297,26 @@ export function caler(points, options = {}) {
 export function ecartEnPixels(calage) {
   if (!calage || !calage.ok || !(calage.echelle > 0)) return null;
   return calage.pire / calage.echelle;
+}
+
+/** Distance, en mètres réels, entre deux positions [lon, lat]. */
+export function distanceMetres(a, b) {
+  const [ax, ay] = versMercator(a[0], a[1]);
+  const [bx, by] = versMercator(b[0], b[1]);
+  return Math.hypot(ax - bx, ay - by) * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180);
+}
+
+/**
+ * Où le calage place le pixel (px, py) de l'image sur la carte, en [lon, lat].
+ * Sert à voir où tombe un repère, et à prévoir où cliquer le suivant.
+ */
+export function positionSurCarte(calage, largeur, hauteur, px, py) {
+  if (!calage || !calage.ok || !(largeur > 0) || !(hauteur > 0)) return null;
+  const c = calage.coins.map(([lon, lat]) => versMercator(lon, lat));
+  const u = px / largeur;
+  const v = py / hauteur;
+  // Haut-gauche, haut-droit, bas-gauche : une transformation affine suffit, quel que soit le modèle.
+  const mx = c[0][0] + (c[1][0] - c[0][0]) * u + (c[3][0] - c[0][0]) * v;
+  const my = c[0][1] + (c[1][1] - c[0][1]) * u + (c[3][1] - c[0][1]) * v;
+  return depuisMercator(mx, my);
 }
