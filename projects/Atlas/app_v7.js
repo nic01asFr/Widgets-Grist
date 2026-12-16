@@ -29,7 +29,7 @@ import { confirmerDialogue } from './lib/dialogue.js?v=20261129a';
 import { PALIERS, indicePalier, objectifImages, palierInitial, budgetDuPalier, ratioApplique, creerRegulateur } from './lib/qualite-eclairage.js?v=20260925c';
 import { opaciteNuit, facteursNuit, creerCoucheNuit, estNonEclaire, couleurSousNuit, LUMIERE_BATI_NUIT, AMBIANCE_NUIT } from './lib/nuit-rendu.js?v=20260925a';
 import { batimentsProches, geometrieMurs, batisDeCoucheAtlas } from './lib/facades-eclairees.js?v=20261011b';
-import { capacites, peutSAuthentifier } from './lib/data-client.js?v=20261001a';
+import { capacites, peutSAuthentifier, televerserPieceJointe } from './lib/data-client.js?v=20261001a';
 import {
   detectDocMode,
   loadLatestSceneManifest,
@@ -594,6 +594,8 @@ async function enregistrerAuto() {
                 layer._apparence = snap;
             } catch (e) { echec = true; console.warn('[Atlas] enregistrement automatique', e?.message || e); }
         }
+        // Les images calées vivent dans leur propre table : même cadence, même état « Enregistré / Échec ».
+        try { await persisterImagesDocument(); } catch (e) { echec = true; console.warn('[Atlas] images calées du document', e?.message || e); }
     } finally { _enregOccupe = false; }
     if (!echec) {
         _enregDernier = Date.now();
@@ -13532,7 +13534,8 @@ function garderVisible(geometrie) {
 function fitToLayer(layer) {
     const bounds = new maplibregl.LngLatBounds();
     let any = false;
-    (layer.geojson.features || []).forEach((f) => {
+    // Une image calée n'a pas d'entités (`geojson` nul) : son cadre est son emprise déclarée, plus bas.
+    (layer.geojson?.features || []).forEach((f) => {
         const g = f.geometry; if (!g) return;
         const coords = g.type === 'Point' ? [g.coordinates] : g.coordinates.flat(g.type.includes('Multi') ? 2 : 1);
         coords.forEach((c) => { if (Array.isArray(c) && typeof c[0] === 'number') { bounds.extend(c); any = true; } });
@@ -13611,6 +13614,102 @@ async function chargerModuleImage() {
     if (!_rasterReglagesModule) _rasterReglagesModule = await import('./lib/raster-reglages.js?v=20261216c');
     return _coucheImageModule;
 }
+// ---- Images calées dans le document : la table `Atlas_Images` (lib/images-document.js) ----
+// Une ligne par image : les repères, le modèle, les réglages, et l'image en PIÈCE JOINTE (ou son adresse https).
+// L'écriture suit l'enregistrement automatique ; la lecture remet les images au démarrage d'un document.
+let _imagesDocModule = null;
+async function chargerImagesDocument() {
+    if (!_imagesDocModule) _imagesDocModule = await import('./lib/images-document.js?v=20261216c');
+    return _imagesDocModule;
+}
+/** Les clés qu'Atlas a lues ou écrites dans CETTE session : seules celles-là se retirent du document. */
+const _imagesDocConnues = new Set();
+let _imagesDocAverti = false;
+
+/** Relit une pièce jointe en donnée intégrée : le type vient des octets, pas de ce que l'instance annonce. */
+async function imageEnDonneeIntegree(url, D) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const tampon = await r.arrayBuffer();
+    if (tampon.byteLength > _coucheImageModule.POIDS_MAX) throw new Error('image trop lourde');
+    const type = D.typeImageDepuisOctets(new Uint8Array(tampon));
+    if (!type) throw new Error('le fichier n’est pas une image reconnue');
+    return new Promise((ok, ko) => {
+        const f = new FileReader();
+        f.onload = () => ok(f.result);
+        f.onerror = () => ko(new Error('lecture impossible'));
+        f.readAsDataURL(new Blob([tampon], { type }));
+    });
+}
+
+/**
+ * Écrit dans le document ce qui a changé pour les images calées. Ne fait rien sans image ni ligne connue, ne crée la
+ * table que pour écrire, ne reverse une image que si elle a changé, ne retire que ce qu'Atlas a lui-même chargé.
+ */
+async function persisterImagesDocument() {
+    if (!CONFIG.grist.ready || CONFIG.viewMode || _storyPresenting) return;
+    if (!STATE.layers.some((l) => l._imageCalee) && _imagesDocConnues.size === 0) return;
+    const M = await chargerModuleImage();
+    const D = await chargerImagesDocument();
+    const images = STATE.layers.filter((l) => l._imageCalee).map((l) => M.serialiserImage(l));
+    const existe = (await grist.docApi.listTables()).includes(D.TABLE);
+    const lignes = existe ? D.lignesDepuisTable(await grist.docApi.fetchTable(D.TABLE)) : [];
+    const plan = D.planEcriture(images, lignes, _imagesDocConnues);
+    if (plan.ignorees.length && !_imagesDocAverti) {
+        _imagesDocAverti = true;
+        showToast('Image non gardée dans le document : ' + plan.ignorees[0].raison, 'warning');
+    }
+    const aEcrire = plan.ajouts.length + plan.misesAJour.length + plan.retraits.length;
+    if (aEcrire && (existe || plan.ajouts.length)) {
+        const ids = new Map();
+        for (const t of [...plan.ajouts, ...plan.misesAJour].filter((x) => x.televerser)) {
+            const o = D.octetsDepuisDataUrl(t.img.url);
+            const fichier = new File([o.octets], D.nomFichier(t.img.nom, o.type), { type: o.type });
+            const rendu = await televerserPieceJointe(grist.docApi, fichier);
+            if (!rendu?.length) throw new Error('image non versée');
+            ids.set(t.champs.Cle, rendu[0]);
+        }
+        const actions = D.actionsDuPlan(plan, ids);
+        if (!existe) actions.unshift(['AddTable', D.TABLE, D.COLONNES.map(({ id, type, label }) => ({ id, type, label }))]);
+        await grist.docApi.applyUserActions(actions);
+    }
+    // Une fois écrit : ce qui est dans la session est connu ; ce qui en est parti (et était connu) ne l'est plus.
+    const presentes = new Set(images.filter((i) => D.genreImage(i.url) !== 'aucune').map((i) => String(i.id)));
+    presentes.forEach((c) => _imagesDocConnues.add(c));
+    [..._imagesDocConnues].forEach((c) => { if (!presentes.has(c)) _imagesDocConnues.delete(c); });
+}
+
+/** Au démarrage d'un document : les images calées de `Atlas_Images` reviennent sur la carte. Une ligne illisible est dite, jamais retirée. */
+async function remettreImagesDocument() {
+    if (!CONFIG.grist.ready) return;
+    try {
+        const D = await chargerImagesDocument();
+        if (!(await grist.docApi.listTables()).includes(D.TABLE)) return;
+        const lignes = D.lignesDepuisTable(await grist.docApi.fetchTable(D.TABLE));
+        if (!lignes.length) return;
+        const M = await chargerModuleImage();
+        const refus = [];
+        let remises = 0;
+        for (const ligne of lignes) {
+            const lue = D.imageDepuisLigne(ligne);
+            if (!lue.ok) { refus.push((lue.cle || 'ligne') + ' : ' + lue.message); continue; }
+            const img = lue.image;
+            if (STATE.layers.some((l) => l.id === img.id)) { _imagesDocConnues.add(img.id); continue; }
+            try {
+                if (lue.pieceJointe !== null) img.url = await imageEnDonneeIntegree(await urlPhoto(lue.pieceJointe), D);
+                const r = M.restaurerImage(img);
+                if (!r.ok) { refus.push(img.nom + ' : ' + r.message); continue; }
+                STATE.layers.splice(insertionIndex(STATE.layers, 'Polygon'), 0, r.couche);
+                if (!addLayerToMap(r.couche)) scheduleMapLayersSync();
+                _imagesDocConnues.add(img.id);
+                remises++;
+            } catch (e) { refus.push(img.nom + ' : ' + (e && e.message ? e.message : e)); }
+        }
+        if (remises) { updateRailBadge(); updateLegend(); refreshLayersPanelIfOpen(); }
+        if (refus.length) showToast('Image calée non remise — ' + refus[0] + (refus.length > 1 ? ' (+' + (refus.length - 1) + ')' : ''), 'warning');
+    } catch (e) { showToast('Images calées du document non remises : ' + (e && e.message ? e.message : e), 'warning'); }
+}
+
 /** Lit l'image, la reduit si elle est trop grande, la rend en donnee integree avec sa taille. */
 async function lireImageACaler(file) {
     const M = await chargerModuleImage();
@@ -15067,6 +15166,7 @@ async function initGrist() {
         }
         await syncStoryFromGrist();
         await chargerFormulaires();
+        await remettreImagesDocument();
         remettreCouchesPg(); // sans attendre : le panneau PG demande lui-même la confirmation d'identité
         // Ce qu'on peut proposer dépend des formulaires : la posture d'ouverture se
         // choisit maintenant (dernier choix retenu, ou Exploiter dans l'application).
@@ -15711,7 +15811,7 @@ async function ecrireLigneInventaire(layer) {
 
 async function saveLayerToGrist(layer, silent, { lancer = false } = {}) {
     if (!CONFIG.grist.ready) return false;
-    if (layer._imageCalee) return false;   // une image calée vit dans le projet, pas dans une table de couches (lot suivant : le document)
+    if (layer._imageCalee) return false;   // une image calée n'est pas une table de couches : sa ligne est dans `Atlas_Images` (persisterImagesDocument)
     // Pendant un récit, ce que la couche montre est l'état de l'étape, pas sa
     // configuration : l'écrire remplacerait les préférences par celles d'une
     // étape (fermer une sélection ou toucher un filtre suffisait). Relevé à
@@ -15800,6 +15900,8 @@ function saveProject() {
 async function restoreProject(p) {
     STATE.layers.forEach((l) => removeLayerGfx(l));
     STATE.layers = [];
+    _imagesDocConnues.clear();   // ouvrir un projet ne retire rien du document : ses images y restent jusqu'à ce qu'on les supprime
+    _imagesDocAverti = false;
     if (p.projectName) { STATE.projectName = p.projectName; $('project-name').textContent = p.projectName; }
     if (p.location?.lat) { STATE.location = p.location; STATE.locationChoisie = true; map.jumpTo({ center: [p.location.lng, p.location.lat] }); }
     if (p.settings) { Object.assign(STATE.settings, p.settings); STATE.settings.date = new Date(p.settings.date || Date.now()); MODEL_LIBRARY.set = STATE.settings.modelSet || 'colored'; }
@@ -18231,6 +18333,7 @@ const A = {
         const l = STATE.layers.find((x) => x.id === id);
         if (!l) return;
         l.visible = l.visible === false ? true : false;
+        if (l._imageCalee) markDirty();   // l'œil d'une image calée s'enregistre dans le document
         if (l.visible && l._deferredLoad) {
             showToast('Chargement bâtiments…', 'warning');
             materializeDeferredLayer(l, DEFERRED_OPTS);
@@ -18258,6 +18361,7 @@ const A = {
         syncAllLayersToMap();
         updateLegend();
         STATE.layers.forEach((l) => saveLayerPrefIfSynced(l));
+        if (STATE.layers.some((l) => l._imageCalee)) markDirty();
         if (STATE.pgVue) STATE.layers.forEach((l) => STATE.pgVue.visibiliteChangeeParAtlas(l.id, v));
         renderLayersPanel(STATE.currentModule);
     },
@@ -18357,6 +18461,7 @@ const A = {
         }
         _historique.oublier(cleHistorique(l));
         STATE.layers = STATE.layers.filter((x) => x.id !== id);
+        if (l._imageCalee) markDirty();   // sa ligne de `Atlas_Images` part au prochain enregistrement
         if (STATE.selectedLayer === id) STATE.selectedLayer = null;
         updateRailBadge(); Models3D.rebuildScene(); renderLayersPanel(STATE.currentModule); renderInspector(); updateLegend();
         showToast('Couche supprimée', 'success');
