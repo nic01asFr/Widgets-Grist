@@ -424,16 +424,27 @@
               "pourquoi": "Un tableau de lignes devient quelque chose qu’on comprend d’un regard.",
               "diapositives": [
                 {
-                  "titre": "Poser un plan ancien sur la carte",
-                  "image": "cas-image-placement.jpg",
-                  "alt": "Le plan du Palais Longchamp de 1925 posé sur la carte, avec le panneau de placement",
-                  "legende": "Le plan du Palais Longchamp (1925, domaine public, Wikimedia Commons), posé à la main sur la carte actuelle.",
-                  "texte": "Une image devient une couche : on la déplace, on l'agrandit, on la tourne jusqu'à ce qu'elle recouvre son lieu, puis on la précise par des repères, chacun affichant son écart en mètres. L'image est gardée dans le document Grist, avec ses repères et ses réglages.",
+                  "titre": "Un plan de 1925 calé sur la carte",
+                  "image": "cas-image-cale.jpg",
+                  "alt": "Le plan du Palais Longchamp de 1925 posé sur la carte actuelle : ses allées, ses boulevards et son bassin se superposent au plan de la ville",
+                  "legende": "Le plan du Palais Longchamp (1925, domaine public, Wikimedia Commons), calé sur la carte : écart de l’ordre du mètre.",
+                  "texte": "Une image devient une couche. On la place à la main, puis on pose des repères : un point reconnaissable sur l’image, le même sur la carte. Atlas calcule l’échelle et la rotation et dit l’écart de chaque repère en mètres. L’image est gardée dans le document Grist, avec ses repères et ses réglages.",
                   "etiquettes": [
                     "Plan ou carte ancienne",
-                    "Placement à la main",
                     "Repères et écart en mètres",
                     "Gardée dans le document"
+                  ]
+                },
+                {
+                  "titre": "Le papier devient transparent",
+                  "image": "cas-image-papier-transparent.jpg",
+                  "alt": "Le même plan sans son papier : seuls les traits noirs se détachent sur la carte, dont on lit les rues à travers",
+                  "legende": "Le même plan, avec l’option « papier transparent » : seul le dessin reste sur la carte.",
+                  "texte": "Un scan a un fond de papier qui cache la carte. Le papier transparent ne garde que l’encre : on lit le plan ancien et la ville d’aujourd’hui d’un seul regard. Opacité, luminosité, contraste, saturation et teinte se règlent comme pour tout raster.",
+                  "etiquettes": [
+                    "Papier transparent",
+                    "Réglages d’image",
+                    "Superposition ancien / actuel"
                   ]
                 },
                 {

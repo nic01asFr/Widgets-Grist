@@ -56,7 +56,7 @@ test('la page d\'Atlas est generee sans ecart : trois carrousels, un sommaire, t
   const { html, dits } = ecouter(() => V.rendreProjet(a, Date.now(), BASE));
   assert.deepEqual(dits, [], `la generation a signale : ${dits.join(' | ')}`);
   assert.equal((html.match(/<section class="carrousel"/g) || []).length, 3);
-  assert.equal((html.match(/class="diapo/g) || []).length, 24);
+  assert.equal((html.match(/class="diapo/g) || []).length, 25);
   assert.equal((html.match(/data-widget=/g) || []).length, 4, 'le cas Longchamp, l\'atelier, Rennes et l\'orage');
   assert.match(html, /<nav class="ancres"/);
   assert.match(html, /href="#composant"/);
