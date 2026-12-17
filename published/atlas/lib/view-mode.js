@@ -325,22 +325,18 @@ export function parseNavbarParam(search = '') {
 /**
  * La barre du haut est-elle retirée ?
  *
- * Deux raisons, et deux seulement :
- * - la page l'a demandé (`?navbar=false`, intégration en cadre) ;
- * - l'application Android, en lecture : sur un téléphone, la barre répète le
- *   nom de la scène et prend une hauteur dont la carte a besoin sur le
- *   terrain. Ce qu'elle portait — le menu principal, la recherche, le retour
- *   à l'édition — passe dans des commandes posées sur la carte.
+ * Une seule raison : la page l'a demandé (`?navbar=false`, intégration en cadre).
  *
- * Le widget garde sa barre en lecture : c'est elle qui dit « Lecture » et qui
- * porte la bascule, et rien au-dessus de lui ne la remplace.
+ * **L'en-tête reste dans toutes les postures, application comprise** (maquette « toutes tailles »). Elle était retirée dans
+ * l'application en lecture, et ses commandes passaient en trois ronds empilés sur la carte : un coin chargé, déséquilibré, et
+ * un nom de scène qui disparaissait au moment où l'on consulte. La barre porte le menu principal (marque et nom de la scène),
+ * la recherche et le mode, sur une ligne de 52 px.
  *
  * @param {{navbarParam?: boolean, application?: boolean, lecture?: boolean}} etat
  *   `navbarParam` : le verdict de `parseNavbarParam` (vrai = barre demandée)
  */
-export function barreRetiree({ navbarParam = true, application = false, lecture = false } = {}) {
-  if (!navbarParam) return true;
-  return !!application && !!lecture;
+export function barreRetiree({ navbarParam = true } = {}) {
+  return !navbarParam;
 }
 
 /**
@@ -356,8 +352,11 @@ export function barreRetiree({ navbarParam = true, application = false, lecture 
  * Elle ne paraît qu'en lecture — en édition, le module Récit du rail en tient
  * lieu — et se retire pendant la présentation, où la bulle porte la navigation.
  *
- * @param {{lecture?: boolean, nbEtapes?: number, enPresentation?: boolean}} etat
+ * Elle se retire aussi dans un contexte : un contexte est un cadrage de travail, pas une visite — « Lire le récit » à côté de
+ * « Contexte · Luminaires à remplacer » proposait de quitter son travail pour une visite guidée. Quitter le contexte la rend.
+ *
+ * @param {{lecture?: boolean, nbEtapes?: number, enPresentation?: boolean, contexteActif?: boolean}} etat
  */
-export function pastilleRecitRequise({ lecture, nbEtapes, enPresentation } = {}) {
-  return !!lecture && Number(nbEtapes) > 0 && !enPresentation;
+export function pastilleRecitRequise({ lecture, nbEtapes, enPresentation, contexteActif } = {}) {
+  return !!lecture && Number(nbEtapes) > 0 && !enPresentation && !contexteActif;
 }

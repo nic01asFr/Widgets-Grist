@@ -17,15 +17,16 @@
  * il nomme, et choisit parmi ce que `posturesOffertes` (lib/droits-tables.js)
  * propose. Grist refuse ce qui n'est pas permis, et Atlas l'apprend.
  */
-import { POSTURES } from './droits-tables.js?v=1.46.0';
+import { POSTURES } from './droits-tables.js?v=1.48.0';
+import { POSTURES_PUBLIQUES as MOTS } from './vocabulaire.js?v=1.48.0';
 
 export { POSTURES };
 
 /** Le nom et le sens de chaque posture, dits comme on les dit à l'écran. */
 export const LIBELLES = Object.freeze({
-  preparer: { nom: 'Préparer', badge: 'Édition', aide: 'Régler les couches, les formulaires, les contrôles et le récit' },
-  exploiter: { nom: 'Exploiter', badge: 'Exploitation', aide: 'Relever sur le terrain : choisir un objet, ajouter une visite' },
-  lecture: { nom: 'Lecture', badge: 'Lecture', aide: 'Consulter la carte, sans rien écrire' },
+  preparer: { nom: MOTS.preparer, badge: 'Édition', aide: 'Régler les couches, les formulaires, les contrôles et le récit' },
+  exploiter: { nom: MOTS.exploiter, badge: 'Exploitation', aide: 'Relever sur le terrain : choisir un objet, ajouter une visite' },
+  lecture: { nom: MOTS.lecture, badge: 'Lecture', aide: 'Consulter la carte, sans rien écrire' },
 });
 
 /** La posture que disent les deux booléens. */
@@ -66,4 +67,14 @@ export function postureParDefaut({ offertes = [], memorisee = null, initiale = n
   if (application && permises.includes('exploiter')) return 'exploiter';
   if (initiale && permises.includes(initiale)) return initiale;
   return permises[0];
+}
+
+/**
+ * Pourquoi « Exploiter » n'est pas offerte quand aucun formulaire de relevé n'est proposé, et OÙ le régler.
+ * Le chemin est celui de l'interface : sur téléphone le module Formulaires se trouve sous « Plus », sur
+ * écran large il est dans la barre latérale. L'interrupteur est celui de la Fiche d'une couche.
+ */
+export function raisonAucunFormulairePropose(tactile) {
+  const ou = tactile ? 'Plus, puis Formulaires' : 'le module Formulaires';
+  return `Aucun formulaire de relevé n’est proposé. En mode ${MOTS.preparer} : ${ou}, puis « Modifiable sur le terrain ».`;
 }

@@ -18,8 +18,8 @@
  * ajouter un GeoJSON, restaurer un projet, ou afficher le refus. Ce module, avec
  * `import-formats.js` qu'il lit, ne se charge qu'au premier fichier ouvert.
  */
-import { deballerScene, verifierFormeScene } from './scene-externe.js?v=1.46.0';
-import { lireFichier, natureFichier } from './import-formats.js?v=1.46.0';
+import { deballerScene, verifierFormeScene } from './scene-externe.js?v=1.48.0';
+import { lireFichier, natureFichier } from './import-formats.js?v=1.48.0';
 
 /**
  * @param {any} obj le JSON lu

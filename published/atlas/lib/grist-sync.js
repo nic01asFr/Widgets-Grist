@@ -6,23 +6,23 @@ import {
   rowsToGeoJSON,
   configLayerMeta,
   resolveSceneGeometryType,
-} from './grist-rows.js?v=1.46.0';
+} from './grist-rows.js?v=1.48.0';
 import {
   layerPrefsPayload,
   applyLayerPrefsBinding,
-} from './manifest-binding.js?v=1.46.0';
+} from './manifest-binding.js?v=1.48.0';
 import { parseGristBool } from './grist-bool.js';
-import { COLONNES_INTERNES_GRIST } from './grist-rows.js?v=1.46.0';
-import { isModelLayer } from './model-layer.js?v=1.46.0';
-import { parametresDObjetValides } from './parametres-objet.js?v=1.46.0';
-import { colonnesGeometrie, nomsColonnesGeometrie, cellulesGeometrie } from './geometrie-saisie.js?v=1.46.0';
+import { COLONNES_INTERNES_GRIST } from './grist-rows.js?v=1.48.0';
+import { isModelLayer } from './model-layer.js?v=1.48.0';
+import { parametresDObjetValides } from './parametres-objet.js?v=1.48.0';
+import { colonnesGeometrie, nomsColonnesGeometrie, cellulesGeometrie } from './geometrie-saisie.js?v=1.48.0';
 import {
   manifestGeometryType,
   atlasGeomToBridge,
   primaryColorFromDeclarative,
   colorFnFromDeclarative,
   syncFeatureColorsFromSymbolization,
-} from './declarative-style.js?v=1.46.0';
+} from './declarative-style.js?v=1.48.0';
 
 export const ATLAS_PREFS_TABLE = 'Atlas_LayerPrefs';
 
@@ -162,7 +162,7 @@ export function coucheAvecLignes(layer) {
  */
 export function peutPasserEnTable(layer, { lecture = false, grist = true } = {}) {
   const n = layer?.geojson?.features?.length || 0;
-  return !lecture && !!grist && !!layer && !coucheAvecLignes(layer) && !layer._distant && n > 0;
+  return !lecture && !!grist && !!layer && !coucheAvecLignes(layer) && !layer._distant && !layer._pgLive && n > 0;
 }
 
 /**

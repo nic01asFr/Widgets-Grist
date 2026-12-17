@@ -37,8 +37,8 @@ export const IMPORTS_THREE = Object.freeze({
   ktx2: () => import('three/addons/loaders/KTX2Loader.js'),
   meshopt: () => import('three/addons/libs/meshopt_decoder.module.js'),
   utils: () => import('three/addons/utils/BufferGeometryUtils.js'),
-  luminaires: () => import('./luminaires-three.js?v=1.46.0'),
-  casters: () => import('./extrusion-ombres.js?v=1.46.0'),
+  luminaires: () => import('./luminaires-three.js?v=1.48.0'),
+  casters: () => import('./extrusion-ombres.js?v=1.48.0'),
 });
 
 /**

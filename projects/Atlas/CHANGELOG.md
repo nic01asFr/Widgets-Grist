@@ -13,18 +13,13 @@ Adresse publique : `https://nic01asfr.github.io/Widgets-Grist/atlas/` (elle suit
 
 Une nouvelle empreinte du client s'accompagne d'une nouvelle `VERSION_CLIENT`, annoncée sur le fil des hôtes **avant** publication.
 
-## Non publié — image calée (branche `atlas/raster-calage`)
+## 1.48.0 — connecteur PostgreSQL, image calée, application et interface refaites pour toutes les tailles (17/12/2026)
 
-Aucun changement du contrat du composant BI ni du client de l'hôte. Détail : `docs/IMAGE-CALEE.md`.
+Aucun changement du contrat du composant BI (0.8) ni du client de l'hôte (`VERSION_CLIENT` 6, empreinte inchangée) : rien à faire pour les applications hôtes. Cette version publie en une fois ce qui était resté « non publié » depuis la 1.46.0.
 
-- **Une image se pose sur la carte** : plan de bâtiment, carte ancienne. Placement à la main (déplacer, agrandir, tourner, orienter la carte comme l'image), puis calage facultatif par repères (similitude dès deux, affine dès trois), avec l'écart de chaque repère en mètres et une flèche d'écart sur la carte.
-- **Réglages comme un raster** : opacité, luminosité, contraste, saturation, teinte, pixels nets, papier transparent.
-- **L'image est gardée dans le document Grist** : table `Atlas_Images`, une ligne par image (repères, modèle, réglages), l'image en pièce jointe, ou son adresse https sans rien verser. Créée seulement par une écriture, reversée seulement si l'image change, restaurée à l'ouverture, y compris en lecture seule. Une ligne illisible est dite, jamais effacée.
-- Correctif : fitToLayer ne lève plus sur une couche sans entités.
+### Connecteur PostgreSQL / PostGIS
 
-## Non publié — connecteur PostgreSQL / PostGIS (branche `claude/atlas-connecteur-pg`)
-
-Aucun changement du contrat du composant BI ni du client de l'hôte. Détail et état des essais : `docs/CONNECTEUR-POSTGRESQL.md`.
+Détail et état des essais : `docs/CONNECTEUR-POSTGRESQL.md`.
 
 - **Une table PostgreSQL est une vraie couche d'Atlas** : modeste, lue en GeoJSON par zone ; grosse (plus de 20 000 lignes), lue en tuiles vectorielles. Style, ordre, légende, fiche d'entité et filtres comme pour les autres couches ; classes et catégories calculées par la base.
 - **Lecture seule dans Atlas** ; la base se modifie par « Modifier les données » (ouvrir une ligne par sa clé ou cliquer une entité).
@@ -35,6 +30,26 @@ Aucun changement du contrat du composant BI ni du client de l'hôte. Détail et 
 - **Légende** : une couche en tuiles catégorisée liste ses catégories (avant, une pastille unique sous une carte catégorisée).
 - **Synchronisation** Grist ↔ PostgreSQL : copies, comparaison à trois états, conflits toujours demandés, simulation.
 - Le message d'une ligne absente ne prétend plus qu'elle a existé.
+
+### Image calée
+
+Détail : `docs/IMAGE-CALEE.md`.
+
+- **Une image se pose sur la carte** : plan de bâtiment, carte ancienne. Placement à la main (déplacer, agrandir, tourner, orienter la carte comme l'image), puis calage facultatif par repères (similitude dès deux, affine dès trois), avec l'écart de chaque repère en mètres et une flèche d'écart sur la carte.
+- **Réglages comme un raster** : opacité, luminosité, contraste, saturation, teinte, pixels nets, papier transparent.
+- **L'image est gardée dans le document Grist** : table `Atlas_Images`, une ligne par image (repères, modèle, réglages), l'image en pièce jointe, ou son adresse https sans rien verser. Créée seulement par une écriture, reversée seulement si l'image change, restaurée à l'ouverture, y compris en lecture seule. Une ligne illisible est dite, jamais effacée.
+- Correctif : fitToLayer ne lève plus sur une couche sans entités.
+
+### Application et interface
+
+- **Trois tailles, S, M et L**, décidées sur la largeur du widget (seuils 600 et 1100 px) ; un modèle des entrées dit où se trouve chaque bouton, et un test le garde.
+- **Menu principal ancré sous l'en-tête**, accueil des scènes en onglets (Scènes, Sur l'appareil, Compte), un seul sélecteur de posture (Modifier, Relever, Consulter), connexion d'après les maquettes.
+- **Dock de la carte** en groupes (champs, environnement, actions), sans rangée qui défile ; une plage entre deux bornes est un seul trait à deux poignées.
+- **Récit** : liste d'étapes et éditeur d'étape à droite.
+- **Saisie de terrain** : un écran de fin à la mesure de la correction ou de la création d'un objet, la position posée ne sert qu'une fois, la fiche écrit selon la règle qui l'a ouverte.
+- **Application Android** : le retour ferme ce qui est ouvert au lieu de quitter, les confirmations passent par une boîte en français, fermer la sauvegarde et se déconnecter.
+- **Vocabulaire** : un terme par notion (`lib/vocabulaire.js`), les tables qu'Atlas crée restent en arrière-plan (`lib/tables-sans-pages.js`).
+- Nombreux correctifs de mise en page (légende, attribution, pastilles d'aide de 44 px, danger en rouge).
 
 ## 1.46.0 — chargement à la demande, ombre des bâtiments sur les façades, avertissement pour les sources non lues (27/11/2026)
 

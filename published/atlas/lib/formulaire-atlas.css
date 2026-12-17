@@ -174,11 +174,77 @@
   color: var(--accent2);
 }
 
-#insp-body .fr-alert--success,
-#insp-body .fr-form__success {
+#insp-body .fr-alert--success {
   border-left-color: var(--green);
   background: rgba(91, 122, 79, 0.10);
   color: var(--green);
+}
+
+/* ---------- écran de fin (création, correction d'un objet) ----------
+   Le bloc entier était teinté en vert, texte compris : un aplat terne, de petites lettres vertes pâles. Le bloc reste neutre ;
+   seule la carte du message est verte, avec sa pastille de validation, le titre en encre et le détail lisible. */
+#insp-body .fr-form__success {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 2px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+
+#insp-body .fr-form__success .fr-alert--success {
+  position: relative;
+  margin: 0;
+  padding: 16px 16px 16px 58px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--green) 32%, transparent);
+  background: color-mix(in srgb, var(--green) 9%, var(--surface));
+  color: var(--ink);
+}
+
+#insp-body .fr-form__success .fr-alert--success::before {
+  content: '\2713';
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green);
+  color: #fff;
+  font: 700 15px/1 var(--sans);
+}
+
+#insp-body .fr-form__success .fr-form__success-titre {
+  margin: 0 0 3px;
+  font: 600 15.5px/1.25 var(--sans);
+  color: var(--ink);
+}
+
+#insp-body .fr-form__success .fr-alert--success p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+#insp-body .fr-form__success .fr-form__success-quand {
+  margin: 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#insp-body .fr-form__success .fr-alert--warning,
+#insp-body .fr-form__success .fr-alert--info {
+  margin: 0;
+  border-radius: 12px;
+  font-size: 12.5px;
 }
 
 #insp-body .fr-alert--error {

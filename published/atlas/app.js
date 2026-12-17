@@ -4,31 +4,32 @@
 // Fork propre depuis app_v6.js — v6 reste inchangée.
 // ============================================================
 
-import { urlSceneDepuisParam, chargerSceneExterne, VERSIONS_LUES, deballerScene, verifierFormeScene, adresseAdmise } from './lib/scene-externe.js?v=1.46.0';
-import { origineGrist } from './lib/charte/origine-grist.js?v=1.46.0';
-import { chargerThree } from './lib/three-differe.js?v=1.46.0';
-import { seuilDecoupe, cheminTranscodeur, chargeurDalles } from './lib/gltf-chargeur.js?v=1.46.0';
-import { lireCatalogue, resoudreObjet, choisirCatalogue } from './lib/catalogue-objets.js?v=1.46.0';
-import { VERSION_ATLAS } from './lib/version-atlas.js?v=1.46.0';
-import { idObjet, estIdObjet, typeDeIdObjet, fichesObjets, ficheDeId } from './lib/modele-id.js?v=1.46.0';
+import { urlSceneDepuisParam, chargerSceneExterne, VERSIONS_LUES, deballerScene, verifierFormeScene, adresseAdmise } from './lib/scene-externe.js?v=1.48.0';
+import { origineGrist } from './lib/charte/origine-grist.js?v=1.48.0';
+import { chargerThree } from './lib/three-differe.js?v=1.48.0';
+import { seuilDecoupe, cheminTranscodeur, chargeurDalles } from './lib/gltf-chargeur.js?v=1.48.0';
+import { lireCatalogue, resoudreObjet, choisirCatalogue } from './lib/catalogue-objets.js?v=1.48.0';
+import { VERSION_ATLAS } from './lib/version-atlas.js?v=1.48.0';
+import { idObjet, estIdObjet, typeDeIdObjet, fichesObjets, ficheDeId } from './lib/modele-id.js?v=1.48.0';
 import {
     descripteursDuType, proprietesEffectives, appliquerComportement, parametresDeCoucheValides, parametresDObjetValides,
     resoudreParametre, validerSaisie, avecReglageDeCouche, avecLiaison, champPropose, bilanParametre, phraseBilan,
     formaterValeur, libelleOrigine, groupesDeFamille,
-} from './lib/parametres-objet.js?v=1.46.0';
-import { planFiger, FIGES_PAR_DEFAUT } from './lib/parametres-figer.js?v=1.46.0';
-import { instantScene, fuseauScene, fuseauValide, dateLocaleScene, dateValide, horlogeDepuisReglages, soleilMemorise } from './lib/horloge-scene.js?v=1.46.0';
-import { etatPointLumineux, heureLocale, instantLocal } from './lib/eclairage-profil.js?v=1.46.0';
-import { coucherLever, positionSoleil } from './lib/soleil.js?v=1.46.0';
-import { normaliserSetSun, reglageDepuisInstant, etatSoleil, blocSoleilExport, creerSignalSoleil } from './lib/soleil-hote.js?v=1.46.0';
-import { resumerRecit, resoudreEtape, normaliserOptionsAller, etatEtape } from './lib/recit-hote.js?v=1.46.0';
-import { minutesDepuisPosition, positionDepuisMinutes, courbeHauteurs, geometrieArc, libelleHeure, minutesApresTouche } from './lib/arc-solaire.js?v=1.46.0';
-import { estPointLumineux, profilDuPoint, poseLuminaire, libelleEtat, detailEtat, resumerEtats, pastilleEtat, luminairesDessinables, penteAuPied, luminairesHorsScene } from './lib/eclairage-rendu.js?v=1.46.0';
-import { ratioMaxDemande, plafondLePlusStrict } from './lib/ratio-hote.js?v=1.46.0';
-import { PALIERS, indicePalier, objectifImages, palierInitial, budgetDuPalier, ratioApplique, creerRegulateur } from './lib/qualite-eclairage.js?v=1.46.0';
-import { opaciteNuit, facteursNuit, creerCoucheNuit, estNonEclaire, couleurSousNuit, LUMIERE_BATI_NUIT, AMBIANCE_NUIT } from './lib/nuit-rendu.js?v=1.46.0';
-import { batimentsProches, geometrieMurs, batisDeCoucheAtlas } from './lib/facades-eclairees.js?v=1.46.0';
-import { capacites, peutSAuthentifier } from './lib/data-client.js?v=1.46.0';
+} from './lib/parametres-objet.js?v=1.48.0';
+import { planFiger, FIGES_PAR_DEFAUT } from './lib/parametres-figer.js?v=1.48.0';
+import { instantScene, fuseauScene, fuseauValide, dateLocaleScene, dateValide, horlogeDepuisReglages, soleilMemorise } from './lib/horloge-scene.js?v=1.48.0';
+import { etatPointLumineux, heureLocale, instantLocal } from './lib/eclairage-profil.js?v=1.48.0';
+import { coucherLever, positionSoleil } from './lib/soleil.js?v=1.48.0';
+import { normaliserSetSun, reglageDepuisInstant, etatSoleil, blocSoleilExport, creerSignalSoleil } from './lib/soleil-hote.js?v=1.48.0';
+import { resumerRecit, resoudreEtape, normaliserOptionsAller, etatEtape } from './lib/recit-hote.js?v=1.48.0';
+import { minutesDepuisPosition, positionDepuisMinutes, courbeHauteurs, geometrieArc, libelleHeure, minutesApresTouche } from './lib/arc-solaire.js?v=1.48.0';
+import { estPointLumineux, profilDuPoint, poseLuminaire, libelleEtat, detailEtat, resumerEtats, pastilleEtat, luminairesDessinables, penteAuPied, luminairesHorsScene } from './lib/eclairage-rendu.js?v=1.48.0';
+import { ratioMaxDemande, plafondLePlusStrict } from './lib/ratio-hote.js?v=1.48.0';
+import { confirmerDialogue } from './lib/dialogue.js?v=1.48.0';
+import { PALIERS, indicePalier, objectifImages, palierInitial, budgetDuPalier, ratioApplique, creerRegulateur } from './lib/qualite-eclairage.js?v=1.48.0';
+import { opaciteNuit, facteursNuit, creerCoucheNuit, estNonEclaire, couleurSousNuit, LUMIERE_BATI_NUIT, AMBIANCE_NUIT } from './lib/nuit-rendu.js?v=1.48.0';
+import { batimentsProches, geometrieMurs, batisDeCoucheAtlas } from './lib/facades-eclairees.js?v=1.48.0';
+import { capacites, peutSAuthentifier, televerserPieceJointe } from './lib/data-client.js?v=1.48.0';
 import {
   detectDocMode,
   loadLatestSceneManifest,
@@ -36,8 +37,8 @@ import {
   loadSceneManifestLayers,
   materializeDeferredLayer,
   boundsFromVisibleLayers,
-} from './lib/scene-loader.js?v=1.46.0';
-import { boundsFromGeoJSON, COLONNES_INTERNES_GRIST } from './lib/grist-rows.js?v=1.46.0';
+} from './lib/scene-loader.js?v=1.48.0';
+import { boundsFromGeoJSON, COLONNES_INTERNES_GRIST } from './lib/grist-rows.js?v=1.48.0';
 import {
   moteurDisponible, valeursPourMoteur, pontFormulaire,
   reglagesFormulaire, libelleFormulaire,
@@ -46,54 +47,58 @@ import {
   gesteDEnregistrement, idFormulaireLibre, titreLibre,
   formDefCadre, nbChampsDef, champsDuFormulaire, champsDependants, colonnesHorsFormulaire,
   departsPossibles, LIBELLES_DEPART, valeursDeDepart, aRetenir, phrasePreremplis, moiDansTable, tableDePersonnes,
-} from './lib/fiche-formulaire.js?v=1.46.0';
-import { chargerSchema, typeColonneDepuisValeurs, tablesReferencant } from './lib/schema-grist.js?v=1.46.0';
-import { lireFormulairesDuDocument } from './lib/formulaires-document.js?v=1.46.0';
-import { pointFallbackZoom, centroidCollection, featureCentroid } from './lib/point-fallback.js?v=1.46.0';
-import { construireReseau, itineraire as calculerItineraire } from './lib/itineraire.js?v=1.46.0';
+} from './lib/fiche-formulaire.js?v=1.48.0';
+import { chargerSchema, typeColonneDepuisValeurs, tablesReferencant } from './lib/schema-grist.js?v=1.48.0';
+import { lireFormulairesDuDocument } from './lib/formulaires-document.js?v=1.48.0';
+import { pointFallbackZoom, centroidCollection, featureCentroid } from './lib/point-fallback.js?v=1.48.0';
+import { construireReseau, itineraire as calculerItineraire } from './lib/itineraire.js?v=1.48.0';
 import {
   stopsDepuisSeuils, seuilsDeStops, seuilsAutomatiques, inverserCouleurs, comptesParClasse, libelleClasse,
   stopsPourCarte, TRANSPARENT, COULEURS_PAR_DEFAUT,
-} from './lib/classes.js?v=1.46.0';
+} from './lib/classes.js?v=1.48.0';
 import {
   GRAPPES_DEFAUT, configGrappes, grappable, grappesActives, optionsGrappes, couleurGrappe, pireDisponible,
   zoomFormes, FILTRE_GRAPPE, FILTRE_ISOLE, RAYON_GRAPPE,
-} from './lib/grappes.js?v=1.46.0';
-import { isModelLayer, objectInspectorTabs, ONGLET_3D, ONGLET_SPECS, ONGLET_FICHE } from './lib/model-layer.js?v=1.46.0';
+} from './lib/grappes.js?v=1.48.0';
+import { isModelLayer, objectInspectorTabs, ONGLET_3D, ONGLET_SPECS, ONGLET_FICHE } from './lib/model-layer.js?v=1.48.0';
 import {
   moveSequence, displayOrder, moveLayerInStack, insertionIndex, sortByRank,
   dropIndex, reorderByDrop, ancreAuDessus, layerGfxIds, SUFFIXES_HABILLAGE,
-} from './lib/layer-order.js?v=1.46.0';
+} from './lib/layer-order.js?v=1.48.0';
 import {
   candidatsReference, analyserReference, entreesReference, categoriesDepuisReference,
   expressionRang, expressionIcone, idImage, tableReferencee, champsAvecImages,
-} from './lib/table-reference.js?v=1.46.0';
+} from './lib/table-reference.js?v=1.48.0';
 import {
   bulleParDefaut, colonneDate, derniereLigneLiee, nombreLignesLiees, dateCourte,
   lienItineraire, modeleBulle, idsPiecesJointes,
-} from './lib/bulle-objet.js?v=1.46.0';
-import { echapper, chaineJs, assainirTexte } from './lib/html.js?v=1.46.0';
-import { attributionSure } from './lib/attribution.js?v=1.46.0';
-import { creerToast } from './lib/toast.js?v=1.46.0';
-import { contextesProposes, contexteDeCle, usageDe, avecUsage, relevesDe, releveProposeDans, basculerReleve, tourneeDe, pastillesDe, pastilleOfferte } from './lib/contextes.js?v=1.46.0';
-import { ordonnerLeLong, rangDansTournee, voisinDansTournee, direLongueur, departDeTournee } from './lib/tournee.js?v=1.46.0';
-import { SEUIL_VOLUME_M, marquerTailles, filtreVolume, filtreVaste } from './lib/volume-relief.js?v=1.46.0';
-import { nomDeTableLibre } from './lib/atlas-tables.js?v=1.46.0';
-import { champsDeLEntite, entreeObjet, listerObjets, dernieresParObjet } from './lib/objets-liste.js?v=1.46.0';
-import { decisionOuverture } from './lib/ouvrir-objet.js?v=1.46.0';
-import { creerDroits, apprendre, categorieTable, configurationEcrivable, posturesOffertes } from './lib/droits-tables.js?v=1.46.0';
-import { idLigne, retrouverEntite } from './lib/selection-grist.js?v=1.46.0';
-import { creerAccesDalles } from './lib/dalles3d-acces.js?v=1.46.0';
-import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut } from './lib/posture.js?v=1.46.0';
-import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=1.46.0';
-import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=1.46.0';
-import { edgeScrollStep } from './lib/edge-scroll.js?v=1.46.0';
-import { basemapLayerIds, quandNouveauStyle } from './lib/basemap-layers.js?v=1.46.0';
+} from './lib/bulle-objet.js?v=1.48.0';
+import { echapper, chaineJs, assainirTexte } from './lib/html.js?v=1.48.0';
+import { attributionSure } from './lib/attribution.js?v=1.48.0';
+import { creerToast } from './lib/toast.js?v=1.48.0';
+import { contextesProposes, contexteDeCle, usageDe, avecUsage, relevesDe, releveProposeDans, basculerReleve, tourneeDe, pastillesDe, pastilleOfferte } from './lib/contextes.js?v=1.48.0';
+import { ordonnerLeLong, rangDansTournee, voisinDansTournee, direLongueur, departDeTournee } from './lib/tournee.js?v=1.48.0';
+import { SEUIL_VOLUME_M, marquerTailles, filtreVolume, filtreVaste } from './lib/volume-relief.js?v=1.48.0';
+import { nomDeTableLibre } from './lib/atlas-tables.js?v=1.48.0';
+import { champsDeLEntite, entreeObjet, listerObjets, dernieresParObjet } from './lib/objets-liste.js?v=1.48.0';
+import { decisionOuverture } from './lib/ouvrir-objet.js?v=1.48.0';
+import { pagesDeTablesCreees, actionRetirerPages } from './lib/tables-sans-pages.js?v=1.48.0';
+import { creerDroits, apprendre, categorieTable, configurationEcrivable, posturesOffertes } from './lib/droits-tables.js?v=1.48.0';
+import { idLigne, retrouverEntite } from './lib/selection-grist.js?v=1.48.0';
+import { creerAccesDalles } from './lib/dalles3d-acces.js?v=1.48.0';
+import { estApplicationNative, creerRetour, saisieAvecContenu } from './lib/retour.js?v=1.48.0';
+import { POSTURES, LIBELLES, postureDepuis, etatDePosture, postureParDefaut, raisonAucunFormulairePropose } from './lib/posture.js?v=1.48.0';
+import { POSTURES_PUBLIQUES } from './lib/vocabulaire.js?v=1.48.0';
+import { groupeDePastille, GROUPES_DOCK, DISPOSITIONS } from './lib/modele-entrees.js?v=1.48.0';
+import { capturerApparence, restaurerApparence, memeApparence, Historique } from './lib/historique-apparence.js?v=1.48.0';
+import { pasAffiche, rangParmiAffiches } from './lib/revue-selection.js?v=1.48.0';
+import { edgeScrollStep } from './lib/edge-scroll.js?v=1.48.0';
+import { basemapLayerIds, quandNouveauStyle } from './lib/basemap-layers.js?v=1.48.0';
 import {
   extrusionExpressions,
   paliersDemDifferents, altitudeOrigineStable, ecartAuSol,
   garderDemAuRechargement, optionsSourceGeojson, evenementMntArrive, cleAltitude,
-} from './lib/terrain-base.js?v=1.46.0';
+} from './lib/terrain-base.js?v=1.48.0';
 import {
   loadLayerPrefs,
   clePrefsCouche,
@@ -111,20 +116,20 @@ import {
   colonnesEcrivables,
   lignePrefs,
   ATLAS_PREFS_SCHEMA,
-} from './lib/grist-sync.js?v=1.46.0';
+} from './lib/grist-sync.js?v=1.48.0';
 import {
   TYPES_COUCHE, LIBELLES_TYPE, planNouvelleCouche, colonneGeometrieNouvelleCouche,
   actionsNouvelleCouche, lireCreation, messageRefus,
-} from './lib/nouvelle-couche.js?v=1.46.0';
+} from './lib/nouvelle-couche.js?v=1.48.0';
 import {
   TYPES_CHAMP, typeChamp, planAjoutChamp, planReleveLie, champDepuisPlan, defAvecChamp, defPourReleve,
   phraseAjoutChamp, phraseReleveLie, messageRefusChamp, SOURCES_PAR_GEOMETRIE, libelleSource, sourcesRetenues, indexDatePrincipale, champSymbolisable,
-} from './lib/champ-formulaire.js?v=1.46.0';
+} from './lib/champ-formulaire.js?v=1.48.0';
 import {
-  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint,
+  creationPossible, creationProposeeEnExploitation, pointDepuisClic, cellulesPourCouche, actionCreation, rowIdCree, libellePoint, adapterEcranDeFin, adapterFinModification,
   formeValidee, libelleMesures, pointAccroche, actionInverse,
   modificationPossible, aDesAltitudes, ligneDepuisTable, cellulesDeLigne, decisionModification, actionModification,
-} from './lib/saisie-objet.js?v=1.46.0';
+} from './lib/saisie-objet.js?v=1.48.0';
 import {
   colonnesGeometrie,
   nomsColonnesGeometrie,
@@ -132,7 +137,7 @@ import {
   rangsDepuisRowIds,
   familleGeometrie,
   mesurerGeometrie,
-} from './lib/geometrie-saisie.js?v=1.46.0';
+} from './lib/geometrie-saisie.js?v=1.48.0';
 import {
   syncColorCategoriesFromFeatures,
   applyCategoryColorsToFeatures,
@@ -144,14 +149,17 @@ import {
   resolveFeaturePropertyKey,
   graduatedStops,
   recolorStops,
-} from './lib/declarative-style.js?v=1.46.0';
+} from './lib/declarative-style.js?v=1.48.0';
 import {
   scanGeoTables,
   detectGeometryColumn,
   tableToGeoJSON,
   isLinkedTableLayer,
   formatGeometrie,
-} from './lib/geo-tables.js?v=1.46.0';
+} from './lib/geo-tables.js?v=1.48.0';
+import { lireLiaison, ligneLiaison } from './lib/pg-liaisons.js?v=1.48.0';
+import { htmlCouchesPgPanneau } from './lib/vue-pg-rendu.js?v=1.48.0';
+import { typeDominant, identifiantsCoucheAtlas, valeursDepuisStats, bornesDepuisStats } from './lib/pg-couche-atlas.js?v=1.48.0';
 import {
   layerFieldNames,
   controlFieldType,
@@ -176,7 +184,7 @@ import {
   pasDuCurseur,
   valeurDuCurseur,
   MAX_VALEURS_LISTE,
-} from './lib/controls.js?v=1.46.0';
+} from './lib/controls.js?v=1.48.0';
 import {
   captureStoryState,
   saveStoryToGrist,
@@ -184,7 +192,7 @@ import {
   assurerCles,
   storyToManifestFragment,
   coucheDuRecit,
-} from './lib/story.js?v=1.46.0';
+} from './lib/story.js?v=1.48.0';
 import {
   copieLineaire,
   estLineaire,
@@ -206,11 +214,11 @@ import {
   retirerTrace,
   objetsAutour,
   objetsLeLong,
-} from './lib/trajet.js?v=1.46.0';
+} from './lib/trajet.js?v=1.48.0';
 import {
   syncLayerDeclarative,
   declarativeFromAtlasLayer,
-} from './lib/manifest-binding.js?v=1.46.0';
+} from './lib/manifest-binding.js?v=1.48.0';
 import {
   cameraStorageKey as viewportCameraKey,
   shouldAutoFitInitialBounds,
@@ -223,7 +231,7 @@ import {
   margesCarte,
   dureeRestante,
   moduleCedeALaFiche,
-} from './lib/viewport.js?v=1.46.0';
+} from './lib/viewport.js?v=1.48.0';
 import {
   parseAtlasMode,
   resolveAccess,
@@ -238,36 +246,36 @@ import {
   probeCanWriteDoc,
   sonderEcritureDoc,
   isWriteAclError,
-} from './lib/view-mode.js?v=1.46.0';
-import { mettreAPlat } from './lib/vue-import.js?v=1.46.0';
-import { attributionDe, htmlProvenance } from './lib/provenance-couche.js?v=1.46.0';
-import { boutonsSourcesImport, entreesPaletteSources } from './lib/sources-import.js?v=1.46.0';
-import { enTetesOsm, messageRefusOsm, avecReprises, requeteOsm, repliWeb } from './lib/osm-requete.js?v=1.46.0';
-import { objetsPourPalette, nomObjet } from './lib/palette-objets.js?v=1.46.0';
-import { objetLePlusProche, direDistance, lignesReleve, distanceMetres } from './lib/releve.js?v=1.46.0';
-import { capUtilisable } from './lib/cap-position.js?v=1.46.0';
+} from './lib/view-mode.js?v=1.48.0';
+import { mettreAPlat } from './lib/vue-import.js?v=1.48.0';
+import { attributionDe, htmlProvenance } from './lib/provenance-couche.js?v=1.48.0';
+import { boutonsSourcesImport, entreesPaletteSources } from './lib/sources-import.js?v=1.48.0';
+import { enTetesOsm, messageRefusOsm, avecReprises, requeteOsm, repliWeb } from './lib/osm-requete.js?v=1.48.0';
+import { objetsPourPalette, nomObjet } from './lib/palette-objets.js?v=1.48.0';
+import { objetLePlusProche, direDistance, lignesReleve, distanceMetres } from './lib/releve.js?v=1.48.0';
+import { capUtilisable } from './lib/cap-position.js?v=1.48.0';
 import {
   etageCoteACote,
   legendeAuRas,
   margeBasseRecit,
   pastilleLocalisationRequise,
   formeBandeauInfos,
-} from './lib/habillage-carte.js?v=1.46.0';
+} from './lib/habillage-carte.js?v=1.48.0';
 import {
   createDefaultViewerControls,
   getViewerControl,
   setViewerExposed as setViewerExposedFn,
   parseViewerControls,
-} from './lib/viewer-controls.js?v=1.46.0';
+} from './lib/viewer-controls.js?v=1.48.0';
 import {
   loadScenePrefs,
   saveScenePrefs,
-} from './lib/scene-prefs.js?v=1.46.0';
-import { ouvertureEffective, normaliserExposition, expositionVide } from './lib/exposition.js?v=1.46.0';
-import { cadrageEffectif, centreDesBornes } from './lib/cadrage.js?v=1.46.0';
-import { exposerCarte, signalerCartePrete, styleDeBaseIllisible } from './lib/acces-carte.js?v=1.46.0';
-import { STYLE_BASE_URL, STYLE_HORS_RESEAU, LOCALE_CARTE, GLYPHES_EMBARQUES } from './lib/fonds-base.js?v=1.46.0';
-import { ecrireCache } from './lib/demarrage-cache.js?v=1.46.0';
+} from './lib/scene-prefs.js?v=1.48.0';
+import { ouvertureEffective, normaliserExposition, expositionVide } from './lib/exposition.js?v=1.48.0';
+import { cadrageEffectif, centreDesBornes } from './lib/cadrage.js?v=1.48.0';
+import { exposerCarte, signalerCartePrete, styleDeBaseIllisible } from './lib/acces-carte.js?v=1.48.0';
+import { STYLE_BASE_URL, STYLE_HORS_RESEAU, LOCALE_CARTE, GLYPHES_EMBARQUES } from './lib/fonds-base.js?v=1.48.0';
+import { ecrireCache } from './lib/demarrage-cache.js?v=1.48.0';
 
 // Le style de base est demandé dès le chargement du module (pendant que l'API de plugin et le document se chargent) : la carte est créée déjà peinte aux couleurs du thème, sans
 // image intermédiaire aux couleurs d'origine (voir `initMap`). Hors réseau ou en échec : null, et la carte retombe sur l'adresse du style, comme avant.
@@ -534,7 +542,8 @@ function majIndicateurEnregistrement() {
     b.hidden = !visible;
     if (!visible) return;
     const auto = autoActif();
-    const textes = { propre: 'Enregistré', modifie: auto ? 'Modifié…' : 'Non enregistré', envoi: 'Enregistrement…', erreur: 'Échec · réessayer' };
+    const heure = _enregDernier ? ' à ' + new Date(_enregDernier).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const textes = { propre: 'Enregistré' + heure, modifie: auto ? 'Modifié…' : 'Non enregistré', envoi: 'Enregistrement…', erreur: 'Échec · réessayer' };
     b.dataset.etat = _enregEtat;
     b.querySelector('.enreg-lib').textContent = textes[_enregEtat];
     const quand = _enregDernier ? ' · ' + new Date(_enregDernier).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -585,6 +594,8 @@ async function enregistrerAuto() {
                 layer._apparence = snap;
             } catch (e) { echec = true; console.warn('[Atlas] enregistrement automatique', e?.message || e); }
         }
+        // Les images calées vivent dans leur propre table : même cadence, même état « Enregistré / Échec ».
+        try { await persisterImagesDocument(); } catch (e) { echec = true; console.warn('[Atlas] images calées du document', e?.message || e); }
     } finally { _enregOccupe = false; }
     if (!echec) {
         _enregDernier = Date.now();
@@ -669,6 +680,34 @@ async function retablirApparence() {
     if (await appliquerPas(pas, 'apres')) showToast(`Rétabli${nom ? ' · ' + nom : ''}`, 'info');
 }
 
+/**
+ * Qui je suis et ce que je peux faire : le détail du badge de la barre (initiales). Au toucher sur téléphone, où le survol
+ * n'existe pas ; aussi l'entrée « Droits » de Plus › Projet.
+ */
+function ouvrirPanneauDroits(ancre = null) {
+    if (document.getElementById('panneau-droits')) { document.getElementById('panneau-droits').remove(); return; }
+    const avatar = $('user-badge');
+    const qui = avatar?.dataset.qui || CONFIG.grist.user?.name || CONFIG.grist.user?.email || '';
+    const droit = avatar?.dataset.droit || (CONFIG.viewMode ? 'Lecture seule' : 'Édition autorisée');
+    const p = document.createElement('div');
+    p.id = 'panneau-droits';
+    p.className = 'posture-menu panneau-enreg';
+    p.setAttribute('role', 'dialog');
+    p.setAttribute('aria-label', 'Droits sur ce document');
+    p.innerHTML = `<div class="posture-titre">Droits sur ce document</div>
+        <div class="posture-choix" style="cursor:default"><span class="posture-nom">${echapper(qui || 'Personne connectée inconnue')}</span><span class="posture-aide">${echapper(droit)}</span></div>`;
+    document.body.appendChild(p);
+    if (ancre && !surTelephone()) {
+        const r = ancre.getBoundingClientRect();
+        p.style.top = `${r.bottom + 8}px`;
+        p.style.left = `${Math.max(12, Math.min(r.right - p.offsetWidth, window.innerWidth - p.offsetWidth - 12))}px`;
+    }
+    setTimeout(() => document.addEventListener('click', function f(e) {
+        if (p.contains(e.target)) return;
+        p.remove(); document.removeEventListener('click', f, true);
+    }, true), 0);
+}
+
 function fermerPanneauEnreg() {
     document.getElementById('panneau-enreg')?.remove();
     document.removeEventListener('pointerdown', _fermeturePanneauEnreg, true);
@@ -687,6 +726,7 @@ function ouvrirPanneauEnreg(ancre) {
     p.setAttribute('aria-label', 'Enregistrement');
     const auto = autoActif();
     p.innerHTML = `<div class="posture-titre">Enregistrement</div>
+        <div class="enreg-etat-ligne">${echapper($('btn-enreg')?.querySelector('.enreg-lib')?.textContent || '')}</div>
         <label class="enreg-reglage"><input type="checkbox" id="enreg-auto" ${auto ? 'checked' : ''}>
             <span>Enregistrer automatiquement<small>L’apparence des couches s’écrit dans le document 2 s après le dernier réglage. Les couches copiées (sans table) s’enregistrent par « Enregistrer l’apparence ».</small></span></label>
         <button type="button" class="btn btn-soft btn-full" id="enreg-maintenant">Enregistrer maintenant</button>`;
@@ -1124,6 +1164,9 @@ const OSM_PRESETS = {
 // SYMBOLISATION — helpers (expressions compatibles MapLibre)
 // ============================================================
 function getUniqueValues(layer, field, max = 100) {
+    // Une couche en tuiles n'a pas d'entités : les valeurs viennent des statistiques que la base a calculées sur toute la table (`/rpc/stats`).
+    const deLaBase = valeursDepuisStats(layer?._stats?.[field], max);
+    if (deLaBase) return deLaBase;
     const propKey = resolveFeaturePropertyKey(layer, field);
     const counts = new Map();
     (layer.geojson?.features || []).forEach((f) => {
@@ -1135,6 +1178,8 @@ function getUniqueValues(layer, field, max = 100) {
         .sort((a, b) => b.count - a.count).slice(0, max);
 }
 function getNumericRange(layer, field) {
+    const deLaBase = bornesDepuisStats(layer?._stats?.[field], layer?._statsTotal);
+    if (deLaBase) return deLaBase;
     const propKey = resolveFeaturePropertyKey(layer, field);
     let min = Infinity, max = -Infinity, count = 0;
     (layer.geojson?.features || []).forEach((f) => {
@@ -3316,7 +3361,7 @@ async function initMap() {
     if (!_fondDeRepli && _bm === BASEMAPS.theme) {
         try {
             const mem = (typeof window !== 'undefined' && window.__atlasDemarrage && window.__atlasDemarrage.theme) || null;
-            _fondThemeModule = await import('./lib/fond-theme.js?v=1.46.0');
+            _fondThemeModule = await import('./lib/fond-theme.js?v=1.48.0');
             if (mem && mem.plan && mem.plan.fond) _planTheme = { ...mem.plan }; else await rafraichirFondTheme();
             const json = await _styleBasePrefetch;
             if (json && Array.isArray(json.layers) && _planTheme) styleInitial = _fondThemeModule.themerStyle(json, _planTheme);
@@ -3744,7 +3789,7 @@ function appliquerFondTheme() {
 }
 async function rafraichirFondTheme() {
     try {
-        const [FT, RS, SC] = await Promise.all([import('./lib/fond-theme.js?v=1.46.0'), import('./lib/charte/resolution.js'), import('./lib/charte/schema.js')]);
+        const [FT, RS, SC] = await Promise.all([import('./lib/fond-theme.js?v=1.48.0'), import('./lib/charte/resolution.js'), import('./lib/charte/schema.js')]);
         const hote = _charteDuFond ? SC.assainir(_charteDuFond).charte : {};
         _planTheme = { ...RS.resoudre({ hote }).charte.fond.plan };
         _fondThemeModule = FT;
@@ -4063,6 +4108,19 @@ function removeLayerGfx(layer) {
 function addRasterLayerToMap(layer) {
     removeLayerGfx(layer);
     if (map.getSource(layer.id)) map.removeSource(layer.id);
+    if (layer._imageCalee) {
+        // Image posée par ses quatre coins (lib/couche-image.js) : une source `image`, pas de tuiles.
+        const src = _coucheImageModule.sourceImage(layer);
+        if (!src) return false;
+        map.addSource(layer.id, src);
+        map.addLayer(poserBornesZoom({
+            id: layer.id, type: 'raster', source: layer.id,
+            paint: { 'raster-opacity': Number.isFinite(layer.opacity) ? layer.opacity : 0.8, 'raster-fade-duration': 0 },
+        }, layer));
+        appliquerReglagesRaster(layer);
+        if (layer.rasterReglages?.papier?.actif) appliquerPapier(layer, false);
+        return true;
+    }
     map.addSource(layer.id, {
         type: 'raster',
         tiles: layer._tiles,
@@ -4086,6 +4144,7 @@ function addLayerToMap(layer) {
         try { return addRasterLayerToMap(layer); }
         catch (e) { console.warn('[Atlas] tuiles non montées —', layer.name, e.message); return false; }
     }
+    if (layer._tuilesPg) return addTuilesPgToMap(layer);
     try {
         indexFeatures(layer);
         removeLayerGfx(layer);
@@ -4691,10 +4750,21 @@ function wireLayerReorder(root) {
     });
 }
 
+/**
+ * Le panneau « Couches » est-il VRAIMENT affiché ? Le module courant reste « couches » quand on ouvre dessous un panneau
+ * d'import (PostgreSQL, OSM, IGN) : se fier à lui seul redessinait la liste des couches PAR-DESSUS ce panneau, à la première
+ * relecture d'apparence ou de table (une table PostgreSQL choisie faisait disparaitre son panneau, sa fiche restait figee
+ * sur « Lecture de la zone visible… »). Le titre du panneau dit ce qui est a l'ecran.
+ */
+function panneauCouchesAffiche() {
+    const titre = $('module-title');
+    // En lecture seule, le même panneau s'appelle « Légende » (renderLayersPanelLecture) : il se redessine comme l'autre.
+    const nom = CONFIG.viewMode ? 'Légende' : 'Couches';
+    return !!titre && titre.textContent === nom && (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo');
+}
+
 function refreshLayersPanelIfOpen() {
-    if (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo') {
-        renderLayersPanel(STATE.currentModule);
-    }
+    if (panneauCouchesAffiche()) renderLayersPanel(STATE.currentModule);
 }
 
 /** Resynchronise toutes les couches (rechargement, prefs Grist, sortie récit). */
@@ -5880,6 +5950,8 @@ function openModule(name) {
         return;
     }
     STATE.currentModule = name;
+    // Quitter le panneau PostgreSQL emporte sa fiche.
+    retirerFichePg(false);
     // Choisir un module est explicite : il revient, même s'il avait cédé la place à la fiche.
     $('module-panel').classList.remove('module-cede');
     _moduleImpose = $('inspector')?.classList.contains('open') && STATE.selection.mode;
@@ -6077,7 +6149,7 @@ function geoTableMeta(g) {
 async function refreshGeoTables() {
     if (!CONFIG.grist.ready) { _geoTables = []; return; }
     try { _geoTables = await scanGeoTables(grist.docApi); } catch (e) { _geoTables = []; }
-    if (STATE.currentModule === 'couches') renderLayersPanel('couches');
+    if (panneauCouchesAffiche() && STATE.currentModule === 'couches') renderLayersPanel('couches');
 }
 
 function availableTablesSection() {
@@ -6098,6 +6170,7 @@ function availableTablesSection() {
             <div class="actions-grille">
                 ${CONFIG.grist.ready && canWrite(CONFIG.viewMode) ? `<button class="btn btn-soft" onclick="A.openNouvelleCouche()" title="Créer une couche vide, portée par une nouvelle table Grist">${icTrait(IC.plus)} Nouvelle</button>` : ''}
                 <button class="btn btn-soft" onclick="document.getElementById('file-input').click()" title="Ouvrir un fichier GeoJSON">${icTrait(IC.fichier)} Fichier</button>
+                <button class="btn btn-soft" onclick="A.ouvrirImageACaler()" title="Poser un plan ou une image sur la carte et la caler sur des repères">${icTrait(IC.cible)} Image à caler</button>
                 ${boutonsSourcesImport((n) => icTrait(IC[n]), echapper)}
                 ${CONFIG.grist.ready ? `<button class="btn btn-soft" onclick="A.openLinkTable()" title="Lier une autre table du document">${icTrait(IC.lien)} Autre table…</button>` : ''}
             </div>
@@ -6110,21 +6183,22 @@ function renderLayersPanel(mode) {
     }
     $('module-title').textContent = 'Couches';
     const body = $('module-body');
+    // Les couches PostgreSQL posées sur la carte : listées ici avec les autres (le module n'est chargé qu'à la première ouverture du panneau PostgreSQL).
+    const sectionPg = htmlCouchesPgPanneau(STATE.pgVue ? STATE.pgVue.listerCouchesPg() : [], { icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') });
     if (STATE.layers.length === 0) {
         body.innerHTML = `
-            <div class="empty"><div class="ic">${icTrait(IC.dossier, 40)}</div><div class="t">Aucune couche affichée</div><div class="h">Affiche une table ci-dessous, ou importe</div></div>
+            ${sectionPg || `<div class="empty"><div class="ic">${icTrait(IC.dossier, 40)}</div><div class="t">Aucune couche affichée</div><div class="h">Affiche une table ci-dessous, ou importe</div></div>`}
             ${availableTablesSection()}
             <div class="section"><div class="drop" id="drop" onclick="document.getElementById('file-input').click()"><div class="ic">${icTrait(IC.fichier, 40)}</div><div class="t">Glissez un fichier</div><div class="h">GeoJSON, GPX, KML, CSV</div></div></div>
             ${actions()}`;
         wireDrop();
         return;
     }
-    const allVis = STATE.layers.every((l) => l.visible !== false);
     body.innerHTML = `
         <div class="layer-bulk">
             <span class="layer-bulk-compte">${STATE.layers.length} couche${STATE.layers.length > 1 ? 's' : ''}</span>
-            <button type="button" class="btn-lien" ${allVis ? 'aria-pressed="true"' : ''} onclick="A.toggleAllLayers(true)">Tout afficher</button>
-            <button type="button" class="btn-lien" ${!STATE.layers.some((l) => l.visible !== false) ? 'aria-pressed="true"' : ''} onclick="A.toggleAllLayers(false)">Tout masquer</button>
+            <button type="button" class="btn-lien" onclick="A.toggleAllLayers(true)">Tout afficher</button>
+            <button type="button" class="btn-lien" onclick="A.toggleAllLayers(false)">Tout masquer</button>
         </div>
         <div class="layer-list">
             ${displayOrder(STATE.layers).map((l) => {
@@ -6149,7 +6223,7 @@ function renderLayersPanel(mode) {
                     <span class="layer-swatch" style="background:${fondPastilleCouche(l)}"></span>
                     <div class="layer-info">
                         <div class="layer-name" title="${escapeHtml(l.name)}">${echapper(l.name)}</div>
-                        <div class="layer-meta"><span>${formatLayerCount(l)} obj.</span>${is3D ? '<span class="badge3d">3D</span>' : ''}${linked
+                        <div class="layer-meta">${l._imageCalee ? etiquetteImageCalee(l) : `<span>${formatLayerCount(l)} obj.</span>`}${is3D ? '<span class="badge3d">3D</span>' : ''}${linked
                             ? '<span class="badge-saved" title="Objets liés aux lignes de ' + (l.sourceTable || 'la table') + ' — modifiables un par un">' + icLigne(IC.lien, 11) + ' table</span>'
                             : (l.gristId ? '<span class="badge-copie" title="Géométries copiées dans le document — pas de ligne par objet, donc pas de fiche modifiable">copie</span>' : '')}</div>
                     </div>
@@ -6158,6 +6232,7 @@ function renderLayersPanel(mode) {
                 </div>`;
             }).join('')}
         </div>
+        ${sectionPg}
         ${availableTablesSection()}
         ${actions()}`;
     wireLayerReorder(body);
@@ -6172,27 +6247,28 @@ function fermerMenuCouche() {
 function _fermetureMenuCouche(e) { if (!e.target.closest?.('#menu-couche')) fermerMenuCouche(); }
 function _toucheMenuCouche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermerMenuCouche(); } }
 
-/** Le menu des actions rares d'une ligne de couche : le zoom reste sur la ligne, ce qui détruit ou recharge passe ici. */
-function ouvrirMenuCouche(layer, ancre) {
+/**
+ * Un menu d'actions ancré sur un bouton « ⋯ » : le même pour une couche d'Atlas et pour une ligne du panneau PostgreSQL.
+ * @param {Element|null} ancre
+ * @param {string} titre  lu par les lecteurs d'écran
+ * @param {{id:string, nom:string, ic?:string, danger?:boolean}[]} items  `ic` : un nom de `IC`
+ * @param {(id:string)=>void} choisir
+ */
+function ouvrirMenuActions(ancre, titre, items, choisir) {
     fermerMenuCouche();
     const menu = document.createElement('div');
     menu.id = 'menu-couche';
     menu.className = 'posture-menu';
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', `Actions pour ${layer.name}`);
-    const items = [];
-    if (isLinkedTableLayer(layer)) items.push({ id: 'rafraichir', nom: 'Rafraîchir depuis la table', ic: IC.rafraichir });
-    items.push({ id: 'supprimer', nom: 'Supprimer la couche', ic: IC.corbeille, danger: true });
-    menu.innerHTML = items.map((i) => `<button type="button" role="menuitem" class="posture-choix menu-couche-item${i.danger ? ' danger' : ''}" data-act="${i.id}">
-        <span class="posture-nom">${icTrait(i.ic, 16)} ${echapper(i.nom)}</span></button>`).join('');
+    menu.setAttribute('aria-label', titre);
+    menu.innerHTML = items.map((i) => `<button type="button" role="menuitem" class="posture-choix menu-couche-item${i.danger ? ' danger' : ''}" data-act="${echapper(i.id)}">
+        <span class="posture-nom">${i.ic && IC[i.ic] ? icTrait(IC[i.ic], 16) : ''} ${echapper(i.nom)}</span></button>`).join('');
     document.body.appendChild(menu);
     menu.addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-act]');
         if (!b) return;
         fermerMenuCouche();
-        const evenement = { stopPropagation() {} };
-        if (b.dataset.act === 'rafraichir') A.refreshLayer(layer.id, evenement);
-        else A.deleteLayer(layer.id, evenement);
+        choisir(b.dataset.act);
     });
     if (ancre && !surTelephone()) {
         const r = ancre.getBoundingClientRect();
@@ -6206,6 +6282,197 @@ function ouvrirMenuCouche(layer, ancre) {
     menu.querySelector('.menu-couche-item')?.focus();
 }
 
+/** Le menu des actions rares d'une ligne de couche : le zoom reste sur la ligne, ce qui détruit ou recharge passe ici. */
+function ouvrirMenuCouche(layer, ancre) {
+    const items = [];
+    if (isLinkedTableLayer(layer)) items.push({ id: 'rafraichir', nom: 'Rafraîchir depuis la table', ic: 'rafraichir' });
+    if (layer._imageCalee) items.push({ id: 'recaler', nom: 'Recaler l’image', ic: 'cible' });
+    items.push({ id: 'supprimer', nom: 'Supprimer la couche', ic: 'corbeille', danger: true });
+    ouvrirMenuActions(ancre, 'Actions pour ' + layer.name, items, (id) => {
+        const evenement = { stopPropagation() {} };
+        if (id === 'recaler') recalerImage(layer.id);
+        else if (id === 'rafraichir') A.refreshLayer(layer.id, evenement);
+        else A.deleteLayer(layer.id, evenement);
+    });
+}
+
+/** Le panneau Couches se redessine quand les couches PostgreSQL changent — seulement s'il est CE QU'ON VOIT (jamais par-dessus le panneau PostgreSQL ou un autre module). */
+function rafraichirCouchesPg() {
+    if (panneauCouchesAffiche()) renderLayersPanel(STATE.currentModule);
+}
+/** Le menu d'une couche PostgreSQL du panneau Couches : le reste (modifier, garder, oublier) se fait dans le panneau PostgreSQL, qui porte la connexion. */
+function menuCouchePg(id, ev) {
+    if (ev) ev.stopPropagation();
+    const couche = STATE.pgVue ? STATE.pgVue.listerCouchesPg().find((c) => c.id === id) : null;
+    if (!couche) return;
+    const items = [{ id: 'panneau', nom: 'Modifier, garder… (panneau PostgreSQL)', ic: 'crayon' }];
+    if (!couche.enregistree) items.push({ id: 'retirer', nom: 'Retirer de la carte', ic: 'corbeille', danger: true });
+    ouvrirMenuActions(ev && ev.currentTarget, `Actions pour ${couche.libelle}`, items, (act) => {
+        if (act === 'panneau') A.openPG();
+        else if (act === 'retirer') STATE.pgVue.retirerCouchePg(id);
+    });
+}
+/**
+ * Une table PostgreSQL « en direct » comme VRAIE couche d'Atlas (`lib/pg-couche-atlas.js`) : symbologie, fiche d'entité, ordre, légende et filtres s'y appliquent.
+ * Les entités viennent des lectures de la zone visible (`surDonnees`) et ne s'écrivent JAMAIS dans le document ; seule l'apparence s'enregistre, dans `Atlas_LayerPrefs`,
+ * sous la clé stable de la table (`manifestLayerId`).
+ * @returns {{ids: object, surDonnees: Function, visible: Function, retirer: Function, layer: object}}
+ */
+function creerRenduCoucheAtlas({ id, libelle, couleur, geometrie, cle, url, connexion, schema, table }) {
+    const layer = makeLayer(libelle, geometrie || 'Polygon', { type: 'FeatureCollection', features: [] }, null, null);
+    layer.id = 'pg-' + id;
+    layer.color = couleur;
+    layer.source = 'postgresql';
+    layer.manifestLayerId = cle;
+    layer._pgLive = { url, connexion, schema, table };
+    // Une table de données n'a pas de hauteur : surfaces À PLAT (comme les couches d'analyse), pas en volumes.
+    layer.style = layer.style || { mode: 'mapbox' };
+    layer.style.polygonMode = 'flat';
+    initSymbolization(layer);
+    STATE.layers.splice(insertionIndex(STATE.layers, layer.geometryType), 0, layer);
+    addLayerToMap(layer);
+    updateRailBadge();
+    updateLegend();
+    rafraichirCouchesPg();
+    // L'apparence que le document garde pour cette table : le style retrouvé quand on la remet sur la carte.
+    if (CONFIG.grist.ready) {
+        loadLayerPrefs(grist.docApi).then((prefs) => {
+            if (!STATE.layers.includes(layer) || !prefs.has(cle)) return;
+            // Une couche déjà masquée (par la personne ou par la règle des grosses couches) le reste : l'apparence gardée ne la remet pas à l'écran.
+            const masqueeAvant = layer.visible === false;
+            applyLayerPrefs(layer, prefs);
+            if (masqueeAvant) layer.visible = false;
+            initSymbolization(layer);
+            addLayerToMap(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        }).catch((e) => console.warn('[Atlas] apparence de la couche PostgreSQL non relue :', e.message));
+    }
+    return {
+        layer,
+        ids: identifiantsCoucheAtlas(layer.id),
+        surDonnees(features) {
+            layer.geojson = { type: 'FeatureCollection', features };
+            const t = typeDominant(features, layer.geometryType);
+            indexFeatures(layer);
+            if (features.length && t !== layer.geometryType) { layer.geometryType = t; initSymbolization(layer); addLayerToMap(layer); } else syncLayerSourceData(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+        visible(v) {
+            layer.visible = v;
+            syncLayerToMapState(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+        retirer() {
+            const i = STATE.layers.indexOf(layer);
+            if (i >= 0) STATE.layers.splice(i, 1);
+            removeLayerGfx(layer);
+            if (STATE.selectedLayer === layer.id) STATE.selectedLayer = null;
+            updateRailBadge();
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+    };
+}
+/**
+ * Une couche en TUILES PBF : la source est vectorielle, et chaque couche MapLibre que le style pose sur elle doit nommer la couche DE LA TUILE (`source-layer`, le nom de la table).
+ * Plutôt que de le répéter à chaque `addLayer` du style (une douzaine), `map.addLayer` est enveloppé UNE fois : seule une spécification dont la source est une couche en tuiles est complétée.
+ */
+function installerSourceLayerPg() {
+    if (map.__sourceLayerPg) return;
+    map.__sourceLayerPg = true;
+    const ajouter = map.addLayer.bind(map);
+    map.addLayer = (spec, avant) => {
+        const c = spec && typeof spec.source === 'string' ? STATE.layers.find((l) => l._tuilesPg && l.id === spec.source) : null;
+        if (!c) return ajouter(spec, avant);
+        const mini = c._zoom && Number.isFinite(c._zoom.minzoom) ? { minzoom: Math.max(spec.minzoom || 0, c._zoom.minzoom) } : {};
+        return ajouter({ ...spec, 'source-layer': c._tuilesPg.table, ...mini }, avant);
+    };
+}
+function addTuilesPgToMap(layer) {
+    if (!mapStyleUsable() || !layer._tuilesPg.gabarit) return false;
+    try {
+        installerSourceLayerPg();
+        removeLayerGfx(layer);
+        map.addSource(layer.id, { type: 'vector', tiles: [layer._tuilesPg.gabarit], minzoom: 0, maxzoom: 22 });
+        initSymbolization(layer);
+        applyLayerStyle(layer);
+        applyMapLayerVisibility(layer, layer.visible !== false);
+        if (!map.getLayer(layer.id)) { console.warn('[Atlas] couche en tuiles : pas de layer MapLibre pour', layer.name); return false; }
+        applyLayerOrder();
+        return true;
+    } catch (e) {
+        console.error('[Atlas] addTuilesPgToMap échoué:', layer.name, e);
+        return false;
+    }
+}
+/**
+ * Une GROSSE table PostgreSQL comme VRAIE couche d'Atlas, lue en tuiles (`lib/pg-tuiles.js`). Atlas ne détient pas ses entités (`_distant`) : le style et les filtres passent
+ * par des expressions MapLibre, la fiche d'entité par l'entité touchée, et les bornes et catégories par les statistiques que la base calcule (`surStats`).
+ * Comme pour une petite table, seule l'apparence s'enregistre (`Atlas_LayerPrefs`).
+ */
+function creerRenduTuilesAtlas({ id, libelle, couleur, geometrie, cle, url, connexion, schema, table, lignesEstimees, champs }) {
+    const layer = makeLayer(libelle, geometrie || 'Polygon', { type: 'FeatureCollection', features: [] }, null, null);
+    layer.id = 'pg-' + id;
+    layer.color = couleur;
+    layer.source = 'postgresql';
+    layer.manifestLayerId = cle;
+    layer._pgLive = { url, connexion, schema, table };
+    layer._tuilesPg = { table, gabarit: null };
+    layer._distant = true;
+    layer._nFeaturesDeclare = Number.isFinite(lignesEstimees) ? lignesEstimees : null;
+    layer._fields = champs || [];
+    layer.style = layer.style || { mode: 'mapbox' };
+    layer.style.polygonMode = 'flat';
+    initSymbolization(layer);
+    STATE.layers.splice(insertionIndex(STATE.layers, layer.geometryType), 0, layer);
+    updateRailBadge();
+    updateLegend();
+    rafraichirCouchesPg();
+    if (CONFIG.grist.ready) {
+        loadLayerPrefs(grist.docApi).then((prefs) => {
+            if (!STATE.layers.includes(layer) || !prefs.has(cle)) return;
+            // Une couche déjà masquée (par la personne ou par la règle des grosses couches) le reste : l'apparence gardée ne la remet pas à l'écran.
+            const masqueeAvant = layer.visible === false;
+            applyLayerPrefs(layer, prefs);
+            if (masqueeAvant) layer.visible = false;
+            initSymbolization(layer);
+            if (layer._tuilesPg.gabarit) addLayerToMap(layer);
+            updateLegend();
+            rafraichirCouchesPg();
+        }).catch((e) => console.warn('[Atlas] apparence de la couche PostgreSQL non relue :', e.message));
+    }
+    const redessiner = () => { updateLegend(); rafraichirCouchesPg(); if (STATE.selectedLayer === layer.id) renderInspector(); };
+    return {
+        layer,
+        ids: identifiantsCoucheAtlas(layer.id),
+        poser(gabarit, zoomMin) {
+            layer._tuilesPg.gabarit = gabarit;
+            layer._zoom = { minzoom: zoomMin, maxzoom: null };
+            addLayerToMap(layer);
+            redessiner();
+        },
+        surChamps(liste) { layer._fields = liste; redessiner(); },
+        surStats(st) {
+            layer._stats = st && st.colonnes ? st.colonnes : null;
+            layer._statsTotal = st && Number.isFinite(st.total) ? st.total : 0;
+            if (Number.isFinite(layer._statsTotal) && layer._statsTotal > 0) layer._nFeaturesDeclare = layer._statsTotal;
+            redessiner();
+        },
+        visible(v) { layer.visible = v; syncLayerToMapState(layer); redessiner(); },
+        retirer() {
+            const i = STATE.layers.indexOf(layer);
+            if (i >= 0) STATE.layers.splice(i, 1);
+            removeLayerGfx(layer);
+            if (STATE.selectedLayer === layer.id) STATE.selectedLayer = null;
+            updateRailBadge();
+            updateLegend();
+            rafraichirCouchesPg();
+        },
+    };
+}
 function renderLayersPanelLecture() {
     titreModule('Légende', 'Affichage tel que configuré par l’éditeur.');
     const body = $('module-body');
@@ -6269,6 +6536,7 @@ const IC = {
     dossier:   '<path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H3z"/>',
     globe:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15 0 18M12 3C9.5 5.7 9.5 18 12 21"/>',
     carte:     '<path d="m9 3-6 3v15l6-3 6 3 6-3V3l-6 3z"/><path d="M9 3v15m6-12v15"/>',
+    baseDeDonnees: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     epingle:   '<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/>',
     loupe:     '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
     soleil:    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
@@ -6741,7 +7009,7 @@ function listDockPills() {
     // leur module dans le rail lateral. La pastille dit ce que le LECTEUR
     // verra ; c'est bien ce que le libelle promet sous chaque interrupteur.
     if (getViewerControl(vcs, 'sun')?.exposed) {
-        pills.push({ id: 'sun', kind: 'sun', icon: icTrait(IC.soleil, 16), label: 'Soleil' });
+        pills.push({ id: 'sun', kind: 'sun', icon: icTrait(IC.soleil, 16), label: 'Soleil', court: 'Soleil' });
     }
     // Le recit ne se lance que par cette pastille : le bouton de la barre et
     // le bouton flottant mobile sont retires (`pastilleRecitRequise`). Elle
@@ -6756,6 +7024,7 @@ function listDockPills() {
         lecture: CONFIG.viewMode,
         nbEtapes: etapesDeRecit,
         enPresentation: lecteurRecitActif(),
+        contexteActif: !!_contexteCle,
     })) {
         pills.unshift({
             id: 'recit',
@@ -6801,6 +7070,7 @@ function listDockPills() {
             icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
             label: courant ? `Contexte · ${courant.titre}` : 'Contexte',
             court: 'Contexte',
+            valeur: courant ? courant.titre : '',
         });
         // La tournée a son bouton quand le contexte en porte une : c'est une action (on la démarre), pas un réglage.
         if (tourneeActive()) {
@@ -6811,6 +7081,7 @@ function listDockPills() {
                 icon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg>',
                 label: (av ? `Tournée · ${av.rang} / ${av.total}` : 'Démarrer la tournée') + (longueurDeTournee(tourneeActive()) ? ` · ${longueurDeTournee(tourneeActive())}` : ''),
                 court: 'Tournée',
+                valeur: av ? `${av.rang} / ${av.total}` : '',
                 active: !!av,
                 ...(av ? {} : { action: demarrerTournee }),
             });
@@ -6821,10 +7092,10 @@ function listDockPills() {
     // les polices système courantes, et un emoji sans sélecteur bascule en
     // rendu texte : dans les deux cas la pastille s'affiche vide, sans erreur.
     if (getViewerControl(vcs, 'view3d')?.exposed) {
-        pills.push({ id: 'view3d', kind: 'env', icon: icTrait(IC.cube, 16), label: '2D / 3D' });
+        pills.push({ id: 'view3d', kind: 'env', icon: icTrait(IC.cube, 16), label: '2D / 3D', court: '2D / 3D' });
     }
     if (getViewerControl(vcs, 'basemap')?.exposed) {
-        pills.push({ id: 'basemap', kind: 'env', icon: icTrait(IC.carte, 16), label: 'Fonds' });
+        pills.push({ id: 'basemap', kind: 'env', icon: icTrait(IC.carte, 16), label: 'Fonds', court: 'Fonds' });
     }
     for (const { layer, c } of collectPublishedControls()) {
         pills.push({
@@ -6832,6 +7103,7 @@ function listDockPills() {
             kind: 'data',
             icon: controlTypeIcon(c.type),
             label: (c.label || c.field).trim() || c.field,
+            court: (c.label || c.field).trim() || c.field,
             layer,
             control: c,
         });
@@ -6864,6 +7136,15 @@ function listDockPills() {
             action: () => _geoloc?.trigger(),
         });
     }
+    // « Réinitialiser la vue » : un bouton rond sous la boussole, sur toutes les tailles et dans tous les modes.
+    pills.push({
+        id: 'reset-vue',
+        kind: 'action',
+        icon: icTrait(IC.rafraichir, 17),
+        label: 'Réinitialiser la vue',
+        epingle: true,
+        action: () => A.resetView(),
+    });
     return pills;
 }
 
@@ -6942,6 +7223,34 @@ function renderBasemapDockSlotHtml() {
     </div>`;
 }
 
+/**
+ * Le panneau ouvert d'une pastille (liste d'une tournée, contrôle de champ, relevé) s'arrête au-dessus de la légende : à hauteur fixe
+ * (62 % de la fenêtre), il la recouvrait dès que la légende était posée dessous — « Légende » coupée en deux par la liste de la tournée.
+ * On lui retire la place que la légende occupe, sans descendre sous 160 px ; sans légende dessous, il reprend sa hauteur d'origine.
+ */
+function bornerPanneauDock() {
+    const panel = $('dock-panel');
+    if (!panel) return;
+    panel.style.removeProperty('--haut-panneau');
+    if (!panel.classList.contains('dock-panel-tall') || !panel.getClientRects().length) return;
+    const leg = $('legend');
+    if (!leg || !leg.getClientRects().length) return;
+    const rp = panel.getBoundingClientRect();
+    const rl = leg.getBoundingClientRect();
+    if (rl.right <= rp.left || rl.left >= rp.right || rl.top <= rp.top) return;
+    const dispo = Math.floor(rl.top - rp.top - 10);
+    if (rp.height > dispo) panel.style.setProperty('--haut-panneau', Math.max(160, dispo) + 'px');
+}
+let _bornePanneauSuivi = false;
+function suivreBornePanneauDock() {
+    if (_bornePanneauSuivi) return;
+    _bornePanneauSuivi = true;
+    window.addEventListener('resize', () => bornerPanneauDock());
+    const leg = $('legend');
+    // La légende se plie et se déplie : sa hauteur change, la place du panneau avec elle.
+    if (leg && typeof ResizeObserver !== 'undefined') new ResizeObserver(() => bornerPanneauDock()).observe(leg);
+}
+
 function renderDockSlotHost() {
     const slotHost = $('dock-slot-host');
     const panel = $('dock-panel');
@@ -6983,6 +7292,8 @@ function renderDockSlotHost() {
             <div class="dock-slot-body">${renderControlBody(pill.layer, pill.control, { dock: true })}</div>
         </div>`;
     }
+    bornerPanneauDock();
+    suivreBornePanneauDock();
 }
 
 /** Une pastille du dock, en HTML. `actif` : allumée (réglage ouvert, ou suivi en cours). */
@@ -6992,8 +7303,17 @@ function htmlPastille(p, { actif = false } = {}) {
     const ic = p.id === 'sun'
         ? '<span class="sun-dot" aria-hidden="true"></span>'
         : `<span class="dock-fab-ic" aria-hidden="true">${p.icon}</span>`;
-    const lib = p.court ? `<span class="dock-fab-lib">${String(p.court).replace(/</g, '&lt;')}</span>` : '';
-    return `<button type="button" class="dock-fab ${p.court ? 'avec-lib' : ''} ${actif ? 'active' : ''} ${p.alerte ? 'alerte' : ''}" data-pill="${pid}" title="${lbl}" aria-label="${lbl}">${ic}${lib}</button>`;
+    const echapper = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // Le nom se lit sur la pastille : en long sur la pilule (bureau, tablette), en court sur la tuile (téléphone), avec en
+    // dessous, quand il y en a une, la valeur courante (le contexte actif, l'avancement de la tournée).
+    // Les champs et l'environnement portent leur nom court partout ; les actions disent leur état en long (« Contexte · Visite »).
+    const groupe = groupeDePastille(p);
+    const long = groupe === 'actions' ? p.label : (p.court || p.label);
+    const lib = p.court
+        ? `<span class="dock-fab-lib"><span class="lg">${echapper(long)}</span><span class="ct">${echapper(p.court)}</span></span>`
+        + (p.valeur ? `<span class="dock-fab-val">${echapper(p.valeur)}</span>` : '')
+        : '';
+    return `<button type="button" class="dock-fab ${lib ? 'avec-lib' : ''} ${actif ? 'active' : ''} ${p.alerte ? 'alerte' : ''}" data-pill="${pid}" title="${lbl}" aria-label="${lbl}">${ic}${lib}</button>`;
 }
 
 /** Le geste d'une pastille : agir, ou ouvrir / refermer son réglage dans le panneau du dock. */
@@ -7014,6 +7334,8 @@ function brancherPastilles(hote, pills) {
                 dock.classList.remove('collapsed');
                 renderDockSlotHost();
             }
+            // Les pastilles restent affichées quand un contrôle est ouvert : celle qui l'est se marque, l'ancienne se démarque.
+            hote.querySelectorAll('[data-pill]').forEach((b) => b.classList.toggle('active', b.dataset.pill === _openDockPill && !dock.classList.contains('collapsed')));
         });
     });
 }
@@ -7092,14 +7414,15 @@ function refreshControlsDock() {
     // d'en arriver ici.
     if (!_openDockPill) dock.classList.add('collapsed');
 
-    // Deux familles : celles qui AGISSENT (lire le récit, relever, choisir un contexte) portent leur nom ; celles qui RÈGLENT
-    // (soleil, 2D/3D, fonds, filtres) restent des pastilles. Un séparateur les distingue.
-    const agit = (p) => !!p.court;
-    fabsHost.innerHTML = pills.map((p, i) => {
-        const isOpen = (_openDockPill === p.id && !dock.classList.contains('collapsed')) || !!p.active;
-        const sep = agit(p) && pills[i + 1] && !agit(pills[i + 1]) ? '<span class="dock-sep" aria-hidden="true"></span>' : '';
-        return htmlPastille(p, { actif: isOpen }) + sep;
-    }).join('');
+    // Trois groupes, jamais de défilement caché : les champs (les contrôles publiés, qui filtrent), l'environnement (soleil, 2D / 3D,
+    // fonds : ils règlent la carte) et les actions (récit, relevé, contexte, tournée : elles lancent). Chaque groupe garde l'ordre de
+    // `listDockPills`.
+    const html = (p) => htmlPastille(p, { actif: (_openDockPill === p.id && !dock.classList.contains('collapsed')) || !!p.active });
+    fabsHost.innerHTML = GROUPES_DOCK
+        .map((g) => ({ g, liste: pills.filter((p) => groupeDePastille(p) === g) }))
+        .filter(({ liste }) => liste.length)
+        .map(({ g, liste }) => `<div class="dock-gp" data-gp="${g}" style="--n:${Math.min(liste.length, 4)}">${liste.map(html).join('')}</div>`)
+        .join('');
     brancherPastilles(fabsHost, pills);
     suivreDefilementDock(fabsHost);
 
@@ -7189,6 +7512,9 @@ async function persistScenePrefs() {
     }
 }
 
+/** Ce que fait chaque interrupteur de contrôle, dit sur chaque ligne plutôt que dans une bulle d'aide. */
+const TEXTE_PUBLIE_PASTILLE = 'Publie une pastille pour les lecteurs.';
+
 function renderEnvControlsSection() {
     const list = STATE.viewerControls || createDefaultViewerControls();
     const esc = (s) => String(s).replace(/'/g, "\\'");
@@ -7213,6 +7539,7 @@ function renderEnvControlsSection() {
                 <span class="tlabel">${echapper(vc.label)}</span>
                 <div class="toggle ${on ? 'on' : ''}" onclick="A.setViewerExposed('${chaineJs(vc.id)}', ${!on})" role="switch" tabindex="0" aria-checked="${on}" aria-label="Exposer ${echapper(vc.label || vc.id)} en lecture" title="Visible en lecture"></div>
             </div>
+            <div class="layer-meta ctl-publie">${TEXTE_PUBLIE_PASTILLE}</div>
             ${sub}
         </div>`;
     }).join('');
@@ -7242,6 +7569,7 @@ function renderDataControlRow(layer, field, type, c, profil) {
                 <span class="ctl-type">${controlTypeLabel(typeActuel).toLowerCase()}</span>${sim}</span>
             <div class="toggle ${active ? 'on' : ''}" onclick="A.toggleControl('${chaineJs(layer.id)}','${chaineJs(field)}','${typeActuel}')" role="switch" tabindex="0" aria-checked="${active}" aria-label="Publier le contrôle ${escapeHtml(field)}" title="Afficher en lecture"></div>
         </div>
+        <div class="layer-meta ctl-publie">${TEXTE_PUBLIE_PASTILLE}</div>
         <div class="control-variant-row">
             <select id="${idVar}" class="input control-variant-select" aria-label="Type de contrôle" onchange="A.setControlVariant('${chaineJs(layer.id)}','${chaineJs(field)}',this.value)">
                 ${options}
@@ -7328,7 +7656,10 @@ function renderControlBody(layer, c, { dock = false } = {}) {
         ? `<button class="btn btn-soft btn-full" style="margin-top:6px" onclick="A.playTime('${lid}','${fid}')">${icLigne(IC.lecture)} Animer dans le temps</button>`
         : '';
     if (c.variant === 'time_between' || c.variant === 'range_between') {
-        return `<div class="range-info" style="margin-top:6px">${valeur('min')} → ${valeur('max')}</div>${curseur('min')}${curseur('max', true)}${animer}${note}`;
+        // Un seul trait, deux poignées : la plage se lit d'un coup d'œil, au lieu de deux curseurs empilés.
+        const part = (v) => (c.dataMax > c.dataMin ? Math.min(100, Math.max(0, ((v - c.dataMin) / (c.dataMax - c.dataMin)) * 100)) : 0);
+        return `<div class="range-info" style="margin-top:6px">${valeur('min')} → ${valeur('max')}</div>`
+            + `<div class="rng-double" style="--a:${part(c.min).toFixed(2)}%;--b:${part(c.max).toFixed(2)}%">${curseur('min')}${curseur('max', true)}</div>${animer}${note}`;
     }
     if (c.variant === 'range_min') {
         return `<div class="range-info" style="margin-top:6px">≥ ${valeur('min')}</div>${curseur('min')}${note}`;
@@ -7418,6 +7749,14 @@ function majAffichageControle(layer, c) {
         } else if (el.dataset.input && el !== document.activeElement) {
             el.value = el.dataset.input === 'min' ? c.min : c.max;
         }
+    });
+    // Le trait plein entre les deux poignées suit les bornes, quelle que soit l'origine du changement (curseur, animation, remise à zéro).
+    document.querySelectorAll('.rng-double').forEach((bloc) => {
+        const entree = bloc.querySelector('input[data-ctl]');
+        if (!entree || entree.dataset.ctl !== cle || !(c.dataMax > c.dataMin)) return;
+        const part = (v) => Math.min(100, Math.max(0, ((v - c.dataMin) / (c.dataMax - c.dataMin)) * 100));
+        bloc.style.setProperty('--a', part(c.min).toFixed(2) + '%');
+        bloc.style.setProperty('--b', part(c.max).toFixed(2) + '%');
     });
 }
 
@@ -7552,7 +7891,7 @@ function renderFormulaires() {
     }
 
     const couches = STATE.layers.filter((l) => l.sourceTable);
-    let html = `<p class="fm-intro">Ce que l’équipe peut saisir, couche par couche. Un formulaire « sur le terrain » s’ouvre en onglet sur l’objet, en Exploiter.</p>`;
+    let html = `<p class="fm-intro">Ce que l’équipe peut saisir, couche par couche. Un formulaire « sur le terrain » s’ouvre en onglet sur l’objet, en mode ${POSTURES_PUBLIQUES.exploiter}.</p>`;
 
     if (!couches.length) {
         body.innerHTML = html + `<div class="empty" style="margin-top:12px"><div class="ic">${icTrait(IC.formulaire, 40)}</div>
@@ -7665,7 +8004,7 @@ function ligneFormulaire(couche, f, esc, tous = []) {
     const libTerrain = f.surLaCouche ? 'Modifiable sur le terrain' : 'Sur le terrain';
     const bascule = (clic, actif) => `<div class="fm-terrain" role="switch" tabindex="0" aria-checked="${actif}"
             aria-label="${echapper(libTerrain)} : ${echapper(f.titre)}"
-            title="S’ouvre en onglet sur l’objet, en Exploiter"
+            title="S’ouvre en onglet sur l’objet, en mode ${POSTURES_PUBLIQUES.exploiter}"
             onclick="${clic}"
             onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();this.click()}"><div class="toggle ${actif ? 'on' : ''}"></div><span>${libTerrain}</span></div>`;
     // Un formulaire déduit n'existe pas en base, donc ne peut pas être proposé : l'activer l'enregistre d'abord, en un
@@ -8077,26 +8416,85 @@ function renderRecit() {
         body.innerHTML = html + `<div class="empty"><div class="ic">${icTrait(IC.recit, 40)}</div><div class="t">Aucune étape</div><div class="h">Cadre la vue puis « Capturer »</div></div>`;
         return;
     }
-    html += `<div class="layer-list">${steps.map((s, i) => `
-        <div class="layer-item">
-            <span class="layer-vis on" onclick="A.storyPlay(${i})" title="Aller à l'étape">${icLigne(IC.lecture, 12)}</span>
-            <div class="layer-info" style="flex:1">
-                ${metaEtapeTrajet(s)}
-                ${metaPastilles(s)}
-                <input class="input" style="font-weight:600;padding:4px 6px" value="${echapper(s.title || '')}" onchange="A.storySet(${i},'title',this.value)" placeholder="Titre étape ${i + 1}">
-                <textarea class="input" style="margin-top:4px;min-height:38px;font-size:12px" onchange="A.storySet(${i},'text',this.value)" placeholder="Texte…">${echapper(s.text || '')}</textarea>
-                <label class="contexte-opt" title="En exploitation, la pastille Contexte propose cette étape : elle règle la carte, et son texte sert de consigne"><input type="checkbox" ${usageDe(s.state).contexte ? 'checked' : ''} onchange="A.storyContexte(${i},this.checked)"> Proposer comme contexte</label>
-                ${htmlRelevesContexte(i, s)}
-                ${htmlTourneeContexte(i, s)}
-            </div>
-            <div style="display:flex;flex-direction:column;gap:2px">
-                <button class="layer-act" onclick="A.storyMove(${i},-1)" title="Monter">▲</button>
-                <button class="layer-act" onclick="A.storyRecapture(${i})" title="Re-capturer la vue">${icTrait(IC.camera)}</button>
-                <button class="layer-act" onclick="A.storyMove(${i},1)" title="Descendre">▼</button>
-            </div>
-            <button class="layer-del" onclick="A.storyDelete(${i})" title="Supprimer">${icTrait(IC.corbeille)}</button>
-        </div>`).join('')}</div>`;
+    html += `<div class="etape-liste" role="list">${steps.map((s, i) => {
+        const choisie = s === _etapeSel;
+        const dansLaListe = choisie && !editeurEtapeADroite();
+        return `<div class="etape-ligne${choisie ? ' sel' : ''}" role="listitem" draggable="true" ondragstart="A.etapeGlisserDebut(event,${i})" ondragover="event.preventDefault()" ondrop="A.etapeGlisserDepot(event,${i})" ondragend="A.etapeGlisserFin()">
+            <button type="button" class="etape-main" onclick="A.etapeOuvrir(${i})" aria-expanded="${choisie}" title="Modifier l'étape">
+                <span class="etape-num">${i + 1}</span>
+                <span class="etape-nom" data-etape-titre="${i}">${echapper(s.title || ('Étape ' + (i + 1)))}</span>
+            </button>
+            <button type="button" class="layer-act etape-ordre" onclick="A.storyMove(${i},-1)" title="Monter" aria-label="Monter l'étape ${i + 1}" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" class="layer-act etape-ordre" onclick="A.storyMove(${i},1)" title="Descendre" aria-label="Descendre l'étape ${i + 1}" ${i === steps.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" class="layer-act" onclick="A.storyPlay(${i})" title="Lire à partir de cette étape" aria-label="Lire à partir de l'étape ${i + 1}">${icLigne(IC.lecture, 12)}</button>
+        </div>${dansLaListe ? `<div class="etape-edition">${htmlEditeurEtape(i, s)}</div>` : ''}`;
+    }).join('')}</div>`;
     body.innerHTML = html;
+    majEditeurEtape();
+}
+
+/**
+ * L'éditeur d'UNE étape : titre, texte en grand champ, vue, contexte, ordre. Le même dessin sert partout — dans le panneau de droite
+ * quand la fenêtre a la place (L), sous la ligne de l'étape dans la liste sinon (S et M : une seule feuille à la fois).
+ */
+function htmlEditeurEtape(i, s) {
+    const n = STATE.story.length;
+    return `<div class="etape-editeur">
+        <label class="lbl" for="etape-titre-${i}">Titre</label>
+        <input id="etape-titre-${i}" class="input etape-titre" value="${echapper(s.title || '')}" onchange="A.storySet(${i},'title',this.value)" placeholder="Titre de l'étape ${i + 1}">
+        <label class="lbl" for="etape-texte-${i}">Texte</label>
+        <textarea id="etape-texte-${i}" class="input etape-texte" rows="7" onchange="A.storySet(${i},'text',this.value)" placeholder="Ce que l'on dit à cette étape…">${echapper(s.text || '')}</textarea>
+        <div class="etape-bloc">
+            <div class="etape-bloc-titre">Vue</div>
+            ${metaEtapeTrajet(s)}
+            ${metaPastilles(s)}
+            <div class="etape-actions">
+                <button type="button" class="btn btn-soft btn-sm" onclick="A.storyRecapture(${i})">${icTrait(IC.camera)} Recapturer la vue</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="A.storyPlay(${i})">${icLigne(IC.lecture, 12)} Lire d'ici</button>
+            </div>
+        </div>
+        <div class="etape-bloc">
+            <div class="etape-bloc-titre">Contexte</div>
+            <label class="contexte-opt" title="En exploitation, la pastille Contexte propose cette étape : elle règle la carte, et son texte sert de consigne"><input type="checkbox" ${usageDe(s.state).contexte ? 'checked' : ''} onchange="A.storyContexte(${i},this.checked)"> Proposer comme contexte</label>
+            ${htmlRelevesContexte(i, s)}
+            ${htmlTourneeContexte(i, s)}
+        </div>
+        <div class="etape-actions etape-pied">
+            <button type="button" class="btn btn-soft btn-sm" onclick="A.storyMove(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲ Monter</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="A.storyMove(${i},1)" ${i === n - 1 ? 'disabled' : ''}>▼ Descendre</button>
+            <button type="button" class="btn btn-soft btn-sm etape-suppr" onclick="A.storyDelete(${i})">${icTrait(IC.corbeille)} Supprimer</button>
+        </div>
+    </div>`;
+}
+
+/** L'étape en cours d'édition (l'objet, pas son rang : un déplacement ou une suppression ne la perd pas). */
+let _etapeSel = null;
+/** Le rang de la ligne saisie pendant un glisser-déposer. */
+let _etapeGlisse = null;
+
+/** À droite quand la fenêtre est large (L) ; sous la ligne de l'étape sur téléphone (S) et en M, où un seul panneau tient. */
+function editeurEtapeADroite() {
+    return !surTelephone() && !matchMedia(`(min-width: ${DISPOSITIONS.M.min}px) and (max-width: ${DISPOSITIONS.M.max}px)`).matches;
+}
+
+/** Ce que dit le panneau de droite : l'éditeur de l'étape choisie. */
+function renderEtapeInspector() {
+    const i = STATE.story.indexOf(_etapeSel);
+    if (i < 0) return;
+    $('insp-head').innerHTML = `
+        <div class="insp-eyebrow">Étape ${i + 1} sur ${STATE.story.length}</div>
+        <div class="insp-title" data-etape-titre="${i}">${echapper(_etapeSel.title || ('Étape ' + (i + 1)))}</div>`;
+    $('insp-tabs').innerHTML = '';
+    $('insp-body').innerHTML = htmlEditeurEtape(i, _etapeSel);
+    $('insp-foot').innerHTML = '';
+}
+
+/** Après un rendu du module Récit : le panneau de droite suit l'étape choisie, ou se retire si elle n'existe plus. */
+function majEditeurEtape() {
+    if (!editeurEtapeADroite() || CONFIG.viewMode) return;
+    if (_etapeSel && STATE.story.indexOf(_etapeSel) < 0) _etapeSel = null;
+    if (_etapeSel) { inspectorUserClosed = false; renderInspector(); }
+    else if (STATE.currentModule === 'recit') closeInspectorPanel();
 }
 
 /**
@@ -8321,11 +8719,19 @@ function suivreBandeAttribution() {
     const frame = $('map-frame');
     const attrib = map?.getContainer()?.querySelector('.maplibregl-ctrl-attrib');
     if (!frame || !attrib || typeof ResizeObserver === 'undefined') return;
-    new ResizeObserver(() => {
-        const h = Math.ceil(attrib.getBoundingClientRect().height);
+    // La bande est ce qui se VOIT : la boîte de l'attribution et le bouton « i » qui peut la dépasser (29 px contre 24 px de boîte).
+    const mesurer = () => {
+        const bouton = attrib.querySelector('button');
+        const h = Math.ceil(Math.max(attrib.getBoundingClientRect().height, bouton ? bouton.getBoundingClientRect().height : 0));
         if (h > 0) frame.style.setProperty('--bande-attrib', h + 'px');
         if (_storyPresenting) mesurerEtageRecit();
-    }).observe(attrib);
+    };
+    const obs = new ResizeObserver(mesurer);
+    obs.observe(attrib);
+    const bouton = attrib.querySelector('button');
+    if (bouton) obs.observe(bouton);
+    new MutationObserver(mesurer).observe(attrib, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    mesurer();
 }
 
 /**
@@ -8580,7 +8986,11 @@ function enterStoryPresentation(i) {
     rafraichirTrajet();
     // Sur téléphone, la légende se pose sur la bulle : repliée, elle n'y prend
     // qu'une ligne ; le lecteur la rouvre d'un toucher.
-    if (document.body.classList.contains('mobile-layout')) $('legend')?.classList.add('collapsed');
+    if (document.body.classList.contains('mobile-layout')) {
+        $('legend')?.classList.add('collapsed');
+        // La bulle se pose sur la feuille des modules : laissée ouverte (Récit, en Modifier), elle se lisait à travers la bulle.
+        closeModulePanel();
+    }
     refreshControlsDock();
     _storyIdx = Math.max(0, Math.min(i || 0, STATE.story.length - 1));
     let ov = document.getElementById('story-present');
@@ -8841,7 +9251,10 @@ function buildLayerLegendHtml(layer) {
 
     if (sym.mode === 'categorized' && sym.field) {
         syncColorCategoriesFromFeatures(layer);
-        const vals = filteredUniqueValues(layer, sym.field, 30);
+        let vals = filteredUniqueValues(layer, sym.field, 30);
+        // Une couche en tuiles n'a pas d'entités : la légende lit alors les statistiques que la base a calculées sur toute la table, comme l'inspecteur (sinon elle
+        // montrait une pastille unique sous une carte catégorisée).
+        if (!vals.length) vals = valeursDepuisStats(layer?._stats?.[sym.field], 30) || [];
         const fieldEsc = escLegend(sym.field);
         if (!vals.length) {
             // `total` et non zéro : sur une couche dont Atlas ne détient pas les
@@ -8995,6 +9408,8 @@ function resizeMapSoon() {
     // dimensions, et une caméra lancée juste après vise la bonne carte. Les
     // appels différés rattrapent les transitions.
     try { map?.resize(); } catch (e) {}
+    // La carte ne change pas de taille quand un panneau la recouvre (M) : la marge de la caméra suit alors l'ouverture.
+    requestAnimationFrame(() => { try { appliquerMarges(); } catch (e) { /* la caméra reste où elle est */ } });
     requestAnimationFrame(() => {
         try { map?.resize(); } catch (e) {}
         setTimeout(() => { try { map?.resize(); } catch (e) {} }, 180);
@@ -9019,8 +9434,14 @@ function openInspectorPanel() {
     // pendant la fiche (`_moduleImpose`) reste là.
     const ouverte = insp.classList.contains('open');
     const largeurFiche = (ouverte && insp.offsetWidth) || 360;
-    const largeurCarte = ($('map-frame')?.clientWidth || 0) + (ouverte ? largeurFiche : 0);
-    if (ficheObjet && !_moduleImpose && !surTelephone() && mp?.classList.contains('open')
+    // Taille M : le module et la fiche RECOUVRENT la carte (positionnés en absolu), la carte garde sa largeur : ce qui reste visible est
+    // la carte moins le module. Et c'est vrai de toute fiche, la symbolisation comprise — module + fiche laissaient 136 px de carte
+    // à 820 px, et la fiche recouvrait la boussole et les pastilles.
+    const recouvre = matchMedia(`(min-width: ${DISPOSITIONS.M.min}px) and (max-width: ${DISPOSITIONS.M.max}px)`).matches && !surTelephone();
+    const largeurCarte = recouvre
+        ? ($('map-frame')?.clientWidth || 0) - (mp?.classList.contains('open') ? (mp.offsetWidth || 0) : 0)
+        : ($('map-frame')?.clientWidth || 0) + (ouverte ? largeurFiche : 0);
+    if ((ficheObjet || recouvre) && !_moduleImpose && !surTelephone() && mp?.classList.contains('open')
         && !mp.classList.contains('module-cede') && moduleCedeALaFiche({ largeurCarte, largeurFiche })) {
         mp.classList.add('module-cede');
     }
@@ -9045,8 +9466,11 @@ function closeInspectorByUser() {
     // d'« Enregistrer », et la carte resterait armée sans le dire.
     if (_saisieObjet) { quitterSaisieObjet(messageAbandon()); }
     inspectorUserClosed = true;
+    if (_etapeSel) { _etapeSel = null; if (STATE.currentModule === 'recit') renderRecit(); }
     // Fermer le panneau ferme aussi la liste : elle serait sinon rouverte.
     if (_liste) { _liste = null; document.body.classList.remove('mode-liste'); }
+    // Fermer le panneau ferme aussi la fiche PostgreSQL : elle serait sinon rouverte au prochain rendu.
+    _fichePg = null;
     closeInspectorPanel();
     // Fermer la fiche d'un objet, c'est le laisser : sans cela la sélection
     // restait (halo, barre ◀ ▶), et la fiche revenait au prochain module ouvert
@@ -9077,11 +9501,25 @@ function renderInspector() {
         openInspectorPanel();
         return;
     }
+    if (_fichePg) {
+        inspectorUserClosed = false;
+        renderFichePg();
+        openInspectorPanel();
+        return;
+    }
+    // Récit : l'étape choisie s'édite à droite (L) ; la fiche d'un objet, plus haut, garde la priorité.
+    if (STATE.currentModule === 'recit' && !CONFIG.viewMode && _etapeSel && STATE.story.indexOf(_etapeSel) >= 0 && editeurEtapeADroite()) {
+        renderEtapeInspector();
+        openInspectorPanel();
+        return;
+    }
     if (inspectorUserClosed) { closeInspectorPanel(); return; }
     // Lecture : pas d’inspecteur de symbolisation (paramétrage éditeur)
     if (CONFIG.viewMode) { closeInspectorPanel(); return; }
     if ((STATE.currentModule === 'symbo' || STATE.currentModule === 'couches') && STATE.selectedLayer) {
         const layer = STATE.layers.find((l) => l.id === STATE.selectedLayer);
+        // Une image ou un fond de tuiles n'a ni couleur à graduer ni étiquette : son panneau est celui du raster.
+        if (layer && layer._raster && renderRasterInspector(layer)) { openInspectorPanel(); return; }
         if (layer) { renderSymbologyInspector(layer); openInspectorPanel(); return; }
     }
     closeInspectorPanel();
@@ -9100,6 +9538,7 @@ function renderInspector() {
  */
 function boutonRevueObjets(layer) {
     if (!layer?.geojson?.features?.length) return '';
+    if (layer._pgLive) return ''; // lecture seule : la base se modifie par « Modifier les données » du panneau PostgreSQL
     // Il nommait le formulaire — « Saisir sur les objets · Bâtiment — relevé ».
     // C'etait vrai quand une couche n'en portait qu'un ; depuis qu'elle en a
     // autant que de tables qui la referencent, nommer le premier laisserait
@@ -9225,6 +9664,137 @@ function renderSymbologyInspector(layer) {
         <button class="btn btn-soft" style="flex:1" onclick="A.resetSymbology('${layer.id}')">Réinitialiser</button>
         <button class="btn btn-primary" style="flex:2" onclick="A.saveLayer('${layer.id}')"
             title="Couleurs, tailles, modèle 3D et étiquettes de la couche — pas ses objets">Enregistrer l’apparence</button>`;
+}
+
+// ============================================================
+// PANNEAU RASTER — image calée et fond de tuiles : opacité, couleurs, rendu, papier transparent, calage
+// (lib/raster-reglages.js). Ni couleur à graduer ni étiquette : le panneau de symbologie ne s'y applique pas.
+// ============================================================
+let _rasterOnglet = 'Affichage';
+const fmtFr = (n, d = 1) => (Number.isFinite(n) ? n.toFixed(d).replace('.', ',') : '—');
+function reglagesRaster(layer) {
+    const R = _rasterReglagesModule;
+    const base = layer._imageCalee ? R.DEFAUT : { ...R.DEFAUT, opacite: 1 };
+    if (!layer.rasterReglages) layer.rasterReglages = R.normaliser({ opacite: Number.isFinite(layer.opacity) ? layer.opacity : base.opacite }, base);
+    return { R, base, r: layer.rasterReglages };
+}
+/** Pose les réglages sur la carte. */
+function appliquerReglagesRaster(layer) {
+    if (!map || !_rasterReglagesModule || !map.getLayer(layer.id)) return;
+    const { R, r } = reglagesRaster(layer);
+    layer.opacity = r.opacite;
+    for (const [k, v] of Object.entries(R.peintureRaster(r))) { try { map.setPaintProperty(layer.id, k, v); } catch (_) { /* propriété que cette version de la carte ne connaît pas */ } }
+}
+/** Le papier du scan rendu transparent : l'image retraitée remplace la source, l'original reste gardé. */
+let _papierMinuterie = null;
+function appliquerPapier(layer, differe) {
+    clearTimeout(_papierMinuterie);
+    const faire = async () => {
+        const i = layer._imageCalee; const src = map && map.getSource(layer.id);
+        if (!i || !src || typeof src.updateImage !== 'function') return;
+        const { r, R } = reglagesRaster(layer);
+        if (!r.papier.actif) { delete i.urlAffichee; src.updateImage({ url: i.url, coordinates: i.coins }); return; }
+        try {
+            const img = await new Promise((ok, ko) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => ko(new Error('image illisible')); e.src = i.url; });
+            const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+            const px = g.getImageData(0, 0, c.width, c.height);
+            const couleur = r.papier.couleur || R.couleurDuPapier(px.data, c.width, c.height);
+            if (!r.papier.couleur && couleur) { r.papier.couleur = couleur; }
+            R.rendrePapierTransparent(px.data, couleur, r.papier.tolerance);
+            g.putImageData(px, 0, 0);
+            i.urlAffichee = c.toDataURL('image/png');
+            src.updateImage({ url: i.urlAffichee, coordinates: i.coins });
+            if (STATE.selectedLayer === layer.id) renderInspector();
+        } catch (e) { showToast('Papier transparent : ' + (e && e.message ? e.message : e), 'warning'); }
+    };
+    if (differe) _papierMinuterie = setTimeout(faire, 140); else faire();
+}
+function curseurRaster(layer, lbl, cle, valeur, min, max, pas, affiche, aide) {
+    return `<div class="slider-head"><span class="lbl">${lbl}${aide ? infoBulle(aide) : ''}</span><span class="val">${affiche(valeur)}</span></div>
+        <input type="range" class="rng acc" min="${min}" max="${max}" step="${pas}" value="${valeur}" aria-label="${lbl}" title="Double-clic : valeur d’origine"
+            oninput="A.rasterReglage('${layer.id}','${cle}',this.value,this)" ondblclick="A.rasterDefaut('${layer.id}','${cle}')">`;
+}
+/** @returns {boolean} faux si le module des réglages n'est pas encore là (il se charge, le panneau se redessine). */
+function renderRasterInspector(layer) {
+    if (!_rasterReglagesModule) {
+        chargerModuleImage().then(() => { if (STATE.selectedLayer === layer.id) renderInspector(); }).catch(() => {});
+        return false;
+    }
+    const { R, base, r } = reglagesRaster(layer);
+    const image = !!layer._imageCalee;
+    const onglets = image ? ['Affichage', 'Calage'] : ['Affichage', 'Source'];
+    if (!onglets.includes(_rasterOnglet)) _rasterOnglet = 'Affichage';
+    const i = layer._imageCalee;
+    const sous = image
+        ? `${i.largeur} × ${i.hauteur} px · ${fmtFr(i.echelle, 2)} m/px · rotation ${Math.round(-i.rotation)}°`
+        : `tuiles distantes · zoom ${Number.isFinite(layer._zoom?.minzoom) ? layer._zoom.minzoom : 0} à ${Number.isFinite(layer._zoom?.maxzoom) ? layer._zoom.maxzoom : 19}`;
+    $('insp-head').innerHTML = `
+        <div class="insp-eyebrow"><span class="layer-swatch" style="background:var(--hairline-strong)"></span>${image ? 'Image calée' : 'Fond de tuiles'}</div>
+        <div class="insp-title">${echapper(layer.name)}</div>
+        <div class="insp-sub">${echapper(sous)}</div>`;
+    $('insp-tabs').innerHTML = onglets.map((t) => `<button class="insp-tab ${_rasterOnglet === t ? 'active' : ''}" onclick="A.rasterOnglet('${t}')">${t}</button>`).join('');
+    const body = $('insp-body');
+    const pct = (v) => Math.round(v * 100);
+    const aff = (v) => (v > 0 ? '+' : '') + v + ' %';
+    if (_rasterOnglet === 'Affichage') {
+        body.innerHTML = `
+            <div class="section">
+                ${curseurRaster(layer, 'Opacité', 'opacite', pct(r.opacite), 0, 100, 1, (v) => v + ' %', image ? 'Baissez-la pour voir la carte à travers le plan.' : '')}
+            </div>
+            <div class="section">
+                <div class="section-title">Couleurs</div>
+                ${curseurRaster(layer, 'Luminosité', 'luminosite', pct(r.luminosite), -100, 100, 1, aff)}
+                <div style="height:10px"></div>
+                ${curseurRaster(layer, 'Contraste', 'contraste', pct(r.contraste), -100, 100, 1, aff)}
+                <div style="height:10px"></div>
+                ${curseurRaster(layer, 'Saturation', 'saturation', pct(r.saturation), -100, 100, 1, aff, 'À −100 %, l’image passe en niveaux de gris.')}
+                <div style="height:10px"></div>
+                ${curseurRaster(layer, 'Teinte', 'teinte', r.teinte, 0, 360, 1, (v) => v + '°')}
+            </div>
+            <div class="section">
+                <div class="section-title">Rendu${infoBulle('« Pixels nets » garde les pixels carrés quand on zoome, utile pour une grille ou un raster classé. « Lissé » les fond entre eux.')}</div>
+                <div class="seg">
+                    <button class="${r.pixelsNets ? '' : 'active'}" onclick="A.rasterBasculer('${layer.id}','pixelsNets',false)">Lissé</button>
+                    <button class="${r.pixelsNets ? 'active' : ''}" onclick="A.rasterBasculer('${layer.id}','pixelsNets',true)">Pixels nets</button>
+                </div>
+            </div>
+            ${image ? `<div class="section">
+                <div class="section-title">Papier du scan${infoBulle('Un plan scanné a un fond de papier qui masque la carte. Rendu transparent, seuls les traits restent.')}</div>
+                <div class="toggle-row"><span class="tlabel">Rendre le papier transparent</span>
+                    <div class="toggle ${r.papier.actif ? 'on' : ''}" onclick="A.rasterBasculer('${layer.id}','papier',${!r.papier.actif})" role="switch" tabindex="0" aria-checked="${r.papier.actif}" aria-label="Rendre le papier transparent"></div></div>
+                ${r.papier.actif ? `
+                    <div class="slider-head" style="margin-top:6px"><span class="lbl">Couleur du papier</span><span class="val"><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--hairline-strong);background:${r.papier.couleur ? `rgb(${r.papier.couleur.join(',')})` : 'transparent'}"></span></span></div>
+                    <div style="height:8px"></div>
+                    ${curseurRaster(layer, 'Tolérance', 'tolerance', r.papier.tolerance, 0, 60, 1, (v) => v + ' %', 'Plus elle est haute, plus de gris clair part avec le papier.')}` : ''}
+            </div>` : ''}`;
+    } else if (_rasterOnglet === 'Calage') {
+        const requis = i.modele === 'affine' ? 3 : 2;
+        const juge = i.points.length > requis;
+        body.innerHTML = `
+            <div class="section">
+                <div class="section-title">Écart du calage</div>
+                <p class="h" style="margin:0 0 8px">${juge ? `Écart moyen ${fmtFr(i.rmse)} m, au pire ${fmtFr(i.pire)} m (${fmtFr(i.pire / i.echelle, 0)} px de l’image).` : 'Avec le minimum de repères, l’écart est nul par construction : posez un repère de plus pour le vérifier.'}</p>
+                <ul class="cal-liste" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+                    ${i.points.map((p, k) => `<li style="display:flex;gap:8px;align-items:baseline"><span class="badge" style="min-width:18px;text-align:center">${k + 1}</span><span style="flex:1;font-variant-numeric:tabular-nums">écart ${fmtFr(i.residus?.[k])} m</span></li>`).join('')}
+                </ul>
+            </div>
+            <div class="section">
+                <div class="section-title">Type de calage</div>
+                <p class="h" style="margin:0">${i.modele === 'affine' ? 'Scan déformé : l’image peut être étirée.' : 'Plan à l’échelle : l’image est tournée et mise à l’échelle, sans déformation.'}</p>
+            </div>`;
+    } else {
+        body.innerHTML = `
+            <div class="section">
+                <div class="section-title">Adresse des tuiles</div>
+                <p class="h" style="margin:0;word-break:break-all">${echapper((layer._tiles || []).join('\n') || 'inconnue')}</p>
+            </div>
+            ${layer._attribution ? `<div class="section"><div class="section-title">Crédits</div><p class="h" style="margin:0">${echapper(String(layer._attribution).replace(/<[^>]+>/g, ''))}</p></div>` : ''}`;
+    }
+    $('insp-foot').innerHTML = `
+        <button class="btn btn-soft" style="flex:1" ${R.modifie(r, base) ? '' : 'disabled'} onclick="A.rasterReinit('${layer.id}')">Réinitialiser</button>
+        ${image ? `<button class="btn btn-primary" style="flex:2" onclick="A.rasterRecaler('${layer.id}')">Recaler l’image…</button>` : `<button class="btn btn-soft" style="flex:2" onclick="A.zoomLayer('${layer.id}', event)">Zoomer sur la couche</button>`}`;
+    return true;
 }
 
 /** Ce que le sélecteur annonce d'un champ : une référence n'est pas un nombre. */
@@ -10294,8 +10864,7 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
             notePrerempli.textContent = phrasePreremplis(preremplis);
             bloc.before(notePrerempli);
         }
-        window.FormEngine.mount(bloc, formDef,
-            pontFormulaire({
+        const pont = pontFormulaire({
                 couche: layer,
                 rowId,
                 docApi: grist.docApi,
@@ -10333,7 +10902,10 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
                         // En silence : « Relevé ajouté » suffit à l'écran.
                         if (isLinkedTableLayer(layer)) relireCouche(layer, lignesSelectionnees(layer)).catch(() => {});
                     },
-            }));
+            });
+        // La correction d'un objet existant : un écran de fin à la mesure de ce qu'on vient de faire, et la suite à portée.
+        if (formulaire.surLaCouche) pont.surEnvoi = ({ enfile } = {}) => finCorrectionObjet(hote, layer, props, { enfile });
+        window.FormEngine.mount(bloc, formDef, pont);
     };
     const echec = (e) => {
         console.error('[Atlas formulaire] mount', e);
@@ -10359,6 +10931,29 @@ function monterFormulaireEntite(layer, props, formulaire, totalRevue = 0, saisie
     } catch (e) {
         echec(e);
     }
+}
+
+/**
+ * Après la correction d'un objet : l'écran de fin du moteur est retouché (`adapterFinModification`) et deux gestes se posent dessous —
+ * corriger encore (la fiche se remonte avec les valeurs à jour) ou refermer la fiche. Hors terrain, la sélection reste : on peut aussi
+ * passer à l'objet suivant avec la barre de sélection.
+ */
+function finCorrectionObjet(hote, layer, props, { enfile = false } = {}) {
+    if (!hote?.isConnected || enfile) return;
+    adapterFinModification(hote);
+    const fin = hote.querySelector('.fr-form__success');
+    if (!fin || fin.querySelector('.fin-gestes')) return;
+    const gestes = document.createElement('div');
+    gestes.className = 'fin-gestes';
+    gestes.innerHTML = '<button type="button" class="btn btn-dark" data-fin="encore">Modifier encore</button>'
+        + '<button type="button" class="btn btn-soft" data-fin="fermer">Fermer la fiche</button>';
+    gestes.addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-fin]');
+        if (!b) return;
+        if (b.dataset.fin === 'fermer') closeInspectorByUser();
+        else renderObjectInspector();
+    });
+    fin.appendChild(gestes);
 }
 
 /**
@@ -10758,7 +11353,7 @@ function boutonNouvelObjet(layer) {
     const propose = creationProposeeEnExploitation(layer);
     const reglage = CONFIG.viewMode ? '' : `<label class="insp-act-reglage">
         <input type="checkbox" ${propose ? 'checked' : ''} onchange="A.setCreationExploiter('${layer.id}', this.checked)">
-        <span>Ajout possible aussi en <b>Exploiter</b>${infoBulle('Les agents peuvent ajouter un objet sur le terrain. Le document décide toujours : sans droit d’écriture sur la table, le bouton n’apparaît pas.')}</span></label>`;
+        <span>Ajout possible aussi en mode <b>${POSTURES_PUBLIQUES.exploiter}</b>${infoBulle('Les agents peuvent ajouter un objet sur le terrain. Le document décide toujours : sans droit d’écriture sur la table, le bouton n’apparaît pas.')}</span></label>`;
     return `<button class="btn btn-soft insp-act" onclick="A.nouvelObjet('${layer.id}')">${icTrait(IC.plus, 16)} Nouvel objet</button>${reglage}`;
 }
 
@@ -10948,6 +11543,24 @@ const CONSIGNES_SAISIE = {
  * Le panneau de création. Idempotent : `renderInspector` le rappelle à chaque
  * changement de module, et remonter la fiche effacerait la saisie.
  */
+/** L'étape en cours, dite en toutes lettres sur téléphone (le bureau montre la fiche à côté de la carte). */
+function etapeSaisieTelephone(famille) {
+    if (!surTelephone()) return '';
+    const geste = famille === 'Point' ? 'placer le point' : famille === 'Polygon' ? 'tracer la surface' : 'tracer la ligne';
+    return `<strong>Étape 1 sur 2 : ${geste}, puis remplir la fiche.</strong><br>`;
+}
+
+/** Les mêmes consignes au doigt : « toucher », et rien qui suppose un clavier (Alt, Entrée) ou une souris. */
+const CONSIGNES_SAISIE_DOIGT = {
+    Point: 'Touchez la carte pour placer le point.',
+    LineString: 'Touchez pour poser chaque sommet, puis « Terminer ». Les sommets s’accrochent aux objets proches.',
+    Polygon: 'Touchez pour poser chaque sommet ; touchez le premier sommet ou « Terminer » pour fermer la surface. Les sommets s’accrochent aux objets proches.',
+};
+const consigneSaisie = (famille) => {
+    const t = surTelephone() ? CONSIGNES_SAISIE_DOIGT : CONSIGNES_SAISIE;
+    return t[famille] || t.Point;
+};
+
 function renderSaisieObjet() {
     const s = _saisieObjet;
     const layer = STATE.layers.find((l) => l.id === s?.layerId);
@@ -10955,6 +11568,8 @@ function renderSaisieObjet() {
     const famille = familleGeometrie(layer.geometryType);
     if (s.modification) { renderModificationForme(s, layer, famille); return; }
     const g = s.geometrie;
+    // La fiche ne change de hauteur qu'au passage « à poser » <-> « posée » : pas à chaque sommet tracé.
+    if (s._attentePose !== !g) { s._attentePose = !g; ajusterFicheSaisie(); }
     let sous;
     if (famille === 'Point') sous = g ? libellePoint(g) : `Point · table ${escapeHtml(layer.sourceTable)}`;
     else sous = libelleMesures(mesurerGeometrie(g || formeEnCours(s)), famille);
@@ -10978,9 +11593,9 @@ function renderSaisieObjet() {
         // Retracer garde la fiche déjà remplie : seule la forme recommence.
         if (ficheEnPlace) {
             const r = $('saisie-rappel');
-            if (r) r.textContent = CONSIGNES_SAISIE[famille] || CONSIGNES_SAISIE.Point;
+            if (r) r.textContent = consigneSaisie(famille);
         } else {
-            hote.innerHTML = `<div class="hint">${CONSIGNES_SAISIE[famille] || CONSIGNES_SAISIE.Point} Rien n'est écrit dans Grist avant l'envoi de la fiche.</div>`
+            hote.innerHTML = `<div class="hint">${etapeSaisieTelephone(famille)}${consigneSaisie(famille)} Rien n'est écrit dans Grist avant l'envoi de la fiche.</div>`
                 + (famille !== 'Point' && !s.trace ? '<div class="hint" style="margin-top:8px">Chargement de l’outil de tracé…</div>' : '');
         }
         $('insp-foot').innerHTML = abandonner + outils;
@@ -10989,14 +11604,14 @@ function renderSaisieObjet() {
     if (ficheEnPlace) {
         const r = $('saisie-rappel');
         if (r) r.textContent = famille === 'Point'
-            ? 'Cliquez ailleurs sur la carte pour déplacer le point.'
+            ? doigt('Cliquez ailleurs sur la carte pour déplacer le point.')
             : 'Forme prête. « Retracer » la recommence sans vider la fiche.';
         if (!s.repli) $('insp-foot').innerHTML = abandonner + outils;
         else $('insp-foot').innerHTML = abandonner + outils + boutonEnregistrerRepli();
         return;
     }
     const rappel = famille === 'Point'
-        ? `<div class="hint" id="saisie-rappel" style="margin-bottom:10px">Cliquez ailleurs sur la carte pour déplacer le point.</div>`
+        ? `<div class="hint" id="saisie-rappel" style="margin-bottom:10px">${doigt('Cliquez ailleurs sur la carte pour déplacer le point.')}</div>`
         : `<div class="hint" id="saisie-rappel" style="margin-bottom:10px">Forme prête. « Retracer » la recommence sans vider la fiche.</div>`;
     // Une ligne ajoutée à un objet : le formulaire est celui que la fiche de l'objet proposait (sa table, ses champs, ses valeurs
     // par défaut), pas la fiche de la couche des lignes.
@@ -11021,16 +11636,20 @@ function renderSaisieObjet() {
         try {
             const bloc = document.createElement('div');
             hote.appendChild(bloc);
-            window.FormEngine.mount(bloc, formDef, pontFormulaire({
+            const pontCreation = pontFormulaire({
                 couche: layer,
                 docApi: grist.docApi,
                 formulaire,
                 valeurs: {},
                 creation: s.creation,
-                peutEcrire: () => canWrite(CONFIG.viewMode),
+                // Même règle qu'à l'ouverture de la fiche (`creationPossible`) : en exploitation, une couche dont l'auteur propose l'ajout
+                // laisse écrire. Avec `canWrite` seul, la fiche s'ouvrait puis « Envoyer » répondait « Mode lecture ».
+                peutEcrire: () => creationPossible(layer, contexteCreation(layer)).ok,
                 signaler: (msg, ok) => showToast(msg, ok ? 'success' : 'error'),
                 apresEcriture: (rowId) => { apresCreationObjet(layer, rowId); },
-            }));
+            });
+            pontCreation.surEnvoi = () => apresEnvoiFicheSaisie();
+            window.FormEngine.mount(bloc, formDef, pontCreation);
             s.formulaireMonte = true;
             $('insp-foot').innerHTML = abandonner + outils;
             return;
@@ -11056,6 +11675,21 @@ const CONSIGNES_MODIFICATION = {
 };
 
 /** Le panneau de modification de forme : ni fiche ni attributs, la forme seule. */
+/**
+ * Modifier une forme au doigt : glisser un sommet, glisser un point milieu pour en insérer un, glisser la forme.
+ * Le retrait d'un sommet n'est PAS promis ici : l'outil de tracé le réserve au clic droit, et rien dans Atlas ne
+ * l'offre au toucher (limite connue, à régler par un bouton « Retirer ce sommet » si on le veut).
+ */
+const CONSIGNES_MODIFICATION_DOIGT = {
+    Point: 'Touchez la carte à la nouvelle position du point.',
+    LineString: 'Glissez un sommet pour le déplacer, un point milieu pour en insérer un ; glissez la ligne pour la déplacer entière. « Annuler le geste » défait le dernier ajout. Les sommets s’accrochent aux objets proches.',
+    Polygon: 'Glissez un sommet pour le déplacer, un point milieu pour en insérer un ; glissez la surface pour la déplacer entière. « Annuler le geste » défait le dernier ajout. Les sommets s’accrochent aux objets proches.',
+};
+const consigneModification = (famille) => {
+    const t = surTelephone() ? CONSIGNES_MODIFICATION_DOIGT : CONSIGNES_MODIFICATION;
+    return t[famille] || t.Point;
+};
+
 function renderModificationForme(s, layer, famille) {
     const g = famille === 'Point' ? s.geometrie : formeEnCours(s);
     const sous = famille === 'Point' ? libellePoint(g) : libelleMesures(mesurerGeometrie(g), famille);
@@ -11065,7 +11699,7 @@ function renderModificationForme(s, layer, famille) {
         <div class="insp-sub">${sous}</div>`;
     $('insp-tabs').innerHTML = '';
     $('insp-body').innerHTML = `
-        <div class="hint">${CONSIGNES_MODIFICATION[famille] || CONSIGNES_MODIFICATION.Point}</div>
+        <div class="hint">${consigneModification(famille)}</div>
         <div class="hint" style="margin-top:8px">Seule la forme sera écrite dans <strong>${escapeHtml(layer.sourceTable)}</strong> ; les attributs ne changent pas.</div>
         ${famille !== 'Point' && !s.trace ? '<div class="hint" style="margin-top:8px">Chargement de l’outil de tracé…</div>' : ''}`;
     delete $('insp-body').dataset.saisie;
@@ -11513,7 +12147,8 @@ function setupInteraction() {
         // ouvrirait un inspecteur d'edition sur un objet qu'on ne peut pas
         // enregistrer — et « Enregistrer » qui echoue est pire que son absence.
         // On montre la fiche, en consultation, comme en lecture.
-        if (layer._distant) {
+        // Une couche PostgreSQL de même : ses entités sont celles de la base, relues à chaque déplacement ; les corriger ici ne remonterait jamais dans la base.
+        if (layer._distant || layer._pgLive) {
             ouvrirObjet(layer, idx, { lngLat: e.lngLat, feature: f });
             return;
         }
@@ -11908,7 +12543,8 @@ function garderBulleVisible(el) {
     if (!el || !el.isConnected || !map) return;
     const c = map.getContainer();
     const carte = { largeur: c.clientWidth, hauteur: c.clientHeight };
-    const contenu = el.querySelector('.atlas-bulle');
+    // La bulle configurée et la fiche simple (couche sans bulle) : l'une comme l'autre se raccourcit et défile quand la carte est trop basse.
+    const contenu = el.querySelector('.atlas-bulle, .atlas-popup');
     if (contenu) contenu.style.maxHeight = '';
     // L'objet compte avec sa bulle : recaler la bulle seule poussait l'objet
     // contre le bord de la carte, à moitié caché (constaté le 01/10/2026).
@@ -12142,6 +12778,11 @@ function showViewFeaturePopup(layer, idx, lngLat, featureRendue = null, suite = 
         .setLngLat(coords)
         .setHTML(buildViewPopupHtml(layer, feature, idx))
         .addTo(map);
+    // La fiche entière dans la zone visible, comme la bulle configurée : en suivant une tournée, la caméra centre l'objet et la fiche,
+    // posée sous lui, sortait par le bas. Si la caméra vole encore, on attend son arrivée pour mesurer.
+    const fiche = _viewPopup;
+    const garder = () => { if (_viewPopup === fiche) garderBulleVisible(fiche.getElement()); };
+    if (map.isMoving()) map.once('moveend', garder); else requestAnimationFrame(garder);
 }
 
 function selectInBox(a, b) {
@@ -12177,6 +12818,12 @@ async function onLocationPick(e) {
 }
 function enterSelectionMode(layerId, idx, { consultation = false } = {}) {
     const coucheCliquee = STATE.layers.find((l) => l.id === layerId);
+    // Jamais d'édition locale sur une couche PostgreSQL : la fiche s'ouvre en consultation (bulle), quel que soit le geste qui a mené ici.
+    if (coucheCliquee?._pgLive) {
+        if (idx != null) ouvrirObjet(coucheCliquee, idx, {});
+        else showToast('Couche PostgreSQL : lecture seule dans Atlas. Pour modifier la base, « Modifier les données » dans le panneau PostgreSQL.', 'warning');
+        return;
+    }
     const enSaisie = coucheEnSaisie(coucheCliquee) || coucheDansSaisiesEtape(coucheCliquee);
     if (_storyPresenting && _trajetSuivi) {
         const deja = _trajetPause;
@@ -12207,7 +12854,8 @@ function enterSelectionMode(layerId, idx, { consultation = false } = {}) {
     $('map-frame').classList.add('select-mode');
     $('selection-bar').classList.add('open');
     const layer = STATE.layers.find((l) => l.id === layerId);
-    showToast(`Mode sélection : ${layer?.name || ''}`, 'info');
+    // Un objet touche ouvre sa fiche : c'est le message. « Mode sélection » ne se dit que pour une sélection sans objet (outil).
+    if (idx == null) showToast(`Mode sélection : ${layer?.name || ''}`, 'info');
     afterSelectionChange();
     if (idx != null && !lecteurRecitActif()) flyToFeature(layer, idx);
 }
@@ -12241,6 +12889,8 @@ function afterSelectionChange() {
     // Un objet seul, avec une tournée : son rang sur la ligne (« 4 / 12 »), puisque ◀ ▶ la suivent.
     const ordreSel = n === 1 ? ordreTournee(STATE.selection.layerId) : null;
     const rangSel = ordreSel ? rangDansTournee(ordreSel, `${STATE.selection.layerId}:${STATE.selection.features[0]}`) : null;
+    // Un seul objet, sans tournee : la barre n'a ni ◀ ▶ ni compte a offrir, et fermer la fiche quitte la selection.
+    $('selection-bar').classList.toggle('sel-seule', n === 1 && !ordreSel);
     $('sel-pos').textContent = rev ? `${rev.rang} / ${rev.total}` : (rangSel && rangSel.rang > 0 ? `${rangSel.rang} / ${rangSel.total}` : `${n} / ${n}`);
     multiBaseValues = null;
     updateHighlight();
@@ -12521,6 +13171,181 @@ async function entableLayer(layer) {
     return layer.geojson.features.length;
 }
 
+/**
+ * Importer une couche de pg-gateway : une table Grist (colonnes selon la convention géo), son inventaire (`Maquette_Layers`) et ses
+ * préférences (`Atlas_LayerPrefs`) en une seule transaction, puis les lignes par lots (`plan.lots`, voir `lib/pg-import.js`).
+ *
+ * Jamais `SceneManifest`. Si un lot échoue après la création de la table, on le dit (table, lignes écrites, lot, cause) et on
+ * PROPOSE de supprimer la table partielle (avec son inventaire et ses préférences) : jamais de suppression sans confirmation.
+ *
+ * @returns {Promise<{nb: number, tableId: string}>}
+ */
+async function importerCouchePg(plan) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : import impossible.');
+    const { colonnesDuLot, messageImportPartiel } = await import('./lib/pg-import.js?v=1.48.0');
+    const tables = await grist.docApi.listTables();
+    const layer = makeLayer(plan.titre, plan.geometrie, { type: 'FeatureCollection', features: [] }, null, null);
+    layer.kind = 'table';
+    layer.sourceTable = plan.tableId;
+    layer.geometryColumn = plan.geometryColumn;
+    layer.source = 'grist-table';
+    layer.controls = [];
+    const { actions, indices } = actionsNouvelleCouche({
+        tableId: plan.tableId, type: plan.geometrie, tables, colonnes: plan.colonnes,
+        inventaire: ligneInventaire(layer), prefs: lignePrefs(layer),
+        schemas: { maquette: TABLE_SCHEMAS.Maquette_Layers, prefs: ATLAS_PREFS_SCHEMA },
+    });
+    const r = await grist.docApi.applyUserActions(actions);
+    const cree = lireCreation(r?.retValues, indices, plan.tableId);
+    layer.gristId = cree.gristId;
+    layer._prefRowId = cree.prefRowId;
+    _maquetteTablePrete = true;
+    if (cree.renommee) {
+        layer.sourceTable = cree.tableId;
+        const suite = [];
+        if (cree.gristId) suite.push(['UpdateRecord', 'Maquette_Layers', cree.gristId, ligneInventaire(layer)]);
+        if (cree.prefRowId) suite.push(['UpdateRecord', 'Atlas_LayerPrefs', cree.prefRowId, lignePrefs(layer)]);
+        if (suite.length) await grist.docApi.applyUserActions(suite);
+    }
+    for (let k = 0; k < plan.lots.length; k++) {
+        const [debut, fin] = plan.lots[k];
+        try {
+            await grist.docApi.applyUserActions([['BulkAddRecord', layer.sourceTable, new Array(fin - debut).fill(null), colonnesDuLot(plan, plan.lots[k])]]);
+        } catch (e) {
+            const message = messageImportPartiel({ table: layer.sourceTable, importees: debut, total: plan.nbLignes, lot: k + 1, cause: e?.message || String(e) });
+            if (await confirmerDialogue({ titre: 'Import interrompu', message: message + '\n\nSupprimer cette table incomplète (avec son inventaire et ses préférences) ?', confirmer: 'Supprimer', annuler: 'Garder', danger: true })) {
+                const retrait = [['RemoveTable', layer.sourceTable]];
+                if (cree.gristId) retrait.push(['RemoveRecord', 'Maquette_Layers', cree.gristId]);
+                if (cree.prefRowId) retrait.push(['RemoveRecord', 'Atlas_LayerPrefs', cree.prefRowId]);
+                try { await grist.docApi.applyUserActions(retrait); } catch (e2) { throw new Error(message + ' — suppression impossible aussi : ' + (e2?.message || e2)); }
+                throw new Error(message + ' — table supprimée sur votre demande.');
+            }
+            throw new Error(message + ' — table conservée en l’état.');
+        }
+    }
+    if (plan.copie) {
+        // Copie synchronisable : sa configuration (Atlas_PgSyncCopies) et ce qu'on a vu de chaque ligne (Atlas_PgSync).
+        const { enregistrerCopie } = await import('./lib/pg-sync-session.js?v=1.48.0');
+        await enregistrerCopie({ docApi: grist.docApi, copie: plan.copie, tableId: layer.sourceTable });
+    }
+    const cols = await grist.docApi.fetchTable(layer.sourceTable);
+    layer.geojson = tableToGeoJSON(cols, layer.geometryColumn);
+    indexFeatures(layer);
+    STATE.layers.splice(insertionIndex(STATE.layers, layer.geometryType), 0, layer);
+    addLayerToMap(layer);
+    updateRailBadge();
+    markDirty();
+    return { nb: plan.nbLignes, tableId: layer.sourceTable };
+}
+
+/**
+ * Importer une copie synchronisable : une couche si la table est géographique, une simple table Grist sinon.
+ * Dans les deux cas, sa configuration et son « vu » sont enregistrés (`lib/pg-sync-session.js`).
+ */
+async function importerCopiePg(plan) {
+    if (plan.geometrie) return importerCouchePg(plan);
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : import impossible.');
+    const { colonnesDuLot, messageImportPartiel } = await import('./lib/pg-import.js?v=1.48.0');
+    const { enregistrerCopie } = await import('./lib/pg-sync-session.js?v=1.48.0');
+    const res = await grist.docApi.applyUserActions([['AddTable', plan.tableId, plan.colonnes.map(({ id, type, label }) => ({ id, type, label }))]]);
+    const tableId = res?.retValues?.[0]?.table_id || plan.tableId;
+    for (let k = 0; k < plan.lots.length; k++) {
+        const [debut, fin] = plan.lots[k];
+        try {
+            await grist.docApi.applyUserActions([['BulkAddRecord', tableId, new Array(fin - debut).fill(null), colonnesDuLot(plan, plan.lots[k])]]);
+        } catch (e) {
+            const message = messageImportPartiel({ table: tableId, importees: debut, total: plan.nbLignes, lot: k + 1, cause: e?.message || String(e) });
+            if (await confirmerDialogue({ titre: 'Import interrompu', message: message + '\n\nSupprimer cette table incomplète ?', confirmer: 'Supprimer', annuler: 'Garder', danger: true })) {
+                try { await grist.docApi.applyUserActions([['RemoveTable', tableId]]); } catch (e2) { throw new Error(message + ' — suppression impossible aussi : ' + (e2?.message || e2)); }
+                throw new Error(message + ' — table supprimée sur votre demande.');
+            }
+            throw new Error(message + ' — table conservée en l’état.');
+        }
+    }
+    await enregistrerCopie({ docApi: grist.docApi, copie: plan.copie, tableId });
+    return { nb: plan.nbLignes, tableId };
+}
+
+/**
+ * Enregistrer une liaison PostgreSQL (couche en direct) : UNE ligne de `Maquette_Layers`, sans entités ni jeton
+ * (`lib/pg-liaisons.js`). Rien n'est lu ni contacté au chargement ; la personne l'active dans le panneau PG.
+ */
+async function enregistrerLiaisonPg(spec) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : enregistrement impossible.');
+    await ensureMaquetteLayersTable();
+    const r = await grist.docApi.applyUserActions([['AddRecord', 'Maquette_Layers', null, ligneLiaison(spec)]]);
+    const gristId = r.retValues[0];
+    if (!STATE.liaisonsPg) STATE.liaisonsPg = [];
+    STATE.liaisonsPg.push({ gristId, name: spec.libelle, color: spec.couleur, url: spec.url, connexion: spec.connexion, schema: spec.schema, table: spec.table });
+    return gristId;
+}
+
+/** Oublier une liaison : supprime sa ligne de `Maquette_Layers` (la confirmation est demandée par le panneau). */
+async function supprimerLiaisonPg(gristId) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : suppression impossible.');
+    await grist.docApi.applyUserActions([['RemoveRecord', 'Maquette_Layers', gristId]]);
+    STATE.liaisonsPg = (STATE.liaisonsPg || []).filter((l) => l.gristId !== gristId);
+}
+
+/**
+ * L'adresse PostgreSQL du document : UNE ligne `pgAdresse` de la table `Atlas_Config` (Cle, Valeur). Jamais un jeton ni une identité.
+ * Les options du widget ne conviennent pas : Grist les garde « non enregistrées » tant que la personne n'a pas cliqué sur Enregistrer.
+ * La LECTURE ne crée jamais la table ; seule l'écriture, par quelqu'un qui peut écrire, la crée (`lib/pg-adresse.js`).
+ */
+const TABLE_CONFIG_PG = 'Atlas_Config';
+async function lireOptionsPg() {
+    if (!CONFIG.grist.ready) return null;
+    const tables = await grist.docApi.listTables();
+    if (!tables.includes(TABLE_CONFIG_PG)) return null;
+    const cols = await grist.docApi.fetchTable(TABLE_CONFIG_PG);
+    const i = (cols.Cle || []).indexOf('pgAdresse');
+    return i >= 0 ? { pgAdresse: cols.Valeur[i] } : null;
+}
+async function ecrireCleConfigPg(cle, valeur) {
+    if (!canWrite(CONFIG.viewMode)) throw new Error('Document ouvert en lecture seule : enregistrement impossible.');
+    const tables = await grist.docApi.listTables();
+    if (!tables.includes(TABLE_CONFIG_PG)) {
+        await grist.docApi.applyUserActions([
+            ['AddTable', TABLE_CONFIG_PG, [{ id: 'Cle', type: 'Text' }, { id: 'Valeur', type: 'Text' }]],
+            ['AddRecord', TABLE_CONFIG_PG, null, { Cle: cle, Valeur: valeur }],
+        ]);
+        return;
+    }
+    const cols = await grist.docApi.fetchTable(TABLE_CONFIG_PG);
+    const i = (cols.Cle || []).indexOf(cle);
+    await grist.docApi.applyUserActions([i >= 0
+        ? ['UpdateRecord', TABLE_CONFIG_PG, cols.id[i], { Valeur: valeur }]
+        : ['AddRecord', TABLE_CONFIG_PG, null, { Cle: cle, Valeur: valeur }]]);
+}
+async function memoriserAdressePg(url) { await ecrireCleConfigPg('pgAdresse', url); }
+
+/**
+ * Les tables PostgreSQL affichées sur la carte, retrouvées à la réouverture : UNE ligne `pgCouches` de `Atlas_Config` (`lib/pg-memoire-couches.js`).
+ * Ni entité, ni jeton, ni identité. `lireCouchesPgDoc` rend le texte brut (ou null) ; la lecture ne crée jamais la table.
+ */
+async function lireCouchesPgDoc() {
+    if (!CONFIG.grist.ready) return null;
+    const tables = await grist.docApi.listTables();
+    if (!tables.includes(TABLE_CONFIG_PG)) return null;
+    const cols = await grist.docApi.fetchTable(TABLE_CONFIG_PG);
+    const i = (cols.Cle || []).indexOf('pgCouches');
+    return i >= 0 ? cols.Valeur[i] : null;
+}
+async function memoriserCouchesPg(valeur) { await ecrireCleConfigPg('pgCouches', valeur); }
+/** À l'ouverture du document : si des tables PostgreSQL y sont mémorisées ET que le document a son adresse, on ouvre le panneau PG, qui connecte et les remet. */
+async function remettreCouchesPg() {
+    try {
+        // L'application n'a pas de jeton de document (`getAccessToken` rend null hors widget) : PostgreSQL n'y est pas joignable, on ne rouvre pas un panneau en erreur.
+        if (CONFIG.viewMode || !CONFIG.grist.ready || estApplicationNative()) return;
+        const options = await lireOptionsPg();
+        if (!options || !options.pgAdresse) return;
+        const brut = await lireCouchesPgDoc();
+        if (brut === null || brut === undefined || String(brut).trim() === '' || String(brut).trim() === '[]') return;
+        openModule('couches');
+        await A.openPG({ restauration: true });
+    } catch (e) { showToast('Couches PostgreSQL du document non remises : ' + (e && e.message ? e.message : e), 'warning'); }
+}
+
 function finalizeNewLayer(layer) {
     // Empiler au sommet mettrait un bâti importé après un réseau par-dessus lui.
     // On insère sous les géométries plus fines : surfaces, puis lignes, puis points.
@@ -12610,7 +13435,19 @@ function margesActuelles({ bulle = null } = {}) {
     }
     const barre = tel ? ($('mobile-nav')?.getBoundingClientRect().height || 0) : 0;
     const b = bulle ?? (_storyPresenting ? mesurerEtageRecit() : 0);
-    return margesCarte({ hauteurCarte: c.clientHeight, hauteurEcran: window.innerHeight, feuilles, barreBas: barre, bulle: b });
+    const m = margesCarte({ hauteurCarte: c.clientHeight, hauteurEcran: window.innerHeight, feuilles, barreBas: barre, bulle: b });
+    // Disposition M : le panneau de module et la fiche RECOUVRENT la carte au lieu de la pousser (position absolue) ; ce qu'ils
+    // cachent entre dans la marge de la caméra, sinon l'objet visé arrive derrière eux.
+    if (!tel) {
+        const recouvre = (id) => {
+            const el = $(id);
+            if (!el?.classList.contains('open') || getComputedStyle(el).position !== 'absolute') return 0;
+            const cr = c.getBoundingClientRect(); const er = el.getBoundingClientRect();
+            return Math.max(0, Math.round(Math.min(er.right, cr.right) - Math.max(er.left, cr.left)));
+        };
+        return { ...m, left: (m.left || 0) + recouvre('module-panel'), right: (m.right || 0) + recouvre('inspector') };
+    }
+    return m;
 }
 
 /**
@@ -12697,7 +13534,8 @@ function garderVisible(geometrie) {
 function fitToLayer(layer) {
     const bounds = new maplibregl.LngLatBounds();
     let any = false;
-    (layer.geojson.features || []).forEach((f) => {
+    // Une image calée n'a pas d'entités (`geojson` nul) : son cadre est son emprise déclarée, plus bas.
+    (layer.geojson?.features || []).forEach((f) => {
         const g = f.geometry; if (!g) return;
         const coords = g.type === 'Point' ? [g.coordinates] : g.coordinates.flat(g.type.includes('Multi') ? 2 : 1);
         coords.forEach((c) => { if (Array.isArray(c) && typeof c[0] === 'number') { bounds.extend(c); any = true; } });
@@ -12735,7 +13573,7 @@ function ajouterCoucheGeoJSON(nom, geojson) {
  */
 /** Un GPX, un KML ou un CSV devient une ou plusieurs couches ; ce qui est écarté se dit. */
 /** La décision d'ouverture d'un fichier (lib/ouvrir-fichier.js), chargée au premier fichier ouvert. */
-const decisionFichier = (nom, contenu) => import('./lib/ouvrir-fichier.js?v=1.46.0').then((m) => m.decisionFichier(nom, contenu));
+const decisionFichier = (nom, contenu) => import('./lib/ouvrir-fichier.js?v=1.48.0').then((m) => m.decisionFichier(nom, contenu));
 
 function importerCouches(res) {
     let total = 0;
@@ -12746,6 +13584,7 @@ function importerCouches(res) {
 }
 
 async function processFile(file) {
+    if (/^image\/(png|jpeg|webp)$/.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name)) { ouvrirImageACaler(file); return; }
     showLoading('Lecture du fichier…');
     try {
         const d = await decisionFichier(file.name, await file.text());
@@ -12755,6 +13594,192 @@ async function processFile(file) {
         const n = ajouterCoucheGeoJSON(file.name.replace(/\.[^.]+$/, ''), d.obj);
         if (n) showToast(`${n} élément${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''}`, 'success');
     } catch (e) { hideLoading(); showToast('Fichier illisible : ' + e.message, 'error'); }
+}
+
+// ============================================================
+// IMAGE CALEE — plan de batiment, carte ancienne : posee par ses quatre coins
+// (lib/couche-image.js), calee sur des reperes (lib/calage-panneau.js)
+// ============================================================
+/** La mention d'une image calée dans la liste des couches : courte (la ligne est étroite), le détail au survol. */
+function etiquetteImageCalee(l) {
+    const i = l._imageCalee;
+    const juge = i.points.length > (i.modele === 'affine' ? 3 : 2);
+    const detail = `Image calée sur ${i.points.length} repères` + (juge ? ` · écart moyen ${Math.round(i.rmse * 10) / 10} m, au pire ${Math.round(i.pire * 10) / 10} m` : ' · écart non jugeable');
+    return `<span title="${echapper(detail)}">image · ${juge ? '±' + Math.round(i.rmse) + ' m' : 'à vérifier'}</span>`;
+}
+let _coucheImageModule = null;
+let _rasterReglagesModule = null;
+async function chargerModuleImage() {
+    if (!_coucheImageModule) _coucheImageModule = await import('./lib/couche-image.js?v=1.48.0');
+    if (!_rasterReglagesModule) _rasterReglagesModule = await import('./lib/raster-reglages.js?v=1.48.0');
+    return _coucheImageModule;
+}
+// ---- Images calées dans le document : la table `Atlas_Images` (lib/images-document.js) ----
+// Une ligne par image : les repères, le modèle, les réglages, et l'image en PIÈCE JOINTE (ou son adresse https).
+// L'écriture suit l'enregistrement automatique ; la lecture remet les images au démarrage d'un document.
+let _imagesDocModule = null;
+async function chargerImagesDocument() {
+    if (!_imagesDocModule) _imagesDocModule = await import('./lib/images-document.js?v=1.48.0');
+    return _imagesDocModule;
+}
+/** Les clés qu'Atlas a lues ou écrites dans CETTE session : seules celles-là se retirent du document. */
+const _imagesDocConnues = new Set();
+let _imagesDocAverti = false;
+
+/** Relit une pièce jointe en donnée intégrée : le type vient des octets, pas de ce que l'instance annonce. */
+async function imageEnDonneeIntegree(url, D) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const tampon = await r.arrayBuffer();
+    if (tampon.byteLength > _coucheImageModule.POIDS_MAX) throw new Error('image trop lourde');
+    const type = D.typeImageDepuisOctets(new Uint8Array(tampon));
+    if (!type) throw new Error('le fichier n’est pas une image reconnue');
+    return new Promise((ok, ko) => {
+        const f = new FileReader();
+        f.onload = () => ok(f.result);
+        f.onerror = () => ko(new Error('lecture impossible'));
+        f.readAsDataURL(new Blob([tampon], { type }));
+    });
+}
+
+/**
+ * Écrit dans le document ce qui a changé pour les images calées. Ne fait rien sans image ni ligne connue, ne crée la
+ * table que pour écrire, ne reverse une image que si elle a changé, ne retire que ce qu'Atlas a lui-même chargé.
+ */
+async function persisterImagesDocument() {
+    if (!CONFIG.grist.ready || CONFIG.viewMode || _storyPresenting) return;
+    if (!STATE.layers.some((l) => l._imageCalee) && _imagesDocConnues.size === 0) return;
+    const M = await chargerModuleImage();
+    const D = await chargerImagesDocument();
+    const images = STATE.layers.filter((l) => l._imageCalee).map((l) => M.serialiserImage(l));
+    const existe = (await grist.docApi.listTables()).includes(D.TABLE);
+    const lignes = existe ? D.lignesDepuisTable(await grist.docApi.fetchTable(D.TABLE)) : [];
+    const plan = D.planEcriture(images, lignes, _imagesDocConnues);
+    if (plan.ignorees.length && !_imagesDocAverti) {
+        _imagesDocAverti = true;
+        showToast('Image non gardée dans le document : ' + plan.ignorees[0].raison, 'warning');
+    }
+    const aEcrire = plan.ajouts.length + plan.misesAJour.length + plan.retraits.length;
+    if (aEcrire && (existe || plan.ajouts.length)) {
+        const ids = new Map();
+        for (const t of [...plan.ajouts, ...plan.misesAJour].filter((x) => x.televerser)) {
+            const o = D.octetsDepuisDataUrl(t.img.url);
+            const fichier = new File([o.octets], D.nomFichier(t.img.nom, o.type), { type: o.type });
+            const rendu = await televerserPieceJointe(grist.docApi, fichier);
+            if (!rendu?.length) throw new Error('image non versée');
+            ids.set(t.champs.Cle, rendu[0]);
+        }
+        const actions = D.actionsDuPlan(plan, ids);
+        if (!existe) actions.unshift(['AddTable', D.TABLE, D.COLONNES.map(({ id, type, label }) => ({ id, type, label }))]);
+        await grist.docApi.applyUserActions(actions);
+    }
+    // Une fois écrit : ce qui est dans la session est connu ; ce qui en est parti (et était connu) ne l'est plus.
+    const presentes = new Set(images.filter((i) => D.genreImage(i.url) !== 'aucune').map((i) => String(i.id)));
+    presentes.forEach((c) => _imagesDocConnues.add(c));
+    [..._imagesDocConnues].forEach((c) => { if (!presentes.has(c)) _imagesDocConnues.delete(c); });
+}
+
+/** Au démarrage d'un document : les images calées de `Atlas_Images` reviennent sur la carte. Une ligne illisible est dite, jamais retirée. */
+async function remettreImagesDocument() {
+    if (!CONFIG.grist.ready) return;
+    try {
+        const D = await chargerImagesDocument();
+        if (!(await grist.docApi.listTables()).includes(D.TABLE)) return;
+        const lignes = D.lignesDepuisTable(await grist.docApi.fetchTable(D.TABLE));
+        if (!lignes.length) return;
+        const M = await chargerModuleImage();
+        const refus = [];
+        let remises = 0;
+        for (const ligne of lignes) {
+            const lue = D.imageDepuisLigne(ligne);
+            if (!lue.ok) { refus.push((lue.cle || 'ligne') + ' : ' + lue.message); continue; }
+            const img = lue.image;
+            if (STATE.layers.some((l) => l.id === img.id)) { _imagesDocConnues.add(img.id); continue; }
+            try {
+                if (lue.pieceJointe !== null) img.url = await imageEnDonneeIntegree(await urlPhoto(lue.pieceJointe), D);
+                const r = M.restaurerImage(img);
+                if (!r.ok) { refus.push(img.nom + ' : ' + r.message); continue; }
+                STATE.layers.splice(insertionIndex(STATE.layers, 'Polygon'), 0, r.couche);
+                if (!addLayerToMap(r.couche)) scheduleMapLayersSync();
+                _imagesDocConnues.add(img.id);
+                remises++;
+            } catch (e) { refus.push(img.nom + ' : ' + (e && e.message ? e.message : e)); }
+        }
+        if (remises) { updateRailBadge(); updateLegend(); refreshLayersPanelIfOpen(); }
+        if (refus.length) showToast('Image calée non remise — ' + refus[0] + (refus.length > 1 ? ' (+' + (refus.length - 1) + ')' : ''), 'warning');
+    } catch (e) { showToast('Images calées du document non remises : ' + (e && e.message ? e.message : e), 'warning'); }
+}
+
+/** Lit l'image, la reduit si elle est trop grande, la rend en donnee integree avec sa taille. */
+async function lireImageACaler(file) {
+    const M = await chargerModuleImage();
+    const brut = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('lecture impossible')); r.readAsDataURL(file); });
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = brut; });
+    const t = M.tailleReduite(img.naturalWidth, img.naturalHeight);
+    if (!t && file.size > M.POIDS_MAX) throw new Error('image trop lourde (' + Math.round(file.size / 1048576) + ' Mo, maximum ' + Math.round(M.POIDS_MAX / 1048576) + ' Mo)');
+    if (!t) return { url: brut, largeur: img.naturalWidth, hauteur: img.naturalHeight };
+    const c = document.createElement('canvas');
+    c.width = t.largeur; c.height = t.hauteur;
+    c.getContext('2d').drawImage(img, 0, 0, t.largeur, t.hauteur);
+    return { url: c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.92), largeur: t.largeur, hauteur: t.hauteur, reduite: true };
+}
+function poserCoucheImage(couche, remplace) {
+    if (remplace) {
+        const i = STATE.layers.findIndex((l) => l.id === remplace);
+        if (i >= 0) { removeLayerGfx(STATE.layers[i]); STATE.layers.splice(i, 1, couche); }
+        else STATE.layers.push(couche);
+    } else {
+        // Un id deja pris (deuxieme image du meme nom) : on suffixe plutot que d'ecraser.
+        let n = 2; const base = couche.id;
+        while (STATE.layers.some((l) => l.id === couche.id)) couche.id = base + '-' + n++;
+        STATE.layers.splice(insertionIndex(STATE.layers, 'Polygon'), 0, couche);
+    }
+    addLayerToMap(couche);
+    updateRailBadge();
+    if (!remplace) fitToLayer(couche);
+    markDirty();
+    if (STATE.currentModule === 'couches' || STATE.currentModule === 'symbo') renderLayersPanel(STATE.currentModule);
+    else openModule('couches');
+    showToast('Image posée · ' + couche.name, 'success');
+}
+async function ouvrirImageACaler(file) {
+    if (!file) {
+        const inp = $('image-input');
+        if (inp) { inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) ouvrirImageACaler(f); }; inp.click(); }
+        return;
+    }
+    showLoading('Lecture de l’image…');
+    try {
+        const img = await lireImageACaler(file);
+        hideLoading();
+        if (img.reduite) showToast('Image réduite à ' + img.largeur + ' × ' + img.hauteur + ' px pour rester légère', 'info');
+        const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=1.48.0');
+        ouvrirCalage({
+            map, maplibregl, image: { url: img.url, largeur: img.largeur, hauteur: img.hauteur, nom: file.name.replace(/\.[^.]+$/, '') },
+            surPoser: (couche) => poserCoucheImage(couche, null),
+        });
+    } catch (e) { hideLoading(); showToast('Image non ouverte : ' + (e && e.message ? e.message : e), 'error'); }
+}
+async function recalerImage(id) {
+    const l = STATE.layers.find((x) => x.id === id);
+    if (!l || !l._imageCalee) return;
+    const { ouvrirCalage } = await import('./lib/calage-panneau.js?v=1.48.0');
+    const i = l._imageCalee;
+    const etait = l.visible;
+    // L'image actuelle est masquee pendant le recalage : l'apercu la remplace.
+    if (map.getLayer(l.id)) map.setLayoutProperty(l.id, 'visibility', 'none');
+    ouvrirCalage({
+        map, maplibregl, image: { url: i.url, largeur: i.largeur, hauteur: i.hauteur, nom: l.name },
+        points: i.points, modele: i.modele, opacite: l.opacity,
+        surPoser: (couche) => {
+            couche.id = l.id; couche.visible = etait !== false;
+            // Le recalage change la position, pas l'affichage réglé : couleurs, papier et rendu sont gardés.
+            if (_rasterReglagesModule) couche.rasterReglages = _rasterReglagesModule.normaliser({ ...(l.rasterReglages || {}), opacite: couche.opacity }, _rasterReglagesModule.DEFAUT);
+            poserCoucheImage(couche, l.id);
+            if (STATE.selectedLayer === l.id) renderInspector();
+        },
+        surAnnuler: () => { if (map.getLayer(l.id)) map.setLayoutProperty(l.id, 'visibility', etait === false ? 'none' : 'visible'); },
+    });
 }
 
 /**
@@ -12875,10 +13900,10 @@ async function chargerThemeDocument() {
         if (!CONFIG.grist.ready) return;
         suivrePreferenceContraste();
         // « Sans thème » (`?theme=aucun`, à mettre dans l'adresse du widget) : les valeurs d'origine d'Atlas, ni le document ni l'instance Grist ; un choix explicite passe avant les deux.
-        if (themeAucunDemande()) { _themeDocumentActif = false; const AP = await import('./lib/charte/application.js?v=1.46.0'); poserHabillageApplication({}, AP.VARIABLES); _charteDuFond = charteOrigineInitiale(); void rafraichirFondTheme(); return; }   // et on efface ce que la mémoire de démarrage avait déjà posé
+        if (themeAucunDemande()) { _themeDocumentActif = false; const AP = await import('./lib/charte/application.js?v=1.48.0'); poserHabillageApplication({}, AP.VARIABLES); _charteDuFond = charteOrigineInitiale(); void rafraichirFondTheme(); return; }   // et on efface ce que la mémoire de démarrage avait déjà posé
         const tables = await grist.docApi.listTables();
         if (tables.includes('Theme_document')) {
-            const [TD, AP] = await Promise.all([import('./lib/charte/theme-document.js?v=1.46.0'), import('./lib/charte/application.js?v=1.46.0')]);
+            const [TD, AP] = await Promise.all([import('./lib/charte/theme-document.js?v=1.48.0'), import('./lib/charte/application.js?v=1.48.0')]);
             const theme = TD.themeDuDocument(await grist.docApi.fetchTable('Theme_document'), { mode: apparenceGrist() === 'dark' ? 'sombre' : 'clair' });
             if (theme.avertissements.length) console.warn('[Atlas] thème du document :', theme.avertissements.map((a) => a.code).join(', '));
             // Un thème refusé est DIT à la personne (la raison nommée), jamais appliqué à moitié ni en silence ; aucun thème, ou « sans mode sombre », reste sans bruit.
@@ -12944,7 +13969,7 @@ function brancherThemeInstance() {
 async function appliquerThemeInstance() {
     try {
         if (_themeDocumentActif || !CONFIG.grist.ready || themeAucunDemande()) return;
-        const [TI, TD, TDoc, AP] = await Promise.all([import('./lib/charte/theme-instance.js?v=1.46.0'), import('./lib/charte/depuis-themedef.js?v=1.46.0'), import('./lib/charte/theme-document.js?v=1.46.0'), import('./lib/charte/application.js?v=1.46.0')]);
+        const [TI, TD, TDoc, AP] = await Promise.all([import('./lib/charte/theme-instance.js?v=1.48.0'), import('./lib/charte/depuis-themedef.js?v=1.48.0'), import('./lib/charte/theme-document.js?v=1.48.0'), import('./lib/charte/application.js?v=1.48.0')]);
         const racine = document.documentElement;
         const lireVariable = (nom) => getComputedStyle(racine).getPropertyValue(nom).trim();
         const theme = _themeInstance || { appearance: apparenceGrist() };
@@ -12989,7 +14014,7 @@ async function chargerFormulaires() {
  * sinon la fiche de repli (champs devines) reste le comportement.
  */
 function assurerMoteurFormulaire() {
-    return import('./lib/moteur-formulaire.js?v=1.46.0')
+    return import('./lib/moteur-formulaire.js?v=1.48.0')
         .then((m) => m.assurerMoteurFormulaire())
         .catch((e) => { console.warn('[Atlas] moteur de formulaire :', e.message); return false; });
 }
@@ -13061,6 +14086,18 @@ function apprendreDroits(actions, erreur) {
 }
 
 /**
+ * Une table créée par Atlas vit en arrière-plan : Grist lui ajoute pourtant une page du
+ * même nom dans le volet de gauche, qu'on retire aussitôt (la table reste dans « Données
+ * source »). Au meilleur effort : un refus de droits ou un échec laisse la page, jamais
+ * une table à moitié créée, puisque la création est déjà faite.
+ */
+async function retirerPagesDeTables(ecrire, actions, resultat) {
+    const retrait = actionRetirerPages(pagesDeTablesCreees(actions, resultat));
+    if (!retrait) return;
+    try { await ecrire([retrait]); } catch (e) { console.warn('[Atlas] pages de tables non retirées', e && e.message); }
+}
+
+/**
  * Toute écriture passe par ici : le registre apprend du résultat, et l'erreur
  * revient inchangée à qui l'a causée, avec les tables qu'elle touchait
  * (`tablesAtlas`) pour que son appelant sache ce que le refus signifie.
@@ -13072,6 +14109,7 @@ function surveillerEcritures(docApi) {
         try {
             const resultat = await origine(actions, ...reste);
             apprendreDroits(actions, null);
+            await retirerPagesDeTables(origine, actions, resultat);
             return resultat;
         } catch (e) {
             const a = apprendreDroits(actions, e);
@@ -13136,7 +14174,7 @@ function raisonPostureNonOfferte(posture) {
     if (posture === 'preparer') return PLAFOND_LIEN ? 'Ce lien ouvre en exploitation : rouvrez le document sans « mode » pour régler' : 'Vos droits ne permettent pas de régler la configuration';
     return tablesDeReleve().length
         ? 'Le document refuse l’écriture dans les tables de relevé'
-        : 'Aucun formulaire de relevé n’est proposé : à régler en Préparer';
+        : raisonAucunFormulairePropose(surTelephone());
 }
 
 /** La seule écriture de `viewMode` et `peutSaisir` après l'ouverture. */
@@ -13263,7 +14301,7 @@ function enterViewModeOnWriteFail(err) {
     const repli = posturesDisponibles().includes('exploiter') ? 'exploiter' : 'lecture';
     appliquerPosture(repli);
     const msg = err?.message || String(err || '');
-    showToast(`Écriture refusée — passage en ${repli === 'exploiter' ? 'exploitation' : 'lecture'}` + (msg ? ` (${msg})` : ''), 'warning');
+    showToast(`Écriture refusée — passage en mode ${POSTURES_PUBLIQUES[repli]}` + (msg ? ` (${msg})` : ''), 'warning');
     return true;
 }
 
@@ -13305,6 +14343,8 @@ function updateUserBadge() {
         if (u?.initiales) {
             avatar.textContent = u.initiales;
             avatar.title = `${u.name || u.email} — ${droit}`;
+            avatar.dataset.qui = u.name || u.email || '';
+            avatar.dataset.droit = droit;
         }
         avatar.classList.toggle('ro', lecture);
     }
@@ -13346,6 +14386,7 @@ function wireBasculeLectureEdition() {
     $('hote-edition')?.addEventListener('click', (e) => basculerLectureEditionSession(e.currentTarget));
     $('btn-synchro')?.addEventListener('click', (e) => ouvrirPanneauSynchro(e.currentTarget, e));
     $('btn-enreg')?.addEventListener('click', (e) => ouvrirPanneauEnreg(e.currentTarget));
+    $('user-badge')?.addEventListener('click', (e) => ouvrirPanneauDroits(e.currentTarget));
     $('btn-annuler')?.addEventListener('click', () => annulerApparence());
     $('btn-retablir')?.addEventListener('click', () => retablirApparence());
     $('hote-synchro')?.addEventListener('click', (e) => ouvrirPanneauSynchro(e.currentTarget, e));
@@ -13500,11 +14541,13 @@ let fichePosition = 'fermee';    // fiche d'un objet (l'inspecteur), memes posit
 let feuilleAvantFiche = null;
 
 async function chargerFeuille() {
-    if (!Feuille) Feuille = await import('./lib/feuille-mobile.js?v=1.46.0');
+    if (!Feuille) Feuille = await import('./lib/feuille-mobile.js?v=1.48.0');
     return Feuille;
 }
 
 const surTelephone = () => document.body.classList.contains('mobile-layout');
+/** Consigne écrite pour la souris, dite au doigt sur un téléphone (« Cliquez » devient « Touchez »). */
+const doigt = (texte) => (Feuille ? Feuille.pourLeDoigt(texte, surTelephone()) : texte);
 
 /**
  * Pose une feuille a une position.
@@ -13570,7 +14613,29 @@ async function ouvrirFicheMobile() {
         feuilleAvantFiche = feuillePosition;
         poserFeuille('fermee');
     }
-    if (fichePosition === 'fermee') poserFiche('demi');
+    if (fichePosition === 'fermee') poserFiche(Feuille.positionFicheSaisie({ attentePose: saisieEnAttentePose(), position: 'demi' }));
+}
+
+/** Une saisie d'objet attend sa géométrie (le point à placer, la forme à tracer) : la carte doit rester à portée. */
+const saisieEnAttentePose = () => !!_saisieObjet && !_saisieObjet.geometrie && !_saisieObjet.modification;
+
+/** Remet la fiche à la hauteur que dit `positionFicheSaisie`, sur téléphone seulement. */
+function ajusterFicheSaisie() {
+    if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
+    const cible = Feuille.positionFicheSaisie({ attentePose: saisieEnAttentePose(), position: fichePosition });
+    if (cible !== fichePosition) poserFiche(cible);
+}
+
+/**
+ * L'ecran de fin du moteur est affiche : le bandeau « Touchez ailleurs pour deplacer le point » ne dit plus vrai
+ * (le point est ecrit), et la feuille pleine cache la carte que l'agent veut retrouver. Le bandeau part, la feuille
+ * se replie en compacte ; la confirmation reste lisible dessous.
+ */
+function apresEnvoiFicheSaisie() {
+    adapterEcranDeFin($('insp-body'));
+    $('saisie-rappel')?.remove();
+    if (!surTelephone() || !Feuille || fichePosition === 'fermee') return;
+    if (fichePosition !== 'compacte') poserFiche('compacte');
 }
 
 function fermerFicheMobile() {
@@ -13691,7 +14756,7 @@ function finirGlissement(p, poser) {
 }
 
 function updateMobileLayout() {
-    const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches;
+    const narrow = typeof window !== 'undefined' && window.matchMedia(`(max-width: ${DISPOSITIONS.S.max}px)`).matches;
     document.body.classList.toggle('mobile-layout', narrow);
     // Précharger la mécanique des feuilles : sans elle, le premier toucher d'un
     // onglet attendait son chargement, et un second toucher rapide tombait dans
@@ -13721,10 +14786,10 @@ async function cablerMenuPrincipal() {
     const marque = document.querySelector('.brand');
     if (!marque) return;
     let hote;
-    try { hote = await import('./lib/hote-ui.js?v=1.46.0'); } catch (_) { return; }
+    try { hote = await import('./lib/hote-ui.js?v=1.48.0'); } catch (_) { return; }
     let caps;
     try {
-        const dc = await import('./lib/data-client.js?v=1.46.0');
+        const dc = await import('./lib/data-client.js?v=1.48.0');
         caps = dc.capacites();
     } catch (_) { return; }
     // Widget : rien au-dessus de la scene. Navigateur sans compte : le menu
@@ -13739,17 +14804,21 @@ async function cablerMenuPrincipal() {
     marque.setAttribute('tabindex', '0');
     marque.setAttribute('aria-label', 'Menu principal');
     const ouvrir = () => {
-        // En lecture, la barre est retirée et sa bascule avec elle : le menu
-        // offre le retour à l'édition, quand la personne peut écrire.
-        const bascule = CONFIG.viewMode && peutChangerDePosture();
+        // Le choix de posture est dans le menu quelle que soit la posture : la barre peut être retirée (lecture),
+        // et il ne doit exister qu'UN sélecteur, dit pareil partout, dès que la personne peut changer.
+        const bascule = peutChangerDePosture();
         hote.ouvrirMenuPrincipal({
-            scene: { nom: STATE.projectName || 'Scène en cours' },
+            // Le nom que l'en-tête affiche : « Scène en cours » en haut du menu alors que l'en-tête disait « Nouvelle scène » se contredisait.
+            scene: { nom: STATE.projectName || $('project-name')?.textContent?.trim() || 'Scène en cours' },
             modifie: dirty,
             edition: bascule
                 ? {
                     libelle: 'Changer de posture',
                     aide: `En cours : ${LIBELLES[postureDepuis(CONFIG)].nom}`,
                     action: () => basculerLectureEditionSession(null),
+                    // Le mode en trois boutons (Modifier, Relever, Consulter) : choisi d'un geste, comme le sélecteur de la carte.
+                    postures: POSTURES.map((p) => ({ id: p, nom: LIBELLES[p].nom, offerte: posturesDisponibles().includes(p), courante: p === postureDepuis(CONFIG) })),
+                    choisir: (p) => { appliquerPosture(p, { memoriser: true }); showToast(`${LIBELLES[p].nom} — ${LIBELLES[p].aide}`, 'info'); },
                 }
                 : null,
         });
@@ -13776,16 +14845,24 @@ function allumerOngletMobile(module) {
 }
 
 /** La feuille des modules que la barre du bas ne peut pas porter. */
+/** La feuille « Plus » est-elle ouverte ? */
+const feuillePlusOuverte = () => { const f = $('mobile-plus'); return !!f && !f.hidden; };
+
+/** La referme. L'onglet « Plus » ne reste pas actif : il ouvre, il ne sélectionne pas. */
+function fermerFeuillePlus() {
+    const f = $('mobile-plus');
+    if (!f || f.hidden) return;
+    f.hidden = true;
+    allumerOngletMobile(STATE.currentModule);
+}
+
 function ouvrirFeuilleModules() {
     const f = $('mobile-plus');
     if (!f) return;
     f.hidden = false;
-    const fermer = () => {
-        f.hidden = true;
-        // L'onglet « Plus » ne reste pas actif : il ouvre, il ne selectionne pas.
-        allumerOngletMobile(STATE.currentModule);
-    };
+    const fermer = fermerFeuillePlus;
     f.querySelector('.mp-fond').onclick = fermer;
+    f.querySelector('[data-fermer-plus]').onclick = fermer;
     f.querySelectorAll('[data-module-plus]').forEach((b) => {
         // En lecture, `openModule` refuse ces modules avec un message. Les
         // laisser visibles offrirait quatre boutons qui disent tous non —
@@ -13801,11 +14878,100 @@ function ouvrirFeuilleModules() {
         enregistrer: () => saveProject(),
         charger: () => $('file-input')?.click(),
         exporter: () => exportProject(),
+        annuler: () => annulerApparence(),
+        retablir: () => retablirApparence(),
+        droits: () => ouvrirPanneauDroits(),
     };
+    // Annuler et Rétablir n'existent qu'en Modifier : la règle de l'en-tête (`majBoutonsAnnuler`), pas une de plus.
+    const peutAnnuler = !!CONFIG.grist.ready && !CONFIG.viewMode;
+    f.querySelectorAll('[data-action-plus="annuler"], [data-action-plus="retablir"]').forEach((b) => { b.hidden = !peutAnnuler; });
     f.querySelectorAll('[data-action-plus]').forEach((b) => {
         b.onclick = () => { fermer(); actions[b.dataset.actionPlus]?.(); };
     });
 }
+
+/* ------------------------------------------------------------------ */
+/* Le retour d'Android                                                  */
+/* ------------------------------------------------------------------ */
+
+let _retour = null;
+
+/**
+ * Abandon par le retour d'Android. Une saisie vide se ferme comme « Abandonner » ; une saisie qui a quelque
+ * chose à perdre (point posé, forme commencée, champ rempli) demande d'abord, et reste ouverte si on refuse.
+ */
+function retourSaisie() {
+    const s = _saisieObjet;
+    if (!s) return true;
+    const valeurs = [...document.querySelectorAll('#insp-body input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]), #insp-body textarea')].map((e) => e.value);
+    if (saisieAvecContenu({ geometrie: !!s.geometrie, formeEnCours: !!formeEnCours(s), valeurs })) {
+        // La saisie reste ouverte (le retour est « refusé » pour l'instant) ; elle ne se ferme qu'une fois l'abandon confirmé.
+        confirmerDialogue({ titre: 'Abandonner cette saisie ?', message: 'Ce qui est saisi ne sera pas envoyé.', confirmer: 'Abandonner', danger: true })
+            .then((ok) => { if (ok && _saisieObjet === s) quitterSaisieObjet(messageAbandon()); });
+        return false;
+    }
+    quitterSaisieObjet(messageAbandon());
+    return true;
+}
+
+/** Ce que le retour peut fermer, du dessus au dessous. Même ordre que la touche Échap, avec les menus d'abord. */
+function fermablesRetour() {
+    const present = (id) => !!document.getElementById(id);
+    return [
+        { id: 'dialogue', ouvert: !!document.querySelector('.dlg-voile'), fermer: () => document.querySelector('.dlg-voile .dlg-gestes button')?.click() },
+        // Le menu principal de l'application (panneau sous l'en-tête) : il est au-dessus de tout. Sans cette entrée, le retour d'Android
+        // l'ignorait et proposait « Appuyez encore pour quitter » (mesuré sur téléphone, 1.47.0).
+        { id: 'menu-principal', ouvert: !!document.querySelector('.hote.hote-panneau'), fermer: () => document.querySelector('.hote.hote-panneau #m-x')?.click() },
+        { id: 'menu-posture', ouvert: present('posture-menu'), fermer: fermerMenuPosture },
+        { id: 'menu-export', ouvert: present('export-menu'), fermer: fermerMenuExport },
+        { id: 'menu-couche', ouvert: present('menu-couche'), fermer: fermerMenuCouche },
+        { id: 'panneau-enreg', ouvert: present('panneau-enreg'), fermer: fermerPanneauEnreg },
+        { id: 'panneau-synchro', ouvert: present('panneau-synchro'), fermer: fermerPanneauSynchro },
+        { id: 'plus', ouvert: feuillePlusOuverte(), fermer: fermerFeuillePlus },
+        { id: 'palette', ouvert: !!$('cmd-overlay')?.classList.contains('open'), fermer: closeCmd },
+        { id: 'recit', ouvert: lecteurRecitActif(), fermer: () => A.storyExit() },
+        { id: 'saisie', ouvert: !!_saisieObjet, fermer: retourSaisie },
+        { id: 'itineraire', ouvert: !!_itineraire, fermer: () => { terminerItineraire(); showToast('Itinéraire annulé', 'info'); if (STATE.currentModule === 'recit') renderRecit(); } },
+        { id: 'choix-trajet', ouvert: !!trajetPickMode, fermer: () => { annulerChoixTrajet(); if (STATE.currentModule === 'recit') renderRecit(); } },
+        { id: 'choix-lieu', ouvert: !!locationPickMode, fermer: () => { locationPickMode = false; if (map) map.getCanvas().style.cursor = ''; } },
+        { id: 'selection', ouvert: !!STATE.selection.mode, fermer: exitSelectionMode },
+        { id: 'liste', ouvert: !!_liste, fermer: () => fermerListe() },
+        { id: 'module', ouvert: !!STATE.currentModule, fermer: closeModulePanel },
+        { id: 'fiche', ouvert: !!$('inspector')?.classList.contains('open'), fermer: () => A.closeInspector() },
+    ];
+}
+
+/**
+ * Branche le retour d'Android, dans l'application native SEULEMENT : ni un navigateur, ni un widget dans Grist
+ * ne voient leur historique touché. Une seule entrée d'historique « sentinelle » au-dessus de la page ; chaque
+ * retour la consomme, ferme la couche du dessus, puis la repose (voir `lib/retour.js`).
+ */
+function brancherRetourAndroid() {
+    if (_retour || !estApplicationNative()) return;
+    const appPlugin = window.Capacitor?.Plugins?.App;
+    const parPlugin = typeof appPlugin?.addListener === 'function';
+    _retour = creerRetour({
+        fermables: fermablesRetour,
+        fermer: async (id) => (await fermablesRetour().find((f) => f.id === id)?.fermer()) !== false,
+        avertir: () => showToast('Appuyez encore pour quitter', 'info'),
+        // Avec le plugin natif, aucune entrée d'historique : l'événement de retour est reçu directement.
+        pousserSentinelle: () => { if (!parPlugin) history.pushState({ atlasRetour: true }, ''); },
+        quitter: () => { if (parPlugin && typeof appPlugin.exitApp === 'function') appPlugin.exitApp(); },
+    });
+    const surRetour = () => { _retour.surRetour().catch((e) => console.warn('[Atlas] retour :', e)); };
+    if (parPlugin) {
+        appPlugin.addListener('backButton', surRetour);
+        return;
+    }
+    // Sans plugin : l'historique. Une entrée posée sans geste est sautée au retour (Chromium) : on la pose
+    // au premier geste, et on la repose au geste suivant chaque fois qu'un retour l'a consommée.
+    history.replaceState({ atlasBase: true }, '');
+    window.addEventListener('popstate', surRetour);
+    for (const evenement of ['pointerup', 'click', 'keydown']) {
+        document.addEventListener(evenement, () => _retour.surGeste(), true);
+    }
+}
+
 
 function wireMobileNav() {
     document.querySelectorAll('#mobile-nav [data-mobile-tab]').forEach((btn) => {
@@ -13814,6 +14980,8 @@ function wireMobileNav() {
             // Toucher l'onglet deja ouvert referme la feuille : c'est ce qui
             // remplace l'ancien onglet « Carte », sous le doigt plutot qu'a
             // l'autre bout de la barre — et sous la feuille qu'il fallait ecarter.
+            // Retoucher « Plus » alors que sa feuille est ouverte la referme (la barre reste visible dessous).
+            if (tab === 'plus' && feuillePlusOuverte()) { fermerFeuillePlus(); return; }
             const F = await chargerFeuille();
             const actif = document.querySelector('#mobile-nav [data-mobile-tab].active')?.dataset.mobileTab;
             if (tab !== 'plus' && F.ancrageApresOnglet({
@@ -13998,6 +15166,8 @@ async function initGrist() {
         }
         await syncStoryFromGrist();
         await chargerFormulaires();
+        await remettreImagesDocument();
+        remettreCouchesPg(); // sans attendre : le panneau PG demande lui-même la confirmation d'identité
         // Ce qu'on peut proposer dépend des formulaires : la posture d'ouverture se
         // choisit maintenant (dernier choix retenu, ou Exploiter dans l'application).
         await choisirPostureAuDemarrage();
@@ -14416,7 +15586,7 @@ async function lireReponseDalles(url, maxOctets, lecture) {
 
 /** Monte une maquette en dalles 3D désignée par l'adresse de son manifeste de grille. Chargé À LA DEMANDE : rien de tout cela sans une scène de dalles. */
 async function monterDallesHote({ id, grille }) {
-    const { creerCoucheDalles } = await import('./lib/dalles3d-couche.js?v=1.46.0');
+    const { creerCoucheDalles } = await import('./lib/dalles3d-couche.js?v=1.48.0');
     // three.js se charge à la demande : les dalles en ont besoin, la scène n'a peut-être aucun autre objet 3D. Liaisons LOCALES : celles du module ne se posent qu'à l'activation de `Models3D`.
     const three = await chargerThree();
     const cle = 'dalles:' + id;
@@ -14538,11 +15708,19 @@ async function loadLayersFromGrist({ monter = true, dejaLiees = null, dejaNommee
         const ids = rec.id || [];
         const dejaMontees = new Set(STATE.layers.map((l) => l.gristId).filter((v) => v != null));
         let prefsTables = null;
+        // Liaisons PostgreSQL enregistrées (lib/pg-liaisons.js) : lues ici, activées par la personne dans le panneau PG.
+        // La fonction peut être rejouée : on repart d'une liste vide.
+        STATE.liaisonsPg = [];
         for (let i = 0; i < ids.length; i++) {
             if (dejaMontees.has(ids[i])) continue;
             let geojson, style;
             try { geojson = JSON.parse(rec.GeoJSON[i]); } catch (e) { continue; }
             try { style = JSON.parse(rec.StyleJSON[i]); } catch (e) { style = { mode: 'mapbox' }; }
+            const liaisonPg = lireLiaison(style);
+            if (liaisonPg) {
+                STATE.liaisonsPg.push({ gristId: ids[i], name: rec.Name?.[i] || `${liaisonPg.schema}.${liaisonPg.table}`, color: rec.Color?.[i], ...liaisonPg });
+                continue;
+            }
             const ctrls = style?._controls;
             if (style) delete style._controls;
             const binding = style?._binding;
@@ -14588,6 +15766,10 @@ async function loadLayersFromGrist({ monter = true, dejaLiees = null, dejaNommee
             ));
         }
         if (monter) mountLoadedLayers(computeLayersBounds());
+        if (STATE.liaisonsPg.length) {
+            const n = STATE.liaisonsPg.length;
+            showToast(`${n} couche${n > 1 ? 's' : ''} PostgreSQL en direct enregistrée${n > 1 ? 's' : ''} : à activer dans Couches › PG`, 'info');
+        }
     } catch (e) { console.warn('loadLayers:', e.message); }
 }
 /** Vrai une fois `Maquette_Layers` connue presente, pour ne pas relister a chaque enregistrement. */
@@ -14629,6 +15811,7 @@ async function ecrireLigneInventaire(layer) {
 
 async function saveLayerToGrist(layer, silent, { lancer = false } = {}) {
     if (!CONFIG.grist.ready) return false;
+    if (layer._imageCalee) return false;   // une image calée n'est pas une table de couches : sa ligne est dans `Atlas_Images` (persisterImagesDocument)
     // Pendant un récit, ce que la couche montre est l'état de l'étape, pas sa
     // configuration : l'écrire remplacerait les préférences par celles d'une
     // étape (fermer une sélection ou toucher un filtre suffisait). Relevé à
@@ -14687,7 +15870,11 @@ function buildProject() {
         story: STATE.story,
         storyManifest: storyToManifestFragment(STATE.story),
         settings: { ...STATE.settings, date: STATE.settings.date.toISOString() },
-        layers: STATE.layers.map((l) => ({
+        // Une couche PostgreSQL en direct n'est JAMAIS dans le projet : ses entités sont celles de la base (droits et sécurité par ligne de la personne), elles ne se
+        // déposent ni dans le fichier téléchargé ni dans la copie locale du navigateur (`atlas_autosave`). Elle revient par la liaison, et sa source reste la base.
+        // Les images calées se gardent à part : leurs points, pas des entités.
+        imagesCalees: STATE.layers.filter((l) => l._imageCalee).map((l) => _coucheImageModule.serialiserImage(l)),
+        layers: STATE.layers.filter((l) => !l._pgLive).filter((l) => !l._imageCalee).map((l) => ({
             id: l.id, name: l.name, color: l.color, visible: l.visible,
             geometryType: l.geometryType, source: l.source, geojson: l.geojson,
             style: l.style, _modelCat: l._modelCat, kind: l.kind,
@@ -14713,6 +15900,8 @@ function saveProject() {
 async function restoreProject(p) {
     STATE.layers.forEach((l) => removeLayerGfx(l));
     STATE.layers = [];
+    _imagesDocConnues.clear();   // ouvrir un projet ne retire rien du document : ses images y restent jusqu'à ce qu'on les supprime
+    _imagesDocAverti = false;
     if (p.projectName) { STATE.projectName = p.projectName; $('project-name').textContent = p.projectName; }
     if (p.location?.lat) { STATE.location = p.location; STATE.locationChoisie = true; map.jumpTo({ center: [p.location.lng, p.location.lat] }); }
     if (p.settings) { Object.assign(STATE.settings, p.settings); STATE.settings.date = new Date(p.settings.date || Date.now()); MODEL_LIBRARY.set = STATE.settings.modelSet || 'colored'; }
@@ -14726,10 +15915,19 @@ async function restoreProject(p) {
         addLayerToMap(layer);
         if (layer.controls?.length) applyControls(layer);
     });
+    if (Array.isArray(p.imagesCalees) && p.imagesCalees.length) {
+        await chargerModuleImage();
+        for (const g of p.imagesCalees) {
+            const r = _coucheImageModule.restaurerImage(g);
+            if (!r.ok) { showToast('Image calée non remise : ' + r.message, 'warning'); continue; }
+            STATE.layers.push(r.couche);
+            addLayerToMap(r.couche);
+        }
+    }
     updateRailBadge(); Models3D.rebuildScene(); applyTerrain(); applyBuildingVisibility(); updateLighting();
     if (!CONFIG.viewMode) openModule('couches');
     else updateLegend();
-    showToast(`Projet chargé · ${p.layers?.length || 0} couches`, 'success');
+    showToast(`Projet chargé · ${(p.layers?.length || 0) + (p.imagesCalees?.length || 0)} couches`, 'success');
 }
 /**
  * « Ouvrir un projet » reconnaît ce qu'on lui donne (`lib/ouvrir-fichier.js`).
@@ -14790,7 +15988,7 @@ async function exporterCouches(format, couches) {
     }
     const base = couches.length === 1 ? couches[0].name : (STATE.projectName || STATE.location?.name || 'atlas_export');
     let blob, ext, libelle, note = '';
-    const { nomDeFichier, versGeoJSON, versCsv, versKml, versGpx } = await import('./lib/export-formats.js?v=1.46.0');
+    const { nomDeFichier, versGeoJSON, versCsv, versKml, versGpx } = await import('./lib/export-formats.js?v=1.48.0');
     if (format === 'geojson') {
         blob = new Blob([JSON.stringify(versGeoJSON(couches), null, 2)], { type: 'application/geo+json' });
         ext = 'geojson'; libelle = 'GeoJSON';
@@ -14821,7 +16019,7 @@ function exporterImageCarte() {
     map.once('render', () => {
         map.getCanvas().toBlob(async (blob) => {
             if (!blob) { showToast('Image impossible à produire sur cet appareil', 'error'); return; }
-            const { nomDeFichier } = await import('./lib/export-formats.js?v=1.46.0');
+            const { nomDeFichier } = await import('./lib/export-formats.js?v=1.48.0');
             telecharger(blob, nomDeFichier(STATE.projectName || STATE.location?.name || 'atlas_carte', 'png'));
             showToast('Image de la carte (PNG)', 'success');
         }, 'image/png');
@@ -14972,6 +16170,7 @@ function buildCmdItems(q) {
         { label: 'Vue & rendu', kind: 'module', run: () => openModule('vues'), ic: icTrait(IC.cube) },
         ...entreesPaletteSources({ icone: (n) => icTrait(IC[n]), lancer: (src) => { openModule('couches'); A[src.ouvrir](); } }),
         { label: 'Importer un fichier', kind: 'action', run: () => $('file-input').click(), ic: icTrait(IC.fichier) },
+        { label: 'Caler une image (plan, carte ancienne)', kind: 'action', run: () => ouvrirImageACaler(), ic: icTrait(IC.cible) },
         { label: 'Télécharger le projet (.json)', kind: 'action', run: saveProject, ic: icTrait(IC.enregistrer) },
         { label: 'Exporter… (GeoJSON, CSV, KML, GPX, image)', kind: 'action', run: () => ouvrirMenuExport(), ic: icTrait(IC.exporter) },
         { label: 'Ouvrir un projet ou un GeoJSON', kind: 'action', run: loadProject, ic: icTrait(IC.dossier) },
@@ -15098,6 +16297,48 @@ function ouvrirObjet(layer, idx, { lngLat = null, feature = null, suite = null }
 // ---- La liste ----------------------------------------------------------
 
 /** La liste ouverte : `{ coucheId, requete, tri, visites }`, ou `null`. */
+/**
+ * La fiche que le panneau PostgreSQL pose dans l'inspecteur (à droite) : la connexion, le détail d'une table. Elle passe avant la
+ * symbolisation d'une couche mais cède à la fiche d'un objet. Le panneau PG garde la main sur son contenu (`poser`) ; Atlas
+ * ne fait que l'héberger, la rendre et la retirer quand on quitte le panneau.
+ */
+let _fichePg = null;
+let _fichePgEcouteurs = false;
+function retirerFichePg(rendre = true) {
+    if (!_fichePg) return;
+    _fichePg = null;
+    if (rendre) renderInspector();
+}
+let _fichePgJeton = 0;
+function renderFichePg() {
+    const f = _fichePg;
+    const corps = $('insp-body');
+    // Atlas redessine l'inspecteur pour mille raisons (carte, sélection) : tant que la fiche n'a pas changé, on ne touche à rien,
+    // sinon une adresse en cours de saisie reprendrait sa valeur d'avant.
+    if (!f.aRendre && corps.firstElementChild && corps.firstElementChild.dataset.fichePg === String(f.jeton)) return;
+    f.aRendre = false;
+    $('insp-head').innerHTML = f.tete;
+    $('insp-tabs').innerHTML = '';
+    corps.innerHTML = `<div data-fiche-pg="${f.jeton}">${f.corps}</div>`;
+    $('insp-foot').innerHTML = f.pied || '';
+}
+const fichePg = {
+    /** @param {{tete:string, corps:string, pied?:string, surClic?:(e:Event)=>void, surSaisie?:(e:Event)=>void}} f  HTML déjà échappé par l'appelant */
+    poser(f) {
+        if (!_fichePgEcouteurs) {
+            _fichePgEcouteurs = true;
+            const insp = $('inspector');
+            insp.addEventListener('click', (e) => { if (_fichePg && _fichePg.surClic) _fichePg.surClic(e); });
+            insp.addEventListener('input', (e) => { if (_fichePg && _fichePg.surSaisie) _fichePg.surSaisie(e); });
+            insp.addEventListener('keydown', (e) => { if (_fichePg && _fichePg.surTouche) _fichePg.surTouche(e); });
+        }
+        _fichePg = { pied: '', ...f, jeton: ++_fichePgJeton, aRendre: true };
+        inspectorUserClosed = false;
+        renderInspector();
+    },
+    retirer: () => retirerFichePg(),
+};
+
 let _liste = null;
 /** L'index de recherche par couche, refait quand la couche est relue. */
 const _indexListe = new Map();   // coucheId -> { geojson, entrees }
@@ -15991,7 +17232,7 @@ const A = {
     pickOnMap() {
         locationPickMode = true;
         if (map) map.getCanvas().style.cursor = 'crosshair';
-        showToast('Cliquez sur la carte pour définir le lieu (Échap pour annuler)', 'info');
+        showToast(doigt('Cliquez sur la carte pour définir le lieu (Échap pour annuler)'), 'info');
     },
     useGeolocation() {
         if (!navigator.geolocation) { showToast('Géolocalisation non supportée', 'error'); return; }
@@ -16011,11 +17252,15 @@ const A = {
         lieuChoisi();
         map.flyTo({ center: [lng, lat], zoom: 16, duration: 1000 }); renderLieu();
     },
-    setProjectName(v) { STATE.projectName = v; $('project-name').textContent = v || 'Nouveau projet'; markDirty(); },
+    setProjectName(v) { STATE.projectName = v; $('project-name').textContent = v || 'Nouvelle scène'; markDirty(); },
 
     // Couches
     openOSM, runOSM,
-    openIGN: () => import('./lib/vue-import-ign.js?v=1.46.0').then((m) => m.ouvrirImportIgn({ carte: map, corps: $('module-body'), titre: titreModule, creerCouche: makeLayer, ajouterCouche: finalizeNewLayer, annoncer: showToast, retour: () => A.openModule('couches') })).catch((e) => showToast('Import IGN indisponible : ' + e.message, 'error')),
+    openPG: (opts = {}) => estApplicationNative() ? (showToast('PostgreSQL se consulte depuis le widget Atlas ouvert dans Grist : l’application n’a pas le jeton de document qu’il exige.', 'info'), Promise.resolve()) : import('./lib/vue-import-pg.js?v=1.48.0').then((m) => { STATE.pgVue = m; return m.ouvrirImportPg({ restauration: !!(opts && opts.restauration === true), petitEcran: () => document.body.classList.contains('mobile-layout'), couchesDocument: lireCouchesPgDoc, memoriserCouches: memoriserCouchesPg, rafraichirCouches: rafraichirCouchesPg, options: lireOptionsPg, memoriserAdresse: memoriserAdressePg, creerCoucheAtlas: creerRenduCoucheAtlas, creerCoucheAtlasTuiles: creerRenduTuilesAtlas, carte: map, corps: $('module-body'), titre: titreModule, annoncer: showToast, retour: () => A.openModule('couches'), lectureSeule: () => !canWrite(CONFIG.viewMode), tables: () => grist.docApi.listTables(), importer: importerCouchePg, liaisons: () => STATE.liaisonsPg || [], enregistrerLiaison: enregistrerLiaisonPg, supprimerLiaison: supprimerLiaisonPg, importerCopie: importerCopiePg, docApi: () => grist.docApi, fiche: fichePg, menu: ouvrirMenuActions, icone: (nom, taille) => (IC[nom] ? icTrait(IC[nom], taille) : '') }); }).catch((e) => showToast('Import PostgreSQL indisponible : ' + e.message, 'error')),
+    pgBascule: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.basculerCouchePg(id); },
+    pgZoom: (id, ev) => { if (ev) ev.stopPropagation(); STATE.pgVue && STATE.pgVue.zoomCouchePg(id); },
+    pgMenu: (id, ev) => menuCouchePg(id, ev),
+    openIGN: () => import('./lib/vue-import-ign.js?v=1.48.0').then((m) => m.ouvrirImportIgn({ carte: map, corps: $('module-body'), titre: titreModule, creerCouche: makeLayer, ajouterCouche: finalizeNewLayer, annoncer: showToast, retour: () => A.openModule('couches') })).catch((e) => showToast('Import IGN indisponible : ' + e.message, 'error')),
     selectLayer(id) {
         if (CONFIG.viewMode) {
             A.zoomLayer(id);
@@ -16060,13 +17305,12 @@ const A = {
         if (!suite && layer.visible === false) showToast(`La couche « ${layer.name} » est masquée : l’objet sera créé, mais pas affiché`, 'warning');
         renderSaisieObjet();
         openInspectorPanel();
-        const geste = famille === 'Point' ? 'cliquez sur la carte pour placer le point'
-            : famille === 'Polygon' ? 'tracez la surface sur la carte' : 'tracez la ligne sur la carte';
+        // La fiche déjà ouverte (série, clavier) cèderait la carte où l'on va toucher : elle se compacte.
+        ajusterFicheSaisie();
         // Position déjà donnée (celle de l'appareil, le centre de l'objet) : le point est posé, on passe au formulaire.
         if (parent?.forme) { poserFormeSaisie(parent.forme); return; }
         if (parent?.point) { poserPointSaisie(parent.point); return; }
-        // En série, « Objet créé » vient d'être dit : on n'ajoute que la suite.
-        showToast(suite ? `Suivant : ${geste}` : `${geste.charAt(0).toUpperCase()}${geste.slice(1)} · ${layer.name}`, 'info');
+        // Pas de message : la consigne est déjà dans la fiche (bandeau). Les messages disent ce qui vient d'arriver, pas ce qu'il reste à faire.
         if (famille !== 'Point') demarrerTrace(_saisieObjet, layer);
     },
     /** Depuis l'onglet d'un formulaire qui pose une position : la poser (carte, appareil, centre de l'objet), puis remplir. */
@@ -16308,7 +17552,7 @@ const A = {
         const s = _saisieObjet;
         const layer = STATE.layers.find((l) => l.id === s?.layerId);
         if (!layer || !s.geometrie || !s.creation.cellules || s.enCours) return;
-        if (!assertCanWrite('créer un objet')) return;
+        if (!creationPossible(layer, contexteCreation(layer)).ok) { showToast('Mode lecture — créer un objet indisponible', 'warning'); return; }
         const champs = {};
         const nom = $('saisie-nom')?.value?.trim();
         if (nom) champs.nom = nom;
@@ -16346,7 +17590,7 @@ const A = {
                 <div class="input-label" style="margin-top:10px">Géométrie</div>
                 <div style="display:flex;gap:6px" role="group" aria-label="Géométrie">${types}</div>
                 <div class="layer-meta" id="nc-apercu" style="margin-top:10px" aria-live="polite"></div>
-                <div class="layer-meta" style="margin-top:6px">${grist._horsLigne?.local ? 'La couche est créée avec les colonnes Nom et Géométrie, sur cet appareil ; elle ira dans Grist avec la scène.' : 'Grist ajoutera aussi une page à ce nom, avec les colonnes Nom et Géométrie.'} Les autres champs s'ajoutent ensuite, par le module Formulaires${grist._horsLigne?.local ? '' : ' ou dans Grist'}.</div>
+                <div class="layer-meta" style="margin-top:6px;white-space:normal;display:block;line-height:1.4">${grist._horsLigne?.local ? 'La couche est créée avec les colonnes Nom et Géométrie, sur cet appareil ; elle ira dans Grist avec la scène.' : 'La couche est créée avec les colonnes Nom et Géométrie, dans une nouvelle table Grist (sans page en plus).'} Les autres champs s'ajoutent ensuite, par le module Formulaires${grist._horsLigne?.local ? '' : ' ou dans Grist'}.</div>
                 <div style="display:flex;gap:8px;margin-top:12px">
                     <button class="btn btn-soft" style="flex:1" onclick="A.openModule('couches')">Annuler</button>
                     <button class="btn btn-primary" style="flex:1" id="nc-creer" onclick="A.creerNouvelleCouche()">Créer la couche</button>
@@ -16694,7 +17938,7 @@ const A = {
         }
     },
     /** Une étape par objet qui borde le trajet, dans l'ordre du parcours. */
-    etapesLeLong() {
+    async etapesLeLong() {
         if (!assertCanWrite('composer le récit')) return;
         const trace = traceActuelle();
         const couche = STATE.layers.find((l) => l.id === $('etapes-couche')?.value);
@@ -16705,7 +17949,7 @@ const A = {
         })).filter((o) => Array.isArray(o.point));
         const liste = objetsLeLong(trace.coordinates, objets, rayon);
         if (!liste.length) { showToast(`Aucun objet de « ${couche.name} » à moins de ${rayon} m du trajet`, 'info'); return; }
-        if (liste.length > 60 && !window.confirm(`${liste.length} objets : créer ${liste.length} étapes ?`)) return;
+        if (liste.length > 60 && !(await confirmerDialogue({ titre: 'Créer beaucoup d’étapes ?', message: `${liste.length} objets : créer ${liste.length} étapes ?`, confirmer: 'Créer' }))) return;
         const photo = captureStoryState(map, STATE);
         const dejaLa = STATE.story.length;
         liste.forEach((o, k) => {
@@ -16748,7 +17992,36 @@ const A = {
     },
     storySet(i, k, v) {
         if (!assertCanWrite('modifier le récit')) return;
-        if (STATE.story[i]) { STATE.story[i][k] = v; markDirty(); persistStory(); }
+        if (!STATE.story[i]) return;
+        STATE.story[i][k] = v; markDirty(); persistStory();
+        // Le titre se lit dans la liste et dans l'en-tête du panneau : on les met à jour sans refaire le rendu (le champ voisin a le focus).
+        if (k === 'title') document.querySelectorAll(`[data-etape-titre="${i}"]`).forEach((el) => { el.textContent = v || ('Étape ' + (i + 1)); });
+    },
+    /** Réordonner à la souris : on saisit une ligne et on la dépose à sa place ; au doigt, les flèches de la ligne font le même travail. */
+    etapeGlisserDebut(ev, i) {
+        _etapeGlisse = i;
+        if (ev?.dataTransfer) { ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(i)); } catch (e) { /* sans effet */ } }
+        ev?.currentTarget?.classList.add('glisse');
+    },
+    etapeGlisserDepot(ev, j) {
+        ev?.preventDefault();
+        const de = _etapeGlisse;
+        _etapeGlisse = null;
+        if (de == null || de === j) return;
+        const pas = de < j ? 1 : -1;
+        for (let k = de; k !== j; k += pas) A.storyMove(k, pas);
+    },
+    etapeGlisserFin() {
+        _etapeGlisse = null;
+        document.querySelectorAll('.etape-ligne.glisse').forEach((el) => el.classList.remove('glisse'));
+    },
+    /** Choisir une étape à modifier : à droite (L) ou sous sa ligne ; la choisir encore sous sa ligne la referme. */
+    etapeOuvrir(i) {
+        const e = STATE.story[i];
+        if (!e) return;
+        _etapeSel = _etapeSel === e && !editeurEtapeADroite() ? null : e;
+        inspectorUserClosed = false;
+        renderRecit();
     },
     storyMove(i, d) {
         if (!assertCanWrite('réordonner le récit')) return;
@@ -16867,11 +18140,11 @@ const A = {
     /** Envoyer la scène faite sur l'appareil dans un document Grist neuf (écran de l'accueil, `ouvrirEnvoi`). */
     async envoyerSceneLocale() {
         fermerPanneauSynchro();
-        try { (await import('./lib/hote-ui.js?v=1.46.0')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
+        try { (await import('./lib/hote-ui.js?v=1.48.0')).ouvrirEnvoi(); } catch (e) { showToast('Envoi impossible : ' + e.message, 'error'); }
     },
     async synchroReessayer(id) { await clientHorsLigne()?.reessayer(id); },
     async synchroAbandonner(id) {
-        if (!window.confirm('Abandonner ce relevé ? Il ne sera pas envoyé et disparaîtra de la liste.')) return;
+        if (!(await confirmerDialogue({ titre: 'Abandonner ce relevé ?', message: 'Il ne sera pas envoyé et disparaîtra de la liste.', confirmer: 'Abandonner', danger: true }))) return;
         await clientHorsLigne()?.abandonner(id);
     },
     /** L'auteur propose (ou non) cette étape comme contexte en exploitation. */
@@ -16913,7 +18186,7 @@ const A = {
         const layer = coucheDeRoutes(layerId || _traficReglages.layerId);
         if (!layer) { showToast('Aucune couche de routes à animer : importez les routes de l’IGN ou d’OpenStreetMap', 'warning'); return null; }
         try {
-            const m = await import('./lib/trafic-couche.js?v=1.46.0');
+            const m = await import('./lib/trafic-couche.js?v=1.48.0');
             // de près, des modèles 3D du catalogue (voiture, bus) à la place des points : prêts avant le premier dessin, ou les points restent
             _traficRepli3d = false;
             if (_traficReglages.rendu !== 'points') {
@@ -16982,6 +18255,8 @@ const A = {
         etape.state = avecUsage(etape.state, { contexte: !!oui });
         markDirty();
         persistStory();
+        // Les relevés et la tournée du contexte apparaissent (ou disparaissent) tout de suite, dans l'éditeur de l'étape.
+        if (STATE.currentModule === 'recit') renderRecit();
     },
     storyReleve(i, cle, oui) {
         if (!assertCanWrite('régler les relevés d’un contexte')) return;
@@ -17058,6 +18333,7 @@ const A = {
         const l = STATE.layers.find((x) => x.id === id);
         if (!l) return;
         l.visible = l.visible === false ? true : false;
+        if (l._imageCalee) markDirty();   // l'œil d'une image calée s'enregistre dans le document
         if (l.visible && l._deferredLoad) {
             showToast('Chargement bâtiments…', 'warning');
             materializeDeferredLayer(l, DEFERRED_OPTS);
@@ -17070,6 +18346,7 @@ const A = {
         // qgis2grist : une table affichée puis masquée doit le rester au
         // rechargement. Le refus est dit en console, plus avalé.
         saveLayerPrefIfSynced(l);
+        if (STATE.pgVue) STATE.pgVue.visibiliteChangeeParAtlas(l.id, l.visible); // les lectures et la mémoire du document suivent l'œil
         renderLayersPanel(STATE.currentModule);
     },
     toggleAllLayers(v) {
@@ -17084,6 +18361,8 @@ const A = {
         syncAllLayersToMap();
         updateLegend();
         STATE.layers.forEach((l) => saveLayerPrefIfSynced(l));
+        if (STATE.layers.some((l) => l._imageCalee)) markDirty();
+        if (STATE.pgVue) STATE.layers.forEach((l) => STATE.pgVue.visibiliteChangeeParAtlas(l.id, v));
         renderLayersPanel(STATE.currentModule);
     },
     zoomLayer(id, e) {
@@ -17113,6 +18392,51 @@ const A = {
         }
     },
     /** Les actions rares d'une couche : rafraîchir depuis sa table, supprimer. */
+    ouvrirImageACaler() { ouvrirImageACaler(); },
+    rasterOnglet(t) { _rasterOnglet = t; renderInspector(); },
+    rasterReglage(id, cle, brut, el) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { r, base, R } = reglagesRaster(layer);
+        const v = Number(brut);
+        if (cle === 'tolerance') r.papier.tolerance = v;
+        else r[cle] = (cle === 'teinte') ? v : v / 100;
+        layer.rasterReglages = R.normaliser(r, base);
+        const lectures = { teinte: (x) => x + '°', tolerance: (x) => x + ' %', opacite: (x) => x + ' %' };
+        const tete = el && el.previousElementSibling && el.previousElementSibling.querySelector('.val');
+        if (tete) tete.textContent = (lectures[cle] || ((x) => (x > 0 ? '+' : '') + x + ' %'))(v);
+        appliquerReglagesRaster(layer);
+        if (cle === 'tolerance') appliquerPapier(layer, true);
+        markDirty();
+    },
+    /** Double-clic sur un curseur : ce réglage seul retrouve sa valeur d'origine. */
+    rasterDefaut(id, cle) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { r, base, R } = reglagesRaster(layer);
+        if (cle === 'tolerance') r.papier.tolerance = R.DEFAUT.papier.tolerance;
+        else r[cle] = cle === 'opacite' ? base.opacite : 0;
+        layer.rasterReglages = R.normaliser(r, base);
+        appliquerReglagesRaster(layer);
+        if (cle === 'tolerance') appliquerPapier(layer, true);
+        markDirty(); renderInspector();
+    },
+    rasterBasculer(id, cle, valeur) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { r, base, R } = reglagesRaster(layer);
+        if (cle === 'papier') r.papier.actif = !!valeur; else r[cle] = !!valeur;
+        layer.rasterReglages = R.normaliser(r, base);
+        appliquerReglagesRaster(layer);
+        if (cle === 'papier') appliquerPapier(layer, false);
+        markDirty(); renderInspector();
+    },
+    rasterReinit(id) {
+        const layer = STATE.layers.find((l) => l.id === id); if (!layer || !_rasterReglagesModule) return;
+        const { base, R } = reglagesRaster(layer);
+        layer.rasterReglages = R.normaliser({}, base);
+        appliquerReglagesRaster(layer);
+        if (layer._imageCalee) appliquerPapier(layer, false);
+        markDirty(); renderInspector();
+    },
+    rasterRecaler(id) { recalerImage(id); },
     menuCouche(id, e) {
         e?.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id);
@@ -17120,12 +18444,15 @@ const A = {
         const ancre = e?.currentTarget;
         ouvrirMenuCouche(l, ancre);
     },
-    deleteLayer(id, e) {
+    async deleteLayer(id, e) {
         e.stopPropagation();
         const l = STATE.layers.find((x) => x.id === id); if (!l) return;
         if (!assertCanWrite('supprimer une couche')) return;
-        if (!confirm(`Supprimer la couche « ${l.name} » ?`)) return;
+        if (!(await confirmerDialogue(l._pgLive
+            ? { titre: 'Retirer la couche de la carte ?', message: '« ' + l.name + ' » : la table PostgreSQL n’est pas touchée.', confirmer: 'Retirer', danger: true }
+            : { titre: 'Supprimer la couche ?', message: '« ' + l.name + ' » sera supprimée de la scène.', confirmer: 'Supprimer', danger: true }))) return;
         removeLayerGfx(l);
+        if (l._pgLive && STATE.pgVue) STATE.pgVue.retirerCoucheParAtlas(l.id); // les lectures de la table s'arrêtent avec la couche
         // Le refus se dit : sinon la couche revient au rechargement sans que
         // personne sache pourquoi.
         if (CONFIG.grist.ready && l.gristId) {
@@ -17134,6 +18461,7 @@ const A = {
         }
         _historique.oublier(cleHistorique(l));
         STATE.layers = STATE.layers.filter((x) => x.id !== id);
+        if (l._imageCalee) markDirty();   // sa ligne de `Atlas_Images` part au prochain enregistrement
         if (STATE.selectedLayer === id) STATE.selectedLayer = null;
         updateRailBadge(); Models3D.rebuildScene(); renderLayersPanel(STATE.currentModule); renderInspector(); updateLegend();
         showToast('Couche supprimée', 'success');
@@ -17210,6 +18538,7 @@ const A = {
 
     editLayerObjects(id) {
         const l = STATE.layers.find((x) => x.id === id); if (!l) return;
+        if (l._pgLive) { showToast('Couche PostgreSQL : lecture seule dans Atlas. Pour modifier la base, « Modifier les données » dans le panneau PostgreSQL.', 'warning'); return; }
         const n = l.geojson?.features?.length || 0;
         if (!n) { showToast('Aucun objet dans cette couche', 'warning'); return; }
         // Ce bouton n'ouvrait que le mode selection, VIDE, avec un toast disant
@@ -17954,7 +19283,7 @@ const A = {
         sym.creation = { ...(sym.creation || {}), exploiter: !!on };
         markDirty(); saveLayerPrefIfSynced(l);
         refreshControlsDock();
-        showToast(on ? 'Les agents pourront ajouter un objet à cette couche, en Exploiter' : 'Ajout d’objet réservé à la préparation', 'info');
+        showToast(on ? 'Les agents pourront ajouter un objet à cette couche, en mode ' + POSTURES_PUBLIQUES.exploiter : 'Ajout d’objet réservé au mode ' + POSTURES_PUBLIQUES.preparer, 'info');
     },
     /** Regrouper les objets proches : réglage par couche, source reconstruite. */
     setGrappes(id, patch) {
@@ -18321,7 +19650,7 @@ function wireMapControlsDock() {
     let collapsed = false;
     try { collapsed = localStorage.getItem(KEY) === '1'; } catch (e) {}
     apply(collapsed);
-    $('dock-collapse')?.addEventListener('click', () => apply(true));
+    $('dock-collapse')?.addEventListener('click', () => { apply(true); refreshControlsDock(); });
 
     const host = $('dock-slot-host');
     if (host && !host._dockWired) {
@@ -18374,6 +19703,7 @@ function wireMapControlsDock() {
 function wireEvents() {
     updateMobileLayout();
     wireMobileNav();
+    brancherRetourAndroid();
     wireBasculeLectureEdition();
     wireLegendClicks();
     // Les bascules sont des `div` : `tabindex` les rend atteignables, mais
@@ -18387,7 +19717,7 @@ function wireEvents() {
         bascule.click();
     });
     if (typeof window !== 'undefined' && window.matchMedia) {
-        window.matchMedia('(max-width: 720px)').addEventListener('change', () => {
+        window.matchMedia(`(max-width: ${DISPOSITIONS.S.max}px)`).addEventListener('change', () => {
             updateMobileLayout();
             // La localisation n'a de pastille que sur mobile, et l'étage du bas
             // n'existe qu'au-dessus : les deux suivent le passage d'un mode à
@@ -18452,6 +19782,25 @@ function wireEvents() {
         setTimeout(() => champ.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320);
     });
 
+    // Même défaut pour la feuille des modules (ex. « Nouvelle couche ») : à mi-hauteur, le clavier
+    // ne laisse que ~330 px et le bouton « Créer la couche » passe sous la barre du bas. On la
+    // déploie le temps de la saisie, puis on la rend à sa hauteur quand plus aucun champ n'a le focus.
+    let feuilleAvantSaisie = null;
+    $('module-panel')?.addEventListener('focusin', (e) => {
+        if (!surTelephone() || !Feuille) return;
+        if (!e.target?.matches?.('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]):not([type=range])')) return;
+        if (feuillePosition === 'demi') { feuilleAvantSaisie = 'demi'; poserFeuille('pleine'); }
+        setTimeout(() => e.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 320);
+    });
+    $('module-panel')?.addEventListener('focusout', () => {
+        setTimeout(() => {
+            if (feuilleAvantSaisie == null || !Feuille) return;
+            if ($('module-panel')?.contains(document.activeElement) && document.activeElement?.matches?.('textarea, input')) return;
+            const retour = feuilleAvantSaisie; feuilleAvantSaisie = null;
+            if (feuillePosition === 'pleine') poserFeuille(retour);
+        }, 150);
+    });
+
     // command palette keyboard
     $('cmd-input').addEventListener('input', (e) => buildCmdItems(e.target.value));
     document.addEventListener('keydown', (e) => {
@@ -18508,7 +19857,7 @@ async function init() {
         const sceneDemandee = new URLSearchParams(location.search).get('scene');
         if (auto && !sceneDemandee && !MODE_BI && !CONFIG.grist.ready && STATE.layers.length === 0) {
             const p = JSON.parse(auto);
-            if (p.layers?.length && confirm(`Restaurer la sauvegarde locale (${p.layers.length} couches) ?`)) {
+            if (p.layers?.length && await confirmerDialogue({ titre: 'Restaurer la sauvegarde locale ?', message: `${p.layers.length} couche${p.layers.length > 1 ? 's' : ''} retrouvée${p.layers.length > 1 ? 's' : ''} sur cet appareil.`, confirmer: 'Restaurer' })) {
                 restoreProject(p);
             }
         }
@@ -18565,9 +19914,9 @@ async function demarrer() {
     }
     if (MODE_BI) return demarrerBi();   // ni accueil ni document : les données viennent de l'hôte
     try {
-        const { capacites } = await import('./lib/data-client.js?v=1.46.0');
+        const { capacites } = await import('./lib/data-client.js?v=1.48.0');
         if (capacites().mode === 'grist') return init();
-        const { accueillir } = await import('./lib/hote-ui.js?v=1.46.0');
+        const { accueillir } = await import('./lib/hote-ui.js?v=1.48.0');
         const pret = await accueillir();
         if (!pret) return;          // l'accueil garde l'ecran : rien a demarrer
     } catch (e) {
@@ -18590,8 +19939,8 @@ function nomLicence(spdx) {
  * ne bouge pas. Rend le canevas, si le fond est photographique (JPEG plutôt que PNG) et les attributions déclarées par les sources du fond.
  */
 async function rendreFondAPlat(bbox, resolution) {
-    const FT = await import('./lib/fond-theme.js?v=1.46.0');
-    const E = await import('./lib/export-scene3d.js?v=1.46.0');
+    const FT = await import('./lib/fond-theme.js?v=1.48.0');
+    const E = await import('./lib/export-scene3d.js?v=1.48.0');
     const merc = (lng, lat) => maplibregl.MercatorCoordinate.fromLngLat([lng, lat]);
     const nw = merc(bbox[0], bbox[3]), se = merc(bbox[2], bbox[1]);
     const rapport = (se.x - nw.x) / (se.y - nw.y);
@@ -18637,7 +19986,7 @@ async function rendreFondAPlat(bbox, resolution) {
  */
 /** Une tuile d'altitude (terrarium) décodée en RGBA, pour `exportScene3D` (`relief`) : lue directement, sans passer par la carte (le relief affiché peut être éteint ou d'une autre source). */
 async function lireTuileRelief(z, x, y) {
-    const R = await import('./lib/export-relief.js?v=1.46.0');
+    const R = await import('./lib/export-relief.js?v=1.48.0');
     // un appel borné par l'horloge (sur l'application, le client natif ignore `AbortController`)
     let minuteur;
     const horloge = new Promise((_, ko) => { minuteur = setTimeout(() => ko(new Error('tuile ' + z + '/' + x + '/' + y + ' : pas de réponse en 20 s')), 20000); });
@@ -18657,7 +20006,7 @@ async function lireTuileRelief(z, x, y) {
 }
 
 async function exporter3dScene(entree) {
-    const E = await import('./lib/export-scene3d.js?v=1.46.0');
+    const E = await import('./lib/export-scene3d.js?v=1.48.0');
     const opt = E.normaliserOptions(entree);
     if (!map || !Models3D) throw new Error('exportScene3D : la carte n\'est pas prête');
     // three.js se charge à la demande : l'export lit les modèles par le moteur (`ensureMonumentRoot`) et construit sa scène avec THREE ; une scène sans modèle ni lampe ne l'a pas encore chargé.
@@ -18672,7 +20021,7 @@ async function exporter3dScene(entree) {
     const ancreLocale = versLocal(ancre.lng, ancre.lat);
     const attributions = [], avertissements = [];
     const objets = [], extrusions = [];
-    const RL = await import('./lib/export-relief.js?v=1.46.0');
+    const RL = await import('./lib/export-relief.js?v=1.48.0');
     const emprise = RL.elargir(bbox, opt.sol ? opt.sol.marge : 0);   // l'emprise du sol : celle de l'export, plus la marge demandée
     // Le relief (sur demande) : altitudes lues dans les tuiles terrarium, relatives à l'altitude de l'ancre (y = 0 à l'ancre), exagération comprise. Une source en panne laisse l'export à plat, dit.
     let relief = null;
@@ -18852,7 +20201,7 @@ async function demarrerBi() {
         CONFIG.defaultPitch = 0;
         Object.assign(STATE.settings, { projection: 'mercator', sky: false, buildings3D: false });
     }
-    const chargement = import('./lib/bi/montage.js?v=1.46.0');
+    const chargement = import('./lib/bi/montage.js?v=1.48.0');
     chargement.catch(() => {});
     try {
         await init();
@@ -18869,7 +20218,7 @@ async function demarrerBi() {
                 // Un manifeste BI porte sa propre légende (interface.legende) : celle de l'application, qui ne connaît pas ses couches, se tait.
                 sceneBi: (oui) => document.body.classList.toggle('scene-bi', !!oui),
                 habiller: async (lecture) => {
-                    const { variablesApplication, VARIABLES } = await import('./lib/charte/application.js?v=1.46.0');
+                    const { variablesApplication, VARIABLES } = await import('./lib/charte/application.js?v=1.48.0');
                     const { variables, notes } = variablesApplication(lecture);
                     poserHabillageApplication(variables, VARIABLES);
                     return notes;

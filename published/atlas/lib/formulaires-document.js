@@ -21,8 +21,8 @@
  * Aucune de ces lectures n'est fatale : un echec se dit dans la console et laisse
  * ce qui a deja ete lu.
  */
-import { chargerMeta, schemaDepuisMeta } from './schema-grist.js?v=1.46.0';
-import { lireFormulaires } from './fiche-formulaire.js?v=1.46.0';
+import { chargerMeta, schemaDepuisMeta } from './schema-grist.js?v=1.48.0';
+import { lireFormulaires } from './fiche-formulaire.js?v=1.48.0';
 
 /** Ce que rend la lecture quand il n'y a rien : pas de document, ou un document vide. */
 export function formulairesVides() {

@@ -133,7 +133,7 @@ export function depuis(iso, maintenant = Date.now()) {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const s = Math.max(0, Math.floor((maintenant - t) / 1000));
-  if (s < 90) return 'a l’instant';
+  if (s < 90) return 'à l’instant';
   const min = Math.floor(s / 60);
   if (min < 60) return `il y a ${min} min`;
   const h = Math.floor(min / 60);
@@ -170,6 +170,14 @@ export const FILTRES = Object.freeze([
   { id: 'hors-ligne', libelle: 'Hors ligne' },
 ]);
 
+/** Les filtres de l'accueil en deux colonnes (tablette, bureau) : Modifiables = propriétaire ou éditeur. */
+export const FILTRES_LARGES = Object.freeze([
+  { id: 'tous', libelle: 'Toutes' },
+  { id: 'modifiables', libelle: 'Modifiables' },
+  { id: 'lecture', libelle: 'Lecture' },
+  { id: 'hors-ligne', libelle: 'Hors ligne' },
+]);
+
 const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Une copie triée : les plus récentes d'abord, par nom, ou regroupées par organisation puis espace. */
@@ -194,6 +202,8 @@ export function filtrerScenes(scenes, { acces = 'tous', texte = '', prets = new 
   return (scenes || []).filter((s) => {
     if (acces === 'hors-ligne' && !prets.has(s.id)) return false;
     if (['owners', 'editors', 'viewers'].includes(acces) && s.acces !== acces) return false;
+    if (acces === 'modifiables' && !['owners', 'editors'].includes(s.acces)) return false;
+    if (acces === 'lecture' && s.acces !== 'viewers') return false;
     if (!t) return true;
     return sansAccent(`${s.nom || ''} ${s.org || ''} ${s.espace || ''}`).includes(t);
   });
@@ -208,7 +218,7 @@ export function lirePrefsListe(stockage) {
     const o = JSON.parse(stockage?.getItem?.(CLE_LISTE) || 'null');
     return {
       tri: TRIS.some((x) => x.id === o?.tri) ? o.tri : defaut.tri,
-      acces: FILTRES.some((x) => x.id === o?.acces) ? o.acces : defaut.acces,
+      acces: [...FILTRES, ...FILTRES_LARGES].some((x) => x.id === o?.acces) ? o.acces : defaut.acces,
     };
   } catch (_) { return defaut; }
 }
@@ -345,6 +355,37 @@ export function lireScenesMemorisees(stockage, maintenant = Date.now()) {
 export function oublierScenes(stockage) {
   if (!stockage || typeof stockage.removeItem !== 'function') return false;
   try { stockage.removeItem(CLE_SCENES); return true; } catch (_) { return false; }
+}
+
+/**
+ * Se déconnecter : la clé API, l'adresse de l'instance et la liste des scènes vues (noms de documents)
+ * quittent l'appareil. Rend `false` si la clé n'a pas pu être effacée : la personne ne doit pas croire
+ * qu'elle est partie alors qu'elle est restée.
+ *
+ * Les scènes préparées hors ligne et les modifications en attente restent dans leur propre stockage :
+ * « Libérer l'espace » s'en occupe, scène par scène.
+ */
+export function deconnecter(stockage) {
+  const cle = oublier(stockage);
+  oublierScenes(stockage);
+  return cle;
+}
+
+/**
+ * Ce qu'on dit avant de se déconnecter. Sans clé, une modification en attente ne peut pas partir : on le dit
+ * avant, avec le nombre, pour qu'on ne perde pas le travail du jour par un geste de ménage.
+ *
+ * @param {{ enAttente?: number, refusees?: number, incertaines?: number } | null} etat  l'état de synchronisation, ou `null`
+ */
+export function phraseDeconnexion(etat) {
+  const attente = Number(etat?.enAttente) || 0;
+  const averifier = (Number(etat?.refusees) || 0) + (Number(etat?.incertaines) || 0);
+  const reste = [];
+  if (attente) reste.push(`${attente} modification${attente > 1 ? 's' : ''} pas encore envoyée${attente > 1 ? 's' : ''}`);
+  if (averifier) reste.push(`${averifier} à vérifier`);
+  const alerte = reste.length ? `Attention : ${reste.join(', ')}. Sans clé, elles ne partiront pas.\n\n` : '';
+  return `${alerte}Se déconnecter ? La clé API et la liste des scènes sont effacées de cet appareil. `
+    + 'Les scènes préparées hors ligne y restent : « Libérer l’espace » les supprime.';
 }
 
 /* ------------------------------------------------------------------ */
