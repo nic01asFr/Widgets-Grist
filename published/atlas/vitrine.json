@@ -420,6 +420,19 @@
               "pourquoi": "Un tableau de lignes devient quelque chose qu’on comprend d’un regard.",
               "diapositives": [
                 {
+                  "titre": "Poser un plan ancien sur la carte",
+                  "image": "cas-image-placement.jpg",
+                  "alt": "Le plan du Palais Longchamp de 1925 posé sur la carte, avec le panneau de placement",
+                  "legende": "Le plan du Palais Longchamp (1925, domaine public, Wikimedia Commons), posé à la main sur la carte actuelle.",
+                  "texte": "Une image devient une couche : on la déplace, on l'agrandit, on la tourne jusqu'à ce qu'elle recouvre son lieu, puis on la précise par des repères, chacun affichant son écart en mètres. L'image est gardée dans le document Grist, avec ses repères et ses réglages.",
+                  "etiquettes": [
+                    "Plan ou carte ancienne",
+                    "Placement à la main",
+                    "Repères et écart en mètres",
+                    "Gardée dans le document"
+                  ]
+                },
+                {
                   "titre": "Colorer, dimensionner, étiqueter",
                   "image": "cas-symbolisation.jpg",
                   "alt": "Réglage de la symbologie d’une couche : mode, champ source, couleurs",

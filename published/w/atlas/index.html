@@ -264,7 +264,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   <div class="faits">
     <span><b>1</b> widget</span>
     <span>Accès <b>lecture et écriture</b></span>
-    <span><span class="vif"></span>Mis à jour aujourd&#39;hui</span>
+    <span>Mis à jour il y a 19 j</span>
   </div>
   <div class="boutons">
     <a class="bouton" href="#cas">Voir un cas de bout en bout</a>
@@ -308,50 +308,54 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       </div>
       <section class="carrousel" aria-roledescription="carrousel" aria-label="Faire parler vos données" id="c-cas-1">
       <div class="pistes" tabindex="0" aria-label="Faire parler vos données : flèches gauche et droite pour parcourir">
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="1 sur 10">
-        <figure><img src="cas-symbolisation.jpg" alt="Réglage de la symbologie d’une couche : mode, champ source, couleurs" width="1100" height="720"><figcaption>L’onglet Couleur : le champ « Classe » renvoie à une table, dont Atlas propose de reprendre les couleurs.</figcaption></figure>
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="1 sur 11">
+        <figure><img src="cas-image-placement.jpg" alt="Le plan du Palais Longchamp de 1925 posé sur la carte, avec le panneau de placement" width="1100" height="720"><figcaption>Le plan du Palais Longchamp (1925, domaine public, Wikimedia Commons), posé à la main sur la carte actuelle.</figcaption></figure>
+        <div class="texte"><h4>Poser un plan ancien sur la carte</h4><p>Une image devient une couche : on la déplace, on l&#39;agrandit, on la tourne jusqu&#39;à ce qu&#39;elle recouvre son lieu, puis on la précise par des repères, chacun affichant son écart en mètres. L&#39;image est gardée dans le document Grist, avec ses repères et ses réglages.</p><ul class="etiquettes"><li>Plan ou carte ancienne</li><li>Placement à la main</li><li>Repères et écart en mètres</li><li>Gardée dans le document</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="2 sur 11">
+        <figure><img src="cas-symbolisation.jpg" alt="Réglage de la symbologie d’une couche : mode, champ source, couleurs" width="1100" height="720" loading="lazy" decoding="async"><figcaption>L’onglet Couleur : le champ « Classe » renvoie à une table, dont Atlas propose de reprendre les couleurs.</figcaption></figure>
         <div class="texte"><h4>Colorer, dimensionner, étiqueter</h4><p>Par catégorie, ou en classes aux seuils choisis ; la taille et l’étiquette suivent un champ. Quand le champ renvoie à une autre table, Atlas reprend ses couleurs et son ordre de gravité au lieu d’inventer une palette.</p><ul class="etiquettes"><li>Couleur par catégorie</li><li>Classes par seuils</li><li>Table de référence</li><li>Étiquettes</li><li>Légende</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="2 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="3 sur 11">
         <figure><img src="cas-jour.jpg" alt="Le parc du Palais Longchamp de jour, en 3D, avec relief, arbres et bâtiments" width="1100" height="720" loading="lazy" decoding="async"><figcaption>De jour, sur le fond 3D : relief, bâti et arbres.</figcaption></figure>
         <div class="texte"><h4>Relief, bâti et lumière du jour</h4><p>Le relief vient du modèle numérique de terrain LiDAR HD de l’IGN, le bâti se met en volume et porte des ombres. Le soleil se règle par la date et l’heure.</p><ul class="etiquettes"><li>Relief IGN</li><li>Bâti en volume</li><li>Ombres portées</li><li>Soleil et date</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="3 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="4 sur 11">
         <figure><img src="cas-nuit.jpg" alt="Le Palais Longchamp à la tombée de la nuit, sur la photographie aérienne, avec ses luminaires" width="1100" height="720" loading="lazy" decoding="async"><figcaption>À la tombée de la nuit, sur l’orthophotographie.</figcaption></figure>
         <div class="texte"><h4>Et de nuit, sur la photo aérienne</h4><p>Quatre fonds au choix : plan, fond clair, orthophotographie de l’IGN ou fond 3D. Chaque étape d’un récit retient son fond, son heure et sa date.</p><ul class="etiquettes"><li>Fonds de plan</li><li>Globe ou plan</li><li>Points de vue</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="4 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="5 sur 11">
         <figure><img src="cas-pieges-3d.jpg" alt="Des modèles 3D de pièges posés sur le parc, de taille variable, et des luminaires allumés avec leurs halos" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Un modèle 3D par piège, dont la taille suit une donnée ; les luminaires allumés laissent leurs halos.</figcaption></figure>
         <div class="texte"><h4>Des objets 3D réglés comme une couche</h4><p>Un point peut devenir un modèle de la bibliothèque, un modèle réaliste du catalogue (luminaires, mobilier) ou un fichier glTF fourni. Le modèle peut dépendre d’un champ ; un luminaire s’allume selon son statut et l’heure du soleil.</p><ul class="etiquettes"><li>Bibliothèque 3D</li><li>Catalogue d’objets</li><li>Éclairage</li><li>Fichier glTF</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="5 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="6 sur 11">
         <figure><img src="cas-releves.jpg" alt="Des colonnes en 3D posées sur la carte, trois par piège, de hauteur proportionnelle aux comptages" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Trois colonnes par piège : juin, juillet, septembre. Comptages fictifs.</figcaption></figure>
         <div class="texte"><h4>Des volumes d’après un chiffre</h4><p>Une surface s’élève d’après un champ numérique et se colore d’après un autre. Les totaux, moyennes et mailles se calculent dans Grist, avec des formules : Atlas montre le volume.</p><ul class="etiquettes"><li>Extrusion par un champ</li><li>Palette graduée</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="6 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="7 sur 11">
         <figure><img src="cas-grille.jpg" alt="Une grille de mailles de 50 mètres, dont la hauteur et la couleur suivent deux mesures" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Mailles de 50 m : hauteur selon le flux installé, couleur selon la température moyenne.</figcaption></figure>
         <div class="texte"><h4>Une grille d’analyse en relief</h4><p>La même idée pour une grille : la hauteur dit une mesure, la couleur en dit une autre. Les volumes sont opaques, pour que deux couches ne se traversent pas.</p><ul class="etiquettes"><li>Mode à plat ou en volume</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="7 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="8 sur 11">
         <figure><img src="cas-trafic.jpg" alt="Des voitures et des bus en 3D qui roulent sur les rues de l’IGN autour du Palais Longchamp" width="1100" height="687" loading="lazy" decoding="async"><figcaption>Des véhicules (blanc : voitures, orange : poids lourds) sur les rues importées de l’IGN ; les allées du parc, à droite, restent vides. Trafic simulé.</figcaption></figure>
         <div class="texte"><h4>Du trafic sur vos routes</h4><p>Sur des routes importées, « Animer le trafic » fait rouler voitures et poids lourds, qui respectent les sens uniques et cèdent le passage aux giratoires. Les allées et sentiers restent vides. La densité et les destinations sont des hypothèses : Atlas dit que c’est simulé.</p><ul class="etiquettes"><li>Trafic simulé</li><li>Sens uniques</li><li>Routes IGN ou OSM</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="8 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="9 sur 11">
         <figure><img src="cas-recit.jpg" alt="Le panneau du récit, étape par étape, avec le bouton Lecture" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Le panneau Récit : chaque étape garde son titre, son texte et les pastilles qu’elle offre.</figcaption></figure>
         <div class="texte"><h4>Un récit, étape par étape</h4><p>Chaque étape retient le cadrage, les couches visibles, les filtres, l’heure et le fond de plan ; en lecture, la caméra passe de l’une à l’autre. On peut poser un trajet sur une ligne, ou le tracer sur un réseau de routes et de sentiers.</p><ul class="etiquettes"><li>Étapes capturées</li><li>Trajet</li><li>Itinéraire sur un réseau</li><li>Lecture</li></ul></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="9 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="10 sur 11">
         <figure><img src="cas-zone-sombre.jpg" alt="Une étape du récit en plan et de nuit, sans la maquette, qui montre les zones que la lumière n’atteint pas" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Une étape en plan, de nuit, sans la maquette : ce que la lumière n’atteint pas.</figcaption></figure>
         <div class="texte"><h4>Une étape pour lire les zones d’ombre</h4><p>Le récit de l’exemple compte douze étapes, dont cinq contextes. Celle-ci montre en plan, de nuit, les endroits que l’éclairage ne couvre pas.</p></div>
       </div>
-      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="10 sur 10">
+      <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="11 sur 11">
         <figure><img src="cas-controles.jpg" alt="La pastille « Teinte de la lumière » ouverte, avec cinq valeurs et leur effectif" width="1100" height="720" loading="lazy" decoding="async"><figcaption>La pastille « Teinte de la lumière » ouverte : cinq valeurs, avec leur effectif.</figcaption></figure>
         <div class="texte"><h4>Des contrôles que le lecteur manipule</h4><p>Chaque colonne prend le contrôle que son type appelle : cases, curseur, plage de dates, recherche. L’auteur choisit ceux qu’il publie, avec ses mots ; ils apparaissent en pastilles sur la carte.</p><ul class="etiquettes"><li>Filtres par colonne</li><li>Pastilles</li></ul></div>
       </div>
       </div>
       <button type="button" class="prec" aria-label="Diapositive précédente" disabled>←</button>
       <button type="button" class="suiv" aria-label="Diapositive suivante">→</button>
-      <div class="commandes"><span class="compteur" aria-live="polite">1 / 10</span><ul class="sommaire" aria-label="Aller à une diapositive"><li><button type="button" data-n="0" aria-current="true">Colorer, dimensionner, étiqueter</button></li><li><button type="button" data-n="1">Relief, bâti et lumière du jour</button></li><li><button type="button" data-n="2">Et de nuit, sur la photo aérienne</button></li><li><button type="button" data-n="3">Des objets 3D réglés comme une couche</button></li><li><button type="button" data-n="4">Des volumes d’après un chiffre</button></li><li><button type="button" data-n="5">Une grille d’analyse en relief</button></li><li><button type="button" data-n="6">Du trafic sur vos routes</button></li><li><button type="button" data-n="7">Un récit, étape par étape</button></li><li><button type="button" data-n="8">Une étape pour lire les zones d’ombre</button></li><li><button type="button" data-n="9">Des contrôles que le lecteur manipule</button></li></ul></div>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / 11</span><ul class="sommaire" aria-label="Aller à une diapositive"><li><button type="button" data-n="0" aria-current="true">Poser un plan ancien sur la carte</button></li><li><button type="button" data-n="1">Colorer, dimensionner, étiqueter</button></li><li><button type="button" data-n="2">Relief, bâti et lumière du jour</button></li><li><button type="button" data-n="3">Et de nuit, sur la photo aérienne</button></li><li><button type="button" data-n="4">Des objets 3D réglés comme une couche</button></li><li><button type="button" data-n="5">Des volumes d’après un chiffre</button></li><li><button type="button" data-n="6">Une grille d’analyse en relief</button></li><li><button type="button" data-n="7">Du trafic sur vos routes</button></li><li><button type="button" data-n="8">Un récit, étape par étape</button></li><li><button type="button" data-n="9">Une étape pour lire les zones d’ombre</button></li><li><button type="button" data-n="10">Des contrôles que le lecteur manipule</button></li></ul></div>
     </section>
       
       

@@ -13,6 +13,15 @@ Adresse publique : `https://nic01asfr.github.io/Widgets-Grist/atlas/` (elle suit
 
 Une nouvelle empreinte du client s'accompagne d'une nouvelle `VERSION_CLIENT`, annoncée sur le fil des hôtes **avant** publication.
 
+## Non publié — image calée (branche `atlas/raster-calage`)
+
+Aucun changement du contrat du composant BI ni du client de l'hôte. Détail : `docs/IMAGE-CALEE.md`.
+
+- **Une image se pose sur la carte** : plan de bâtiment, carte ancienne. Placement à la main (déplacer, agrandir, tourner, orienter la carte comme l'image), puis calage facultatif par repères (similitude dès deux, affine dès trois), avec l'écart de chaque repère en mètres et une flèche d'écart sur la carte.
+- **Réglages comme un raster** : opacité, luminosité, contraste, saturation, teinte, pixels nets, papier transparent.
+- **L'image est gardée dans le document Grist** : table `Atlas_Images`, une ligne par image (repères, modèle, réglages), l'image en pièce jointe, ou son adresse https sans rien verser. Créée seulement par une écriture, reversée seulement si l'image change, restaurée à l'ouverture, y compris en lecture seule. Une ligne illisible est dite, jamais effacée.
+- Correctif : fitToLayer ne lève plus sur une couche sans entités.
+
 ## Non publié — connecteur PostgreSQL / PostGIS (branche `claude/atlas-connecteur-pg`)
 
 Aucun changement du contrat du composant BI ni du client de l'hôte. Détail et état des essais : `docs/CONNECTEUR-POSTGRESQL.md`.

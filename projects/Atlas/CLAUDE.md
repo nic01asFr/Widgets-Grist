@@ -1366,6 +1366,10 @@ sur une session qui enchaînerait des dizaines de modèles distincts.
 - Tests : `node --test projects/Atlas/tests/*.test.js` (chemins quotés sous PowerShell).
 - Spec lecture/mobile : `docs/superpowers/specs/2026-07-30-atlas-view-mobile-design.md`
 
+## Image calée
+
+Un plan ou une carte ancienne se pose sur la carte (placement à la main, puis repères) et se garde dans le document (`Atlas_Images`, image en pièce jointe). Page dédiée : `docs/IMAGE-CALEE.md`. Deux pièges : une image calée n'a pas d'entités (`layer.geojson` nul, tout parcours doit le tolérer) ; toute action qui change l'image appelle `markDirty()`, sinon rien ne s'écrit.
+
 ## Connecteur PostgreSQL / PostGIS
 
 Le connecteur (panneau **PG**, couches en lecture seule, tuiles pour les grosses tables, mémoire du document `pgCouches`) a sa propre page : `docs/CONNECTEUR-POSTGRESQL.md` (architecture, ce que le document retient, ce qui a été essayé en vrai, limites). Trois pièges à connaître avant d'y toucher :
