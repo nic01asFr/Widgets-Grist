@@ -410,6 +410,10 @@ test('l’accueil cite l’ecosysteme, et renvoie chaque equipe a son propre fil
   const html = V.rendreAccueil([], new Date('2026-08-21T12:00:00Z'));
   assert.match(html, /betagouv\/grist-custom-widgets-fr-admin/,
     'les widgets de l’equipe Grist.gouv doivent etre cites');
+  assert.match(html, /cezionlyone\/grist-widgets/,
+    'les widgets de cezionlyone doivent etre cites');
+  assert.match(html, /widget-gristkanban[^"]*"[^>]*>Leur fil sur le forum/,
+    'le depot cezionlyone doit renvoyer a sa propre presentation');
   assert.match(html, /gristlabs\/grist-widget/, 'le depot officiel doit etre cite');
   assert.match(html, /maplibre\.org/, 'la brique de rendu doit etre creditee');
   // Les presenter a leur place serait deplace : on renvoie a ce qu'ils ont ecrit.
