@@ -138,6 +138,12 @@
       "forum": "https://forum.grist.libre.sh/t/les-widgets-proposes-par-lequipe-grist-gouv-donnees-territoires/1144"
     },
     {
+      "nom": "grist-widgets (cezionlyone)",
+      "url": "https://github.com/cezionlyone/grist-widgets",
+      "texte": "Gristcity, Gristverse, Gristkanban, Gristplan, Gristboard, Gristprint, WuitDocumentation, WuitFusion : des widgets qui se règlent entièrement depuis le widget, sans code à toucher — une table en ville 3D, le bureau virtuel d’une équipe, des Kanbans, des plannings, des tableaux de bord, des documents à imprimer — en édition internationale et en édition française DSFR",
+      "forum": "https://forum.grist.libre.sh/t/widget-gristkanban-des-kanbans-pour-tous-sans-toucher-a-vos-tables/4562"
+    },
+    {
       "nom": "grist-widget",
       "url": "https://github.com/gristlabs/grist-widget",
       "texte": "le dépôt officiel de Grist Labs, et le modèle dont la structure de celui-ci s’inspire"
