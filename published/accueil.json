@@ -1,5 +1,6 @@
 {
   "titre": "Des documents Grist qui deviennent des applications métier, sur mesure",
+  "description": "Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.",
   "chapeau": "Un tableur collaboratif porte déjà les données, les droits et l'historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.",
   "principes": [
     {

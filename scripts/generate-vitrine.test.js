@@ -65,7 +65,7 @@ test('la vitrine n’ecrit jamais par-dessus un widget', () => {
   // dans les instances Grist. Ecrire la presentation la casserait toutes les
   // installations, sans que rien ne le signale.
   const { faits } = V.generer();
-  const permis = new Set(['index.html', 'sitemap.xml']);
+  const permis = new Set(['index.html', 'sitemap.xml', 'llms.txt']);
   for (const f of faits) {
     assert.ok(permis.has(f) || f.startsWith('w/'), `${f} sort de la vitrine`);
   }

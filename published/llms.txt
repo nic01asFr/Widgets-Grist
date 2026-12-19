@@ -1,0 +1,15 @@
+# Des documents Grist qui deviennent des applications métier, sur mesure
+
+> Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.
+
+- Dépôt : https://github.com/nic01asFr/Widgets-Grist
+- Catalogue Grist (manifest) : https://nic01asfr.github.io/Widgets-Grist/manifest.json
+- Hub : https://nic01asfr.github.io/
+
+## Widgets
+
+- [Artefactory](https://nic01asfr.github.io/Widgets-Grist/w/artefactory/) : Un atelier pour écrire ses propres widgets sans quitter Grist : on compose, on prévisualise, on enregistre — l'artefact vit dans le document.
+- [Atlas](https://nic01asfr.github.io/Widgets-Grist/w/atlas/) : Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs.
+- [Form Builder](https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/) : Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près.
+- [qgis2grist](https://nic01asfr.github.io/Widgets-Grist/w/qgis2grist/) : Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée.
+- [TaskFlow](https://nic01asfr.github.io/Widgets-Grist/w/taskflow/) : Une suite de gestion de projet qui travaille sur vos propres tables : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne.

@@ -459,6 +459,9 @@ function rendreAccueil(projets, maintenant, base = '') {
   const titre = e.titre || 'Widgets Grist';
   const description = e.chapeau
     || 'Widgets libres pour Grist : cartographie 3D, gestion de projet, formulaires, import QGIS.';
+  // Les moteurs coupent une meta description au-delà de 160 caractères : le
+  // chapeau reste affiché en entier, la meta prend la version courte d'accueil.json.
+  const metaDescription = e.description || description;
 
   const bloc = (contenu) => (contenu ? contenu : '');
 
@@ -535,13 +538,13 @@ ${e.ecosysteme.map((x) => `      <span><a href="${echapper(x.url)}">${echapper(x
 
   return page({
     titre,
-    description,
-    meta: verification() + (base ? entete({ url: base, titre, description }) : ''),
+    description: metaDescription,
+    meta: verification() + (base ? entete({ url: base, titre, description: metaDescription }) : ''),
     ld: base ? donneesStructurees({
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: titre,
-      description,
+      description: metaDescription,
       url: base,
       inLanguage: 'fr',
       hasPart: projets.map((pr) => ({
@@ -1853,7 +1856,22 @@ function generer(maintenant = Date.now()) {
     for (const a of annexesDe(p)) faits.push(ecrire(path.join(PUBLIE, 'w', p.id, a.id, 'index.html'), rendreAnnexe(p, a, base)));
   }
   if (base) faits.push(ecrire(path.join(PUBLIE, 'sitemap.xml'), rendreSitemap(projets, base)));
+  if (base) faits.push(ecrire(path.join(PUBLIE, 'llms.txt'), rendreLlms(projets, base)));
   return { projets, faits, base };
+}
+
+/** llms.txt de l'accueil : ce que contient le dépôt, pour un agent, avec un lien par widget. */
+function rendreLlms(projets, base) {
+  const e = editorial();
+  const l = [`# ${e.titre || 'Widgets Grist'}`, '', `> ${e.description || e.chapeau || ''}`, '',
+    `- Dépôt : https://github.com/nic01asFr/Widgets-Grist`, `- Catalogue Grist (manifest) : ${base}manifest.json`, `- Hub : https://nic01asfr.github.io/`, '', '## Widgets', ''];
+  for (const p of projets) {
+    const nom = p.presentation.nom || p.widgets[0].name;
+    const pitch = (p.presentation.pitch || '').split(/(?<=[.!?])\s/)[0];
+    l.push(`- [${nom}](${base}w/${p.id}/)${pitch ? ' : ' + pitch : ''}`);
+  }
+  l.push('');
+  return l.join('\n');
 }
 
 if (require.main === module) {
