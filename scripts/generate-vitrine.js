@@ -311,6 +311,7 @@ function page({ titre, description, accent, peau, corps, css = '', meta = '', ld
 </head>
 <body>
 ${corps}
+<script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>
 </html>
 `;
