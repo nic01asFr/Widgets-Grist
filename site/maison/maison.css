@@ -1,0 +1,186 @@
+/* Thème « maison » de GristCoder : couleurs (contrat kit-theme/0.1, paquet maison, clair et sombre), forme et polices.
+   Copie de la référence du design system ; ne pas modifier à la main : refaire la copie depuis la référence.
+   Le mode suit l'attribut data-mode de <html> (posé d'après Grist), sinon le réglage du système. */
+/* Atkinson Hyperlegible (Braille Institute, licence SIL OFL 1.1, voir OFL-atkinson.txt), servie avec la page. */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(atkinson-hyperlegible-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(atkinson-hyperlegible-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Figtree (The Figtree Project Authors, licence SIL OFL 1.1, voir OFL-figtree.txt), police variable 300 à 900, servie avec la page. */
+@font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url(figtree-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url(figtree-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root[data-pack="maison"][data-mode="clair"] {
+  --kit-accent: #3E5DE7;
+  --kit-accent-fond: #E8EEFE;
+  --kit-accent-texte: #FFFFFF;
+  --kit-action: #3E5DE7;
+  --kit-action-actif: #2D46CF;
+  --kit-action-survol: #3450D9;
+  --kit-action-texte: #FFFFFF;
+  --kit-alerte: #A04038;
+  --kit-alerte-fond: #FEEBE8;
+  --kit-attention: #84590C;
+  --kit-attention-filet: #84590C;
+  --kit-attention-fond: #FEEDD7;
+  --kit-bord: #E1D7CE;
+  --kit-bord-champ: #8C857D;
+  --kit-focus: #000000;
+  --kit-fond: #FFFFFF;
+  --kit-info: #0B6E8F;
+  --kit-info-fond: #E1F3F8;
+  --kit-ok: #137738;
+  --kit-ok-fond: #E0F7E4;
+  --kit-ombre: rgba(0, 0, 0, 0.35);
+  --kit-papier: #FFFFFF;
+  --kit-surface: #FFFFFF;
+  --kit-surface-2: #E8EEFE;
+  --kit-texte: #000000;
+  --kit-texte-2: #4F463C;
+}
+:root[data-pack="maison"][data-mode="sombre"] {
+  --kit-accent: #6084FF;
+  --kit-accent-fond: #1D253D;
+  --kit-accent-texte: #1E1812;
+  --kit-action: #3E5DE7;
+  --kit-action-actif: #2D46CF;
+  --kit-action-survol: #3450D9;
+  --kit-action-texte: #FFFFFF;
+  --kit-alerte: #FDA297;
+  --kit-alerte-fond: #3B1C19;
+  --kit-attention: #EBB25F;
+  --kit-attention-filet: #EBB25F;
+  --kit-attention-fond: #352206;
+  --kit-bord: #3E372F;
+  --kit-bord-champ: #8A8279;
+  --kit-focus: #F5EDE5;
+  --kit-fond: #130E09;
+  --kit-info: #62C6DD;
+  --kit-info-fond: #0E2A33;
+  --kit-ok: #83D494;
+  --kit-ok-fond: #122D19;
+  --kit-ombre: rgba(0, 0, 0, 0.6);
+  --kit-papier: #FFFFFF;
+  --kit-surface: #1E1812;
+  --kit-surface-2: #1D253D;
+  --kit-texte: #F5EDE5;
+  --kit-texte-2: #CFC8C0;
+}
+:root[data-pack="maison"]:not([data-mode]) {
+  --kit-accent: #3E5DE7;
+  --kit-accent-fond: #E8EEFE;
+  --kit-accent-texte: #FFFFFF;
+  --kit-action: #3E5DE7;
+  --kit-action-actif: #2D46CF;
+  --kit-action-survol: #3450D9;
+  --kit-action-texte: #FFFFFF;
+  --kit-alerte: #A04038;
+  --kit-alerte-fond: #FEEBE8;
+  --kit-attention: #84590C;
+  --kit-attention-filet: #84590C;
+  --kit-attention-fond: #FEEDD7;
+  --kit-bord: #E1D7CE;
+  --kit-bord-champ: #8C857D;
+  --kit-focus: #000000;
+  --kit-fond: #FFFFFF;
+  --kit-info: #0B6E8F;
+  --kit-info-fond: #E1F3F8;
+  --kit-ok: #137738;
+  --kit-ok-fond: #E0F7E4;
+  --kit-ombre: rgba(0, 0, 0, 0.35);
+  --kit-papier: #FFFFFF;
+  --kit-surface: #FFFFFF;
+  --kit-surface-2: #E8EEFE;
+  --kit-texte: #000000;
+  --kit-texte-2: #4F463C;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-pack="maison"]:not([data-mode]) {
+  --kit-accent: #6084FF;
+  --kit-accent-fond: #1D253D;
+  --kit-accent-texte: #1E1812;
+  --kit-action: #3E5DE7;
+  --kit-action-actif: #2D46CF;
+  --kit-action-survol: #3450D9;
+  --kit-action-texte: #FFFFFF;
+  --kit-alerte: #FDA297;
+  --kit-alerte-fond: #3B1C19;
+  --kit-attention: #EBB25F;
+  --kit-attention-filet: #EBB25F;
+  --kit-attention-fond: #352206;
+  --kit-bord: #3E372F;
+  --kit-bord-champ: #8A8279;
+  --kit-focus: #F5EDE5;
+  --kit-fond: #130E09;
+  --kit-info: #62C6DD;
+  --kit-info-fond: #0E2A33;
+  --kit-ok: #83D494;
+  --kit-ok-fond: #122D19;
+  --kit-ombre: rgba(0, 0, 0, 0.6);
+  --kit-papier: #FFFFFF;
+  --kit-surface: #1E1812;
+  --kit-surface-2: #1D253D;
+  --kit-texte: #F5EDE5;
+  --kit-texte-2: #CFC8C0;
+}
+}
+:root {
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-5: 24px;
+  --espace-6: 32px;
+  --rayon-petit: 2px;
+  --rayon-moyen: 3px;
+  --rayon-grand: 4px;
+  --rayon-pastille: 999px;
+  --trait-fin: 1px;
+  --trait-moyen: 1.5px;
+  --trait-epais: 2px;
+  --trait-focus: 3px;
+  --cible-bureau: 44px;
+  --cible-terrain: 56px;
+  --fs-1: 14px;
+  --fs-2: 16px;
+  --fs-3: 18px;
+  --fs-4: 22px;
+  --fs-5: 28px;
+  --interligne: 1.45;
+  --duree-courte: 100ms;
+  --duree-longue: 200ms;
+  --w-titre: 700;
+  --w-label: 500;
+  --w-texte: 400;
+  --ff-texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ff-chiffres: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ff-titre: Figtree, "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Mouvement : aucune animation essentielle ; transitions de 200 ms au plus ; aucune transition si l'utilisateur le demande. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duree-courte: 0ms;
+    --duree-longue: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus : anneau double (noir à l'extérieur, blanc à l'intérieur), lisible sur tout fond de thème. */
+:focus-visible {
+  outline: var(--trait-focus) solid var(--c-focus-anneau, currentColor);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 var(--trait-epais) var(--c-focus-halo, transparent);
+}
+
+/* Le focus du kit lit --c-focus-anneau et --c-focus-halo : on les branche sur le contrat (sinon currentColor). */
+:root[data-pack="maison"] { --c-focus-anneau: var(--kit-focus); --c-focus-halo: var(--kit-fond); }
+button { color: inherit; }

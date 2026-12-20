@@ -219,7 +219,7 @@ test('une annexe se rend sous le dossier du projet, renvoie a sa page, et echapp
   const p = ficheAvecAnnexe([ANNEXE]);
   const html = V.rendreAnnexe(p, V.annexesDe(p)[0], BASE);
   assert.match(html, /<title>Mettre X dans votre page — X<\/title>/);
-  assert.match(html, /<a class="retour" href="\.\.\/">← X<\/a>/);
+  assert.match(html, /<a class="retour" href="\.\.\/">Retour à X<\/a>/);
   assert.match(html, /<h1>Mettre X dans votre page<\/h1>/);
   assert.match(html, /<p class="chapeau">Trois étapes avec <code>code<\/code>\.<\/p>/);
   assert.match(html, /<h2>Étape 1<\/h2>/);

@@ -7,6 +7,7 @@ on:
       - 'published/**'
       - 'packages/**'
       - 'scripts/**'
+      - 'site/**'
   workflow_dispatch:  # Permet le déclenchement manuel
 
 permissions:
@@ -49,7 +50,10 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
         run: node scripts/generate-manifest.js
 
-      - name: Generate vitrine
+      - name: Generate vitrine (accueil, moteur commun)
+        run: node site/generate.mjs
+
+      - name: Generate vitrine (pages des widgets)
         run: node scripts/generate-vitrine.js
 
       - name: Setup Pages

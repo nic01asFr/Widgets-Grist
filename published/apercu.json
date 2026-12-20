@@ -1,0 +1,17 @@
+{
+  "moteur": "1.0.0",
+  "nom": "Widgets-Grist",
+  "slug": "widgets-grist",
+  "description": {
+    "fr": "Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.",
+    "en": "Open-source Grist widgets that turn a document into a working tool: map, schedule, form, workload, and the chain that builds them."
+  },
+  "og": "https://nic01asfr.github.io/Widgets-Grist/og.png",
+  "image": {
+    "src": "https://nic01asfr.github.io/Widgets-Grist/assets/widgets.webp",
+    "alt": {
+      "fr": "Aperçus des cinq widgets : carte 3D d’Atlas, Kanban de TaskFlow, formulaire, import qgis2grist, éditeur d’Artefactory",
+      "en": "Previews of the five widgets: Atlas 3D map, TaskFlow Kanban, a form, qgis2grist import, Artefactory editor"
+    }
+  }
+}

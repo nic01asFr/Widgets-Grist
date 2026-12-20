@@ -1,0 +1,667 @@
+{
+  "moteur": 1,
+  "slug": "widgets-grist",
+  "nom": "Widgets-Grist",
+  "depot": "nic01asFr/Widgets-Grist",
+  "base": "/Widgets-Grist/",
+  "registre": "produit",
+  "hote": "grist",
+  "licence": "MIT",
+  "techs": [
+    "grist"
+  ],
+  "maj": "2026-12-20",
+  "image": {
+    "src": "assets/widgets.webp",
+    "largeur": 1600,
+    "hauteur": 1000,
+    "alt": {
+      "fr": "Aperçus des cinq widgets : carte 3D d’Atlas, Kanban de TaskFlow, formulaire, import qgis2grist, éditeur d’Artefactory",
+      "en": "Previews of the five widgets: Atlas 3D map, TaskFlow Kanban, a form, qgis2grist import, Artefactory editor"
+    }
+  },
+  "fr": {
+    "titre": "Widgets-Grist — des documents Grist qui deviennent des applications",
+    "description": "Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.",
+    "sur": "Widgets libres pour Grist",
+    "h1": "Des documents Grist qui deviennent des applications métier, sur mesure",
+    "chapo": "Un tableur collaboratif porte déjà les données, les droits et l'historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.",
+    "actions": [
+      {
+        "texte": "Ajouter un widget à Grist",
+        "href": "#s-demarrer-6"
+      },
+      {
+        "texte": "Code source",
+        "href": "https://github.com/nic01asFr/Widgets-Grist"
+      }
+    ],
+    "sections": [
+      {
+        "slot": "promesse",
+        "titre": "Des vues sur les tables, pas des copies",
+        "points": [
+          {
+            "titre": "La donnée ne bouge pas",
+            "texte": "Un widget est une vue, pas un export. Il lit la table avec ses formules et ses liens ; quand elle change, la vue a déjà changé. Rien à réexporter, rien à resynchroniser."
+          },
+          {
+            "titre": "Les droits sont ceux du document",
+            "texte": "Aucun système d'accès en plus de celui de Grist. On partage un document, les vues suivent : un lecteur consulte, il ne modifie pas."
+          },
+          {
+            "titre": "Sur son instance, pas chez un tiers",
+            "texte": "Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n'importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s'intercale entre les personnes et leurs données."
+          },
+          {
+            "titre": "Sans dépendance de build",
+            "texte": "HTML, CSS et JavaScript autonomes. Pas de chaîne de compilation à maintenir, pas de paquet à mettre à jour pour qu'un widget continue de s'ouvrir dans trois ans."
+          }
+        ]
+      },
+      {
+        "slot": "apercu",
+        "titre": "Les widgets",
+        "texte": [
+          "Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande."
+        ],
+        "cartes": [
+          {
+            "titre": "Atlas",
+            "href": "w/atlas/",
+            "texte": "Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.",
+            "image": {
+              "src": "w/atlas/apercu.jpg",
+              "alt": "Carte 3D d’Atlas sur Toulouse"
+            }
+          },
+          {
+            "titre": "TaskFlow",
+            "href": "w/taskflow/",
+            "texte": "Une suite de gestion de projet qui travaille sur les tables du document : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. La vue change, pas les données.",
+            "image": {
+              "src": "w/taskflow/apercu.png",
+              "alt": "Tableau Kanban de TaskFlow"
+            }
+          },
+          {
+            "titre": "Form Builder",
+            "href": "w/grist_forms/",
+            "texte": "Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.",
+            "image": {
+              "src": "w/grist_forms/apercu.jpeg",
+              "alt": "Formulaire publié par Form Builder"
+            }
+          },
+          {
+            "titre": "qgis2grist",
+            "href": "w/qgis2grist/",
+            "texte": "Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée. La v2 affiche la carte avec le composant d'Atlas (MapLibre en repli), reprend le thème du document Grist et produit un Scene Manifest — ce qu'Atlas sait relire.",
+            "image": {
+              "src": "w/qgis2grist/apercu.png",
+              "alt": "Écran d’import de qgis2grist"
+            }
+          },
+          {
+            "titre": "Artefactory",
+            "href": "w/artefactory/",
+            "texte": "Un atelier pour écrire ses propres widgets sans quitter Grist : on compose, on prévisualise, on enregistre — l'artefact vit dans le document.",
+            "image": {
+              "src": "w/artefactory/apercu.png",
+              "alt": "Éditeur d’Artefactory"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "usages",
+        "titre": "Le même widget, trois usages",
+        "texte": [
+          "Un widget n'est pas prisonnier de son document. La même adresse sert à concevoir, à diffuser et à relever sur le terrain — ce qui change, c'est ce que l'environnement permet."
+        ],
+        "tableau": {
+          "colonnes": [
+            "Où",
+            "Ce qu’on y fait",
+            "Accès"
+          ],
+          "lignes": [
+            [
+              "Dans un document Grist",
+              "Le cas courant : le widget est une vue du document, à côté des tables. On construit, on modifie, on écrit dans les mêmes tables.",
+              "Lecture et écriture, selon les droits de la personne"
+            ],
+            [
+              "Dans un navigateur",
+              "La même adresse ouverte seule. On charge un fichier, on importe depuis OpenStreetMap, on consulte une scène partagée. Rien à installer pour regarder.",
+              "Ce que le document autorise en lecture"
+            ],
+            [
+              "Sur le terrain",
+              "Empaqueté en application Android, le widget ouvre les scènes d'un compte sans passer par un document — parce qu'un navigateur ne peut pas présenter de clé API à l'instance.",
+              "Compte complet, hors du moteur web"
+            ]
+          ]
+        }
+      },
+      {
+        "slot": "parcours",
+        "titre": "Une chaîne, pas des outils épars",
+        "etapes": [
+          {
+            "titre": "QGIS",
+            "texte": "Un projet cartographique, ses couches et sa symbologie."
+          },
+          {
+            "titre": "qgis2grist",
+            "texte": "L'import : les couches deviennent des tables, le schéma est déduit de la donnée."
+          },
+          {
+            "titre": "Grist",
+            "texte": "La donnée vit avec ses formules, ses liens et ses droits."
+          },
+          {
+            "titre": "Atlas",
+            "texte": "La vue : carte, relief, symbolisation, récit rejouable."
+          },
+          {
+            "titre": "Terrain",
+            "texte": "L'application relève sur place, et écrit dans les mêmes tables."
+          }
+        ]
+      },
+      {
+        "slot": "capacites",
+        "titre": "Ce qui tient les projets ensemble",
+        "texte": [
+          "Ces widgets ne partagent pas de code — ils partagent des contrats. Un même document peut donc passer d’un outil à l’autre sans conversion, et un projet peut évoluer sans casser les autres."
+        ],
+        "cartes": [
+          {
+            "titre": "Scene Manifest",
+            "texte": "Le contrat de scène cartographique : qgis2grist l’écrit à l’import, Atlas le lit pour dresser la carte — couches, symbolisation déclarative, contrôles. Ni l’un ni l’autre n’a besoin de connaître l’autre, seulement le contrat."
+          },
+          {
+            "titre": "Les tables d’un widget lui appartiennent",
+            "texte": "Chacun crée les tables dont il a besoin, préfixées à son nom, et seulement s’il en a besoin. Un document où l’on n’ouvre pas le plan de charge n’en porte pas les tables."
+          },
+          {
+            "titre": "Les droits ne sont jamais réinventés",
+            "texte": "Aucun widget ne tient sa propre liste d’accès. Tous appliquent ceux du document, et vérifient par une écriture réelle plutôt que de croire ce que l’hôte annonce."
+          }
+        ]
+      },
+      {
+        "slot": "autres",
+        "titre": "Outiller les agents plutôt que les remplacer",
+        "texte": [
+          "Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans les outils de l’équipe, avec ses droits, sur ses données."
+        ],
+        "cartes": [
+          {
+            "titre": "GristCoder",
+            "href": "https://github.com/nic01asFr/GristCoder",
+            "texte": "Construire dans le document. Un serveur MCP qui relie un assistant à un document Grist, accompagné d’un widget d’édition et d’aperçu. Ce qui est produit — HTML, React — est enregistré dans le document lui-même : aucun hébergement externe, et l’artefact suit le document qui le porte."
+          },
+          {
+            "titre": "mcp-server-grist",
+            "href": "https://nic01asfr.github.io/mcp-server-grist/",
+            "texte": "Donner l’API, sans interface. Le serveur MCP de l’API Grist, avec une simple clé API et sur toute instance — y compris celles où le serveur MCP officiel de Grist n’est pas activé : lire et interroger les tables, en écrire, créer un schéma complet avec ses relations. C’est la brique qu’on branche quand l’assistant doit manipuler la donnée sans qu’on ait besoin d’un atelier autour."
+          }
+        ],
+        "liens": [
+          {
+            "texte": "GristCoder sur le forum",
+            "href": "https://forum.grist.libre.sh/t/beta-gristcodermcp/3435"
+          },
+          {
+            "texte": "mcp-server-grist sur le forum",
+            "href": "https://forum.grist.libre.sh/t/acceder-aux-donnees-grist-via-llm-mcp-server/1211"
+          }
+        ]
+      },
+      {
+        "slot": "demarrer",
+        "titre": "Démarrer",
+        "texte": [
+          "Un widget s’ajoute à un document comme une vue de plus, sans rien installer sur l’instance."
+        ],
+        "etapes": [
+          {
+            "titre": "Copier l’adresse",
+            "texte": "Chaque page de widget donne son adresse, en bas de page : c’est elle que Grist charge."
+          },
+          {
+            "titre": "Ajouter une vue personnalisée",
+            "texte": "Dans le document : « Nouveau », puis « Ajouter une vue à la page », vue « Personnalisée ». Dans le panneau de droite, « Entrer une URL personnalisée » et coller l’adresse."
+          },
+          {
+            "titre": "Choisir la table et l’accès",
+            "texte": "Choisir la table que la vue lit, puis accepter le niveau d’accès demandé (« Accès complet au document » pour un widget qui écrit)."
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "À savoir",
+        "points": [
+          {
+            "texte": "Un widget n’a que les droits accordés dans Grist : ceux du document s’appliquent toujours."
+          },
+          {
+            "texte": "Le navigateur charge le widget depuis GitHub Pages. Un réseau qui bloque cette adresse demande d’héberger soi-même une copie du code, libre sous licence MIT."
+          },
+          {
+            "texte": "Sur une instance auto-hébergée, GRIST_WIDGET_LIST_URL pointée vers manifest.json fait apparaître ces widgets dans la galerie de Grist."
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "Grist, en deux mots",
+        "texte": [
+          "Grist est un tableur relationnel collaboratif, libre et auto-hébergeable : des tables liées entre elles, des formules en Python, des règles d’accès fines, et une API sur laquelle des vues peuvent se greffer. C’est ce dernier point qui rend ce dépôt possible — un widget personnalisé est une page web à qui le document ouvre ses données.",
+          "Pour les administrations françaises, deux instances publiques existent déjà, gérées par des opérateurs de l’État : rien à héberger pour commencer, et les données restent sur le territoire. C’est le cadre dans lequel ces widgets sont pensés — souverain, libre, sans service tiers intercalé."
+        ],
+        "cartes": [
+          {
+            "titre": "getgrist.com",
+            "href": "https://www.getgrist.com",
+            "texte": "Le produit, sa documentation et son offre hébergée."
+          },
+          {
+            "titre": "grist-core",
+            "href": "https://github.com/gristlabs/grist-core",
+            "texte": "Le code source, sous licence Apache 2.0."
+          },
+          {
+            "titre": "grist.numerique.gouv.fr",
+            "href": "https://grist.numerique.gouv.fr",
+            "texte": "L’instance de La Suite numérique (DINUM), pour les agents publics."
+          },
+          {
+            "titre": "grist.incubateur.anct.gouv.fr",
+            "href": "https://grist.incubateur.anct.gouv.fr",
+            "texte": "L’instance de l’incubateur des territoires (ANCT)."
+          },
+          {
+            "titre": "forum.grist.libre.sh",
+            "href": "https://forum.grist.libre.sh",
+            "texte": "Le forum francophone — c’est là que ces widgets sont annoncés, discutés et corrigés."
+          }
+        ]
+      },
+      {
+        "slot": "autres",
+        "titre": "Ce dépôt n’est pas seul",
+        "texte": [
+          "Les widgets rassemblés ici couvrent la vue métier — carte, planning, formulaire, plan de charge. D’autres équipes en couvrent d’autres, et leurs widgets s’installent exactement de la même façon : c’est le même écosystème, pas une offre concurrente. Viennent ensuite les briques libres dont ces vues sont faites — sans elles, rien de tout cela ne s’afficherait."
+        ],
+        "cartes": [
+          {
+            "titre": "Widgets Grist.gouv — Données & Territoires",
+            "href": "https://github.com/betagouv/grist-custom-widgets-fr-admin",
+            "texte": "CodeInsee, codeSiren, geocode, omFiller : enrichir et nettoyer des données d’administration française — codes INSEE et SIREN, géocodage d’adresses, remplissage d’ordres de mission."
+          },
+          {
+            "titre": "grist-widgets (cezionlyone)",
+            "href": "https://github.com/cezionlyone/grist-widgets",
+            "texte": "Gristcity, Gristverse, Gristkanban, Gristplan, Gristboard, Gristprint, WuitDocumentation, WuitFusion : des widgets qui se règlent entièrement depuis le widget, sans code à toucher — une table en ville 3D, le bureau virtuel d’une équipe, des Kanbans, des plannings, des tableaux de bord, des documents à imprimer — en édition internationale et en édition française DSFR."
+          },
+          {
+            "titre": "grist-widget",
+            "href": "https://github.com/gristlabs/grist-widget",
+            "texte": "Le dépôt officiel de Grist Labs, et le modèle dont la structure de celui-ci s’inspire."
+          },
+          {
+            "titre": "MapLibre GL JS",
+            "href": "https://maplibre.org",
+            "texte": "Le moteur de rendu cartographique d’Atlas, libre et communautaire."
+          },
+          {
+            "titre": "OpenStreetMap et OpenFreeMap",
+            "href": "https://www.openstreetmap.org",
+            "texte": "Le fond de carte et ses tuiles — Atlas les affiche et les crédite, il ne les remplace pas."
+          },
+          {
+            "titre": "three.js",
+            "href": "https://threejs.org",
+            "texte": "Les volumes, les modèles 3D et les ombres portées."
+          }
+        ],
+        "liens": [
+          {
+            "texte": "Le fil de Grist.gouv sur le forum",
+            "href": "https://forum.grist.libre.sh/t/les-widgets-proposes-par-lequipe-grist-gouv-donnees-territoires/1144"
+          },
+          {
+            "texte": "Le fil de cezionlyone sur le forum",
+            "href": "https://forum.grist.libre.sh/t/widget-gristkanban-des-kanbans-pour-tous-sans-toucher-a-vos-tables/4562"
+          }
+        ]
+      }
+    ]
+  },
+  "en": {
+    "titre": "Widgets-Grist — Grist documents that become business apps",
+    "description": "Open-source Grist widgets that turn a document into a working tool: map, schedule, form, workload, and the chain that builds them.",
+    "sur": "Open-source widgets for Grist",
+    "h1": "Grist documents that become tailor-made business applications",
+    "chapo": "A collaborative spreadsheet already holds the data, the permissions and the history. This repository adds what it takes to make it a working tool: views that read the tables instead of copying them (map, schedule, form, workload) and the chain that builds them.",
+    "actions": [
+      {
+        "texte": "Add a widget to Grist",
+        "href": "#s-demarrer-6"
+      },
+      {
+        "texte": "Source code",
+        "href": "https://github.com/nic01asFr/Widgets-Grist"
+      }
+    ],
+    "sections": [
+      {
+        "slot": "promesse",
+        "titre": "Views on the tables, not copies",
+        "points": [
+          {
+            "titre": "The data does not move",
+            "texte": "A widget is a view, not an export. It reads the table with its formulas and links; when the table changes, the view has already changed. Nothing to re-export, nothing to resynchronise."
+          },
+          {
+            "titre": "Permissions are the document’s",
+            "texte": "No access system on top of Grist’s. Share a document and the views follow: a reader views, and does not edit."
+          },
+          {
+            "titre": "On its own instance, not with a third party",
+            "texte": "These widgets are static files served from GitHub Pages, and they work on any Grist instance, self-hosted ones included. No third-party service sits between people and their data."
+          },
+          {
+            "titre": "No build dependency",
+            "texte": "Standalone HTML, CSS and JavaScript. No build chain to maintain, no package to update so that a widget still opens in three years."
+          }
+        ]
+      },
+      {
+        "slot": "apercu",
+        "titre": "The widgets",
+        "texte": [
+          "Five published widgets, each with its own page: what it shows, the address to paste into Grist and the access level it asks for."
+        ],
+        "cartes": [
+          {
+            "titre": "Atlas",
+            "href": "w/atlas/",
+            "texte": "Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance. (page in French)",
+            "image": {
+              "src": "w/atlas/apercu.jpg",
+              "alt": "Atlas 3D map of Toulouse"
+            }
+          },
+          {
+            "titre": "TaskFlow",
+            "href": "w/taskflow/",
+            "texte": "A project management suite that works on the document’s own tables: the same tasks as a board, a schedule, a calendar, a workload per person. The view changes, not the data. (page in French)",
+            "image": {
+              "src": "w/taskflow/apercu.png",
+              "alt": "TaskFlow Kanban board"
+            }
+          },
+          {
+            "titre": "Form Builder",
+            "href": "w/grist_forms/",
+            "texte": "Form answers land in the document’s columns as they are sent. Designing, publishing and reviewing happen in the same document, and the summary reads answers with the definition that produced them. (page in French)",
+            "image": {
+              "src": "w/grist_forms/apercu.jpeg",
+              "alt": "Form published with Form Builder"
+            }
+          },
+          {
+            "titre": "qgis2grist",
+            "href": "w/qgis2grist/",
+            "texte": "A QGIS project becomes a Grist document: layers, attributes and symbology are imported, and the table schema is inferred from the data. Version 2 shows the map with the Atlas component and writes a Scene Manifest that Atlas can read. (page in French)",
+            "image": {
+              "src": "w/qgis2grist/apercu.png",
+              "alt": "qgis2grist import screen"
+            }
+          },
+          {
+            "titre": "Artefactory",
+            "href": "w/artefactory/",
+            "texte": "A workshop to write custom widgets without leaving Grist: compose, preview, save. The artefact lives in the document. (page in French)",
+            "image": {
+              "src": "w/artefactory/apercu.png",
+              "alt": "Artefactory editor"
+            }
+          }
+        ]
+      },
+      {
+        "slot": "usages",
+        "titre": "One widget, three uses",
+        "texte": [
+          "A widget is not tied to its document. The same address is used to design, to share and to collect data in the field; what changes is what the environment allows."
+        ],
+        "tableau": {
+          "colonnes": [
+            "Where",
+            "What happens there",
+            "Access"
+          ],
+          "lignes": [
+            [
+              "In a Grist document",
+              "The usual case: the widget is a view of the document, next to the tables. Build, edit and write to the same tables.",
+              "Read and write, according to the person’s permissions"
+            ],
+            [
+              "In a browser",
+              "The same address opened on its own. Load a file, import from OpenStreetMap, view a shared scene. Nothing to install to look.",
+              "What the document allows for reading"
+            ],
+            [
+              "In the field",
+              "Packaged as an Android app, the widget opens an account’s scenes without going through a document, because a browser cannot present an API key to the instance.",
+              "Full account, outside the web engine"
+            ]
+          ]
+        }
+      },
+      {
+        "slot": "parcours",
+        "titre": "One chain, not scattered tools",
+        "etapes": [
+          {
+            "titre": "QGIS",
+            "texte": "A mapping project, its layers and its symbology."
+          },
+          {
+            "titre": "qgis2grist",
+            "texte": "The import: layers become tables, and the schema is inferred from the data."
+          },
+          {
+            "titre": "Grist",
+            "texte": "The data lives with its formulas, links and permissions."
+          },
+          {
+            "titre": "Atlas",
+            "texte": "The view: map, terrain, symbology, a replayable story."
+          },
+          {
+            "titre": "Field",
+            "texte": "The app collects on site and writes to the same tables."
+          }
+        ]
+      },
+      {
+        "slot": "capacites",
+        "titre": "What holds the projects together",
+        "texte": [
+          "These widgets share no code; they share contracts. A document can therefore move from one tool to another without conversion, and a project can evolve without breaking the others."
+        ],
+        "cartes": [
+          {
+            "titre": "Scene Manifest",
+            "texte": "The map scene contract: qgis2grist writes it on import, Atlas reads it to draw the map (layers, declarative symbology, controls). Neither needs to know the other, only the contract."
+          },
+          {
+            "titre": "A widget owns its tables",
+            "texte": "Each one creates the tables it needs, prefixed with its name, and only when it needs them. A document where the workload view is never opened does not carry its tables."
+          },
+          {
+            "titre": "Permissions are never reinvented",
+            "texte": "No widget keeps its own access list. All apply the document’s, and check with an actual write rather than trusting what the host announces."
+          }
+        ]
+      },
+      {
+        "slot": "autres",
+        "titre": "Equipping agents rather than replacing them",
+        "texte": [
+          "Building a business application means fetching the data, shaping it, writing a widget and deploying it. Rather than automating these steps one by one, an assistant gets the tools to do them, through the MCP protocol, which exposes software as a set of actions a model can call. The assistant then works in the team’s tools, with its permissions, on its data."
+        ],
+        "cartes": [
+          {
+            "titre": "GristCoder",
+            "href": "https://github.com/nic01asFr/GristCoder",
+            "texte": "Building inside the document. An MCP server that connects an assistant to a Grist document, with an editing and preview widget. What it produces (HTML, React) is saved in the document itself: no external hosting, and the artefact follows the document that carries it."
+          },
+          {
+            "titre": "mcp-server-grist",
+            "href": "https://nic01asfr.github.io/mcp-server-grist/",
+            "texte": "The API, without an interface. The MCP server for the Grist API, with a plain API key and on any instance, including those where Grist’s official MCP server is not enabled: read and query tables, write to them, create a full schema with its relations."
+          }
+        ],
+        "liens": [
+          {
+            "texte": "GristCoder on the forum",
+            "href": "https://forum.grist.libre.sh/t/beta-gristcodermcp/3435"
+          },
+          {
+            "texte": "mcp-server-grist on the forum",
+            "href": "https://forum.grist.libre.sh/t/acceder-aux-donnees-grist-via-llm-mcp-server/1211"
+          }
+        ]
+      },
+      {
+        "slot": "demarrer",
+        "titre": "Get started",
+        "texte": [
+          "A widget is added to a document as one more view, with nothing to install on the instance."
+        ],
+        "etapes": [
+          {
+            "titre": "Copy the address",
+            "texte": "Each widget page gives its address at the bottom: that is what Grist loads."
+          },
+          {
+            "titre": "Add a custom view",
+            "texte": "In the document: “Add New”, then “Add Widget to Page”, widget type “Custom”. In the right panel, “Enter Custom URL” and paste the address."
+          },
+          {
+            "titre": "Pick the table and the access",
+            "texte": "Choose the table the view reads, then accept the requested access level (“Full document access” for a widget that writes)."
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "Good to know",
+        "points": [
+          {
+            "texte": "A widget only has the permissions granted in Grist: the document’s rules always apply."
+          },
+          {
+            "texte": "The browser loads the widget from GitHub Pages. A network that blocks that address requires hosting a copy of the code, open source under the MIT licence."
+          },
+          {
+            "texte": "On a self-hosted instance, GRIST_WIDGET_LIST_URL pointed at manifest.json lists these widgets in Grist’s gallery."
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "Grist in brief",
+        "texte": [
+          "Grist is a collaborative relational spreadsheet, open source and self-hostable: linked tables, Python formulas, fine-grained access rules, and an API that views can plug into. That last point makes this repository possible: a custom widget is a web page to which the document opens its data.",
+          "For French public administrations, two public instances already exist, run by government operators: nothing to host to get started, and the data stays in the country. That is the setting these widgets are designed for: sovereign, open source, with no third-party service in between."
+        ],
+        "cartes": [
+          {
+            "titre": "getgrist.com",
+            "href": "https://www.getgrist.com",
+            "texte": "The product, its documentation and its hosted offer."
+          },
+          {
+            "titre": "grist-core",
+            "href": "https://github.com/gristlabs/grist-core",
+            "texte": "The source code, under the Apache 2.0 licence."
+          },
+          {
+            "titre": "grist.numerique.gouv.fr",
+            "href": "https://grist.numerique.gouv.fr",
+            "texte": "The instance of La Suite numérique (DINUM), for public servants."
+          },
+          {
+            "titre": "grist.incubateur.anct.gouv.fr",
+            "href": "https://grist.incubateur.anct.gouv.fr",
+            "texte": "The instance of the territories incubator (ANCT)."
+          },
+          {
+            "titre": "forum.grist.libre.sh",
+            "href": "https://forum.grist.libre.sh",
+            "texte": "The French-speaking forum, where these widgets are announced, discussed and fixed."
+          }
+        ]
+      },
+      {
+        "slot": "autres",
+        "titre": "This repository is not alone",
+        "texte": [
+          "The widgets gathered here cover the business view: map, schedule, form, workload. Other teams cover other needs, and their widgets install exactly the same way: one ecosystem, not a competing offer. Then come the open-source building blocks these views are made of; without them, none of this would display."
+        ],
+        "cartes": [
+          {
+            "titre": "Widgets Grist.gouv — Données & Territoires",
+            "href": "https://github.com/betagouv/grist-custom-widgets-fr-admin",
+            "texte": "codeInsee, codeSiren, geocode, omFiller: enriching and cleaning French administrative data (INSEE and SIREN codes, address geocoding, mission order filling)."
+          },
+          {
+            "titre": "grist-widgets (cezionlyone)",
+            "href": "https://github.com/cezionlyone/grist-widgets",
+            "texte": "Gristcity, Gristverse, Gristkanban, Gristplan, Gristboard, Gristprint, WuitDocumentation, WuitFusion: widgets configured entirely from the widget, with no code to touch, in an international and a French DSFR edition."
+          },
+          {
+            "titre": "grist-widget",
+            "href": "https://github.com/gristlabs/grist-widget",
+            "texte": "The official Grist Labs repository, and the model this repository’s structure follows."
+          },
+          {
+            "titre": "MapLibre GL JS",
+            "href": "https://maplibre.org",
+            "texte": "Atlas’s map rendering engine, open source and community-run."
+          },
+          {
+            "titre": "OpenStreetMap and OpenFreeMap",
+            "href": "https://www.openstreetmap.org",
+            "texte": "The basemap and its tiles: Atlas displays and credits them, it does not replace them."
+          },
+          {
+            "titre": "three.js",
+            "href": "https://threejs.org",
+            "texte": "Volumes, 3D models and cast shadows."
+          }
+        ],
+        "liens": [
+          {
+            "texte": "The Grist.gouv thread on the forum",
+            "href": "https://forum.grist.libre.sh/t/les-widgets-proposes-par-lequipe-grist-gouv-donnees-territoires/1144"
+          },
+          {
+            "texte": "The cezionlyone thread on the forum",
+            "href": "https://forum.grist.libre.sh/t/widget-gristkanban-des-kanbans-pour-tous-sans-toucher-a-vos-tables/4562"
+          }
+        ]
+      }
+    ]
+  }
+}

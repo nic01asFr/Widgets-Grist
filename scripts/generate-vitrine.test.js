@@ -160,9 +160,10 @@ test('le plan du site liste l’accueil et chaque projet, une seule fois', () =>
   const { projets, base } = V.generer();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const annexes = projets.flatMap((p) => V.annexesDe(p).map((a) => `${base}w/${p.id}/${a.id}/`));
-  assert.equal(locs.length, projets.length + 1 + annexes.length);
+  assert.equal(locs.length, projets.length + 2 + annexes.length, 'accueil fr et en, chaque projet, chaque annexe');
   assert.equal(new Set(locs).size, locs.length, 'une URL apparait deux fois');
   assert.ok(locs.includes(base));
+  assert.ok(locs.includes(`${base}en/`));
   for (const p of projets) assert.ok(locs.includes(`${base}w/${p.id}/`), `${p.id} absent du plan`);
   for (const a of annexes) assert.ok(locs.includes(a), `annexe absente du plan : ${a}`);
 });
@@ -205,8 +206,11 @@ test('chaque page charge le theme maison et le theme hote, depuis le site, au bo
   assert.match(projet, /<html lang="fr" data-pack="maison">/);
   assert.ok(projet.includes('href="../../maison/maison.css"'));
   assert.ok(projet.includes('href="../../maison/hote.css"'));
-  const accueil = V.rendreAccueil([], Date.now(), 'https://s.io/r/');
-  assert.ok(accueil.includes('href="./maison/maison.css"'));
+  const annexe = V.rendreAnnexe({ id: 'x', widgets: [W('x', 'https://s.io/r/x/')], presentation: { nom: 'X' } }, { id: 'guide', titre: 'Guide', blocs: [] }, 'https://s.io/r/');
+  assert.ok(annexe.includes('href="../../../maison/maison.css"'));
+  // En-tete commun : la marque renvoie au hub, le nom du depot a l'accueil de la vitrine.
+  assert.ok(projet.includes('<a class="v-marque" href="https://nic01asfr.github.io/"'));
+  assert.ok(projet.includes('<a class="v-nom" href="../../"'));
   for (const f of ['maison.css', 'hote.css', 'figtree-latin-wght-normal.woff2', 'atkinson-hyperlegible-latin-400-normal.woff2']) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'published', 'maison', f)), `published/maison/${f} manquant`);
   }
@@ -215,9 +219,9 @@ test('chaque page charge le theme maison et le theme hote, depuis le site, au bo
 test('une peau declaree dans une fiche ne repeint plus la page', () => {
   const html = V.rendreProjet({
     id: 'x', widgets: [W('x', 'https://s.io/r/x/')],
-    presentation: { couleur: '#3E5DE7', peau: { clair: { papier: '#F5F7FB' }, display: 'Georgia, serif' } },
+    presentation: { couleur: '#7A1FA2', peau: { clair: { papier: '#F5F7FB' }, display: 'Georgia, serif' } },
   }, Date.now(), 'https://s.io/r/');
-  assert.doesNotMatch(html, /#F5F7FB|#3E5DE7|Georgia/);
+  assert.doesNotMatch(html, /#F5F7FB|#7A1FA2|Georgia/);
   assert.match(html, /--papier: var\(--kit-fond\)/);
   assert.match(html, /font-family: var\(--ff-titre\)/);
 });
@@ -225,7 +229,7 @@ test('une peau declaree dans une fiche ne repeint plus la page', () => {
 test('les pages generees passent le verificateur du design system', async () => {
   const { verifierTexte } = await import('../published/maison/verifier.mjs');
   const { projets } = V.generer();
-  const pages = [path.join(__dirname, '..', 'published', 'index.html'),
+  const pages = [path.join(__dirname, '..', 'published', 'index.html'), path.join(__dirname, '..', 'published', 'en', 'index.html'),
     ...projets.map((p) => path.join(__dirname, '..', 'published', 'w', p.id, 'index.html'))];
   for (const f of pages) {
     const ecarts = verifierTexte(fs.readFileSync(f, 'utf8'), f);
@@ -236,7 +240,7 @@ test('les pages generees passent le verificateur du design system', async () => 
 test('les fiches de vitrine ne s’adressent pas au lecteur (ni « vous » ni « tu »), hors citations', () => {
   const PERSONNEL = /(?<![\p{L}’'-])(je|tu|toi|ton|ta|tes|vous|votre|vos|moi|mon|ma|mes)(?![\p{L}-])|(?<![\p{L}])j[’'](?=\p{L})/iu;
   const dossier = path.join(__dirname, '..', 'published');
-  const fichiers = ['accueil.json', ...fs.readdirSync(dossier).filter((d) => fs.existsSync(path.join(dossier, d, 'vitrine.json'))).map((d) => `${d}/vitrine.json`)];
+  const fichiers = [...fs.readdirSync(dossier).filter((d) => fs.existsSync(path.join(dossier, d, 'vitrine.json'))).map((d) => `${d}/vitrine.json`)];
   const ecarts = [];
   const lire = (o, ou) => {
     if (typeof o === 'string') {
@@ -256,7 +260,7 @@ test('la structure ne bouge pas d’une peau a l’autre', () => {
     id: 'x', widgets: [W('x', 'https://s.io/r/x/')], presentation: { peau },
   }, Date.now(), 'https://s.io/r/');
   for (const html of [faire(undefined), faire({ clair: { papier: '#000' } })]) {
-    assert.match(html, /class="retour"/);
+    assert.match(html, /class="v-entete"/);
     assert.match(html, /class="eyebrow"/);
     assert.match(html, /class="faits"/);
     assert.match(html, /class="pied"/);
@@ -414,22 +418,17 @@ test('un bouton d’aperçu a toujours un script qui l’écoute', () => {
 /* ---------- ce que la page doit aux autres ---------- */
 
 test('l’accueil cite l’ecosysteme, et renvoie chaque equipe a son propre fil', () => {
-  // La section existait dans le generateur mais n'etait renseignee nulle part :
-  // la page ne parlait donc que d'elle-meme. Un lecteur pouvait en conclure
-  // qu'aucun autre widget Grist francophone n'existe, ce qui est faux et
-  // desservirait justement ceux qu'on veut voir trouves.
-  const html = V.rendreAccueil([], new Date('2026-08-21T12:00:00Z'));
-  assert.match(html, /betagouv\/grist-custom-widgets-fr-admin/,
-    'les widgets de l’equipe Grist.gouv doivent etre cites');
-  assert.match(html, /cezionlyone\/grist-widgets/,
-    'les widgets de cezionlyone doivent etre cites');
-  assert.match(html, /widget-gristkanban[^"]*"[^>]*>Leur fil sur le forum/,
-    'le depot cezionlyone doit renvoyer a sa propre presentation');
+  // La page ne doit pas parler que d'elle-meme : un lecteur pourrait en conclure qu'aucun autre widget Grist
+  // francophone n'existe, ce qui est faux et desservirait ceux qu'on veut voir trouves. L'accueil est construit
+  // par le moteur commun (site/generate.mjs) depuis site/vitrine.json.
+  const html = fs.readFileSync(path.join(__dirname, '..', 'published', 'index.html'), 'utf8');
+  assert.match(html, /betagouv\/grist-custom-widgets-fr-admin/, 'les widgets de l’equipe Grist.gouv doivent etre cites');
+  assert.match(html, /cezionlyone\/grist-widgets/, 'les widgets de cezionlyone doivent etre cites');
   assert.match(html, /gristlabs\/grist-widget/, 'le depot officiel doit etre cite');
   assert.match(html, /maplibre\.org/, 'la brique de rendu doit etre creditee');
   // Les presenter a leur place serait deplace : on renvoie a ce qu'ils ont ecrit.
-  assert.match(html, /les-widgets-proposes-par-lequipe-grist-gouv[^"]*"[^>]*>Leur fil sur le forum/,
-    'l’equipe doit etre renvoyee a sa propre presentation');
+  assert.match(html, /widget-gristkanban[^"]*"[^>]*>[^<]*Le fil de cezionlyone/, 'cezionlyone renvoye a son fil');
+  assert.match(html, /les-widgets-proposes-par-lequipe-grist-gouv[^"]*"[^>]*>[^<]*Le fil de Grist\.gouv/, 'Grist.gouv renvoye a son fil');
 });
 
 /* ---------- la section de demonstration ---------- */

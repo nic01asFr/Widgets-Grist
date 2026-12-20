@@ -57,9 +57,14 @@ est la source de deux choses, jamais recopiées à la main :
 
 | Commande | Produit | Versionné |
 |----------|---------|-----------|
-| `node scripts/generate-vitrine.js` | `published/index.html` et `published/w/<widget>/` | oui, c'est le site |
+| `node site/generate.mjs` | l'accueil `published/index.html` et `published/en/`, depuis `site/vitrine.json` (moteur commun des vitrines) | oui, c'est le site |
+| `node scripts/generate-vitrine.js` | `published/w/<widget>/`, puis `llms.txt` et `sitemap.xml` (à lancer après le précédent) | oui, c'est le site |
 | `node scripts/generate-post.js <widget>` | `.forum/<widget>.md`, le message d'annonce | **non** |
 | `node scripts/publish-post.js <widget>` | réécrit le message sur le forum | — |
+
+**Accueil** : construit par le moteur commun des vitrines du hub (`site/maison/`, copie à l'identique du
+dossier `ds/` du hub : même en-tête, même ordre de lecture, version anglaise, contrôles de ton et de liens).
+Son contenu est dans `site/vitrine.json`, en français et en anglais avec la même structure.
 
 **Apparence** : les pages de la vitrine suivent le design system maison, avec Grist en couleur
 principale (les widgets vivent dans Grist). `published/maison/` est une copie à l'identique du dossier
@@ -72,7 +77,7 @@ vérificateur du design system » le contrôle, et un autre refuse « vous » et
 Trois règles :
 
 1. **Ne jamais éditer un fichier généré** — corriger `vitrine.json` (ou
-   `published/accueil.json` pour la page d'accueil) et relancer. Une retouche
+   `site/vitrine.json` pour la page d'accueil) et relancer. Une retouche
    directe est écrasée à la régénération suivante.
 2. **Le brouillon de post n'est ni publié ni commité.** Il se refait en une
    commande ; le publier ferait un troisième exemplaire indexable du même texte,

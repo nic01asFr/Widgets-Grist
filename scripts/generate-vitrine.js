@@ -147,25 +147,6 @@ function estRecent(iso, maintenant = Date.now()) {
  * deja, et la CI les construit a partir du depot. La coder en dur ici la ferait
  * mentir le jour ou le depot est renomme ou publie sous un autre compte.
  */
-/**
- * Le code que Google demande pour prouver qu'on tient ce site.
- *
- * Sur une « project page », le domaine appartient a GitHub : on ne peut donc
- * declarer qu'un prefixe d'URL, et le prouver par une balise posee sur sa page
- * d'accueil. Ce code n'est pas un secret — c'est un identifiant de propriete —
- * d'ou le fichier versionne plutot qu'une variable d'environnement que la CI
- * devrait porter.
- */
-function verification() {
-  const f = path.join(PUBLIE, 'verification.json');
-  if (!fs.existsSync(f)) return '';
-  try {
-    const code = JSON.parse(fs.readFileSync(f, 'utf8')).google;
-    return code ? `
-<meta name="google-site-verification" content="${echapper(code)}">` : '';
-  } catch (_) { return ''; }
-}
-
 function baseDe(widgets) {
   for (const w of widgets) {
     try {
@@ -277,6 +258,35 @@ code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875
  * `racine` mene de la page a `published/` (« ./ », « ../../ »…) : les feuilles
  * maison et les polices sont servies avec le site, pas depuis un tiers.
  */
+/**
+ * L'en-tete commun des vitrines du hub (meme forme que celui du moteur commun, site/maison/vitrine.mjs) : la
+ * marque renvoie au hub, le nom du depot a l'accueil de la vitrine. Les quatre briques du logo : trois bleues, le
+ * coin au vert de Grist (published/maison/hote.css).
+ */
+const MARQUE = '<svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg>';
+function logoGrist() {
+  try {
+    const t = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'maison', 'etiquettes.json'), 'utf8')).grist;
+    return `<svg viewBox="${t.vb}" width="16" height="16" aria-hidden="true">${t.svg}</svg>`;
+  } catch (_) { return ''; }
+}
+function enteteCommun(racine) {
+  return `<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/" title="Tous les projets">${MARQUE}<span>nic01asFr</span></a><a class="v-nom" href="${racine}" title="Grist">Widgets-Grist ${logoGrist()}</a>
+<nav class="v-menu" aria-label="Navigation"><a href="${racine}#s-apercu-1">Tous les widgets</a><a href="${racine}#s-demarrer-6">Démarrer</a></nav></div></header>`;
+}
+const CSS_ENTETE = `
+:root { --marque-principale: #3E5DE7; }
+.v-entete { position: sticky; top: 0; z-index: 5; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+.v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
+.v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
+.v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
+.v-nom svg { color: var(--kit-texte-2); }
+.v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+.v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
+.v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+@media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
+`;
+
 function page({ titre, description, racine = './', corps, css = '', meta = '', ld = '', scriptEntete = '' }) {
   const m = `${racine}maison/`;
   return `<!doctype html>
@@ -290,9 +300,10 @@ function page({ titre, description, racine = './', corps, css = '', meta = '', l
 <link rel="preload" href="${m}atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${m}maison.css">
 <link rel="stylesheet" href="${m}hote.css">
-<style>${socle()}${css}</style>${scriptEntete}
+<style>${socle()}${CSS_ENTETE}${css}</style>${scriptEntete}
 </head>
 <body>
+${enteteCommun(racine)}
 ${corps}
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>
@@ -305,289 +316,12 @@ ${corps}
 /* ------------------------------------------------------------------ */
 
 /**
- * Le contenu editorial de l'accueil.
- *
- * Il ne vit pas dans le generateur : ce qu'on dit de son travail change plus
- * souvent que la facon de l'afficher, et l'ecrire dans le code obligerait a
- * toucher un script pour corriger une phrase.
+ * L'accueil (published/index.html et published/en/) est construit par le moteur commun des vitrines, depuis
+ * site/vitrine.json (`node site/generate.mjs`) : meme en-tete, meme ordre de lecture et memes controles que les
+ * autres vitrines du hub. Ce generateur ne produit que les pages des widgets, sous published/w/.
  */
-function editorial() {
-  const f = path.join(PUBLIE, 'accueil.json');
-  if (!fs.existsSync(f)) return {};
-  try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {
-    console.warn(`  ! accueil.json illisible : ${e.message}`);
-    return {};
-  }
-}
-
-/**
- * L'accueil emprunte a GitHub, d'ou l'on vient.
- *
- * Sa palette et sa police, parce qu'un catalogue de code lu par des gens qui
- * arrivent d'un depot n'a pas a leur imposer un depaysement. Mais seulement
- * cela : la structure est la notre, et chaque page de projet reprend ensuite
- * la peau de son widget.
- *
- * On n'emprunte pas celle de Grist, qui serait plus juste sur le fond et bien
- * plus perilleuse : reprendre l'identite d'un produit qu'on n'edite pas laisse
- * croire a une affiliation qui n'existe pas.
- */
-const CSS_ACCUEIL = `
-body { line-height: 1.6; }
-.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0 0; }
-.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
-  font-size: 1rem; font-weight: 600; text-decoration: none;
-  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
-.bouton:hover { text-decoration: none; }
-.bouton.creux { background: none; color: var(--encre); border-color: var(--kit-bord-champ); font-weight: 500; }
-.bouton.creux:hover { border-color: var(--accent); }
-.etapes-demarrer { list-style: none; counter-reset: e; padding: 0; margin: 1.2rem 0 0;
-  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-.etapes-demarrer li { counter-increment: e; background: var(--surface); border: 1px solid var(--filet);
-  border-radius: var(--rayon-moyen); padding: 1rem 1.1rem; }
-.etapes-demarrer li h3::before { content: counter(e) ". "; color: var(--accent); }
-.etapes-demarrer li p { margin: .4rem 0 0; }
-.savoir-titre { margin: 1.6rem 0 .4rem; }
-.savoir { margin: 0; padding-left: 1.2rem; color: var(--plume); }
-.savoir li { margin: .3rem 0; }
-h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
-h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.25; }
-h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
-h3 { font-size: 1rem; margin: 0 0 .3rem; }
-main { max-width: 62rem; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-.manifeste { max-width: 46rem; }
-.manifeste .chapeau { font-size: 1.08rem; color: var(--plume); margin-top: 1rem; }
-.section { padding-top: 2.6rem; margin-top: 2.6rem; border-top: 1px solid var(--filet); }
-.section > p { max-width: 46rem; }
-.soustitre { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--plume); font-weight: 600; margin-bottom: .8rem; }
-
-/* Les cartes : la densite d'une liste de depots, sans son habillage. */
-.grille { display: grid; gap: 1rem; margin-top: 1.4rem;
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
-.carte { display: flex; flex-direction: column; text-decoration: none;
-  background: var(--papier); border: 1px solid var(--filet); border-radius: 6px;
-  overflow: hidden; transition: border-color .12s; }
-.carte:hover { border-color: var(--accent); text-decoration: none; }
-/* La non-croissance n est pas decorative : dans une carte en colonne, un enfant
-   s etire pour remplir la hauteur et le rapport annonce est ignore — la
-   vignette devenait un panneau vertical. */
-.vignette { display: block; flex: none; width: 100%; height: auto;
-  aspect-ratio: 1200 / 630; object-fit: cover; object-position: top center;
-  background: var(--surface); border-bottom: 1px solid var(--filet); }
-.carte .dedans { padding: .95rem 1.05rem 1.05rem; display: flex; flex-direction: column;
-  flex: 1; }
-.carte h2 { color: var(--accent); font-size: 1.05rem; }
-.carte p { font-size: .88rem; color: var(--plume); margin: .35rem 0 .8rem; flex: 1; }
-.carte .bas { display: flex; align-items: center; gap: 1rem; font-size: .875rem;
-  color: var(--plume); }
-.pastille { display: inline-flex; align-items: center; gap: .35rem; }
-.pastille::before { content: ''; width: .62rem; height: .62rem; border-radius: 50%;
-  background: var(--teinte, var(--accent)); }
-.tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
-.tag { font-size: .875rem; padding: .1rem .55rem; border-radius: 999px;
-  border: 1px solid var(--filet); color: var(--plume); }
-
-/* Principes et outils : deux colonnes de texte, rien de plus. */
-.paves { display: grid; gap: 1.6rem 2rem; margin-top: 1.4rem;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-.pave p { font-size: .92rem; color: var(--plume); margin: 0; }
-.pave .role { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--plume); margin-bottom: .15rem; }
-
-/* Les declinaisons : un tableau, parce que ce sont trois fois les memes champs. */
-.decl { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: .92rem; }
-.decl th { text-align: left; font-size: .875rem; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--plume); font-weight: 600;
-  padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--filet); }
-.decl td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--filet);
-  vertical-align: top; color: var(--plume); }
-.decl td:first-child { color: var(--encre); font-weight: 600; white-space: nowrap; }
-.decl td:last-child { font-size: .875rem; }
-
-/* La chaine : l'ordre porte l'information, donc on le montre. */
-.chaine { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch;
-  margin-top: 1.3rem; }
-.maillon { flex: 1 1 9rem; background: var(--surface); border: 1px solid var(--filet);
-  border-radius: 6px; padding: .8rem .9rem; }
-.maillon b { display: block; font-size: .9rem; margin-bottom: .2rem; }
-.maillon span { font-size: .875rem; color: var(--plume); line-height: 1.45; }
-
-.liens { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem;
-  font-size: .9rem; }
-.liens span { color: var(--plume); }
-`;
-
-/** Une carte de projet : la vignette d'abord, puis ce qu'on peut en dire. */
-function carteProjet(p, v, maintenant) {
-  const maj = majProjet(p);
-  const teinte = v.couleur || 'var(--accent)';
-  const n = p.widgets.length;
-  const img = apercuDe(p.id);
-  return `      <a class="carte" href="w/${p.id}/">
-        ${img ? `<img class="vignette" src="w/${p.id}/${img}" alt="" loading="lazy" width="1200" height="630">` : ''}
-        <div class="dedans">
-          <h2>${echapper(v.nom || p.widgets[0].name || p.id)}</h2>
-          <p>${echapper(v.pitch || principalDe(p).description || '')}</p>
-          ${(v.tags || []).length ? `<div class="tags">${(v.tags || []).slice(0, 3)
-            .map((t) => `<span class="tag">${echapper(t)}</span>`).join('')}</div>` : ''}
-          <div class="bas">
-            <span class="pastille" style="--teinte:${echapper(teinte)}">${n} widget${n > 1 ? 's' : ''}</span>
-            <span>${echapper(depuis(maj, maintenant))}</span>
-          </div>
-        </div>
-      </a>`;
-}
-
-function rendreAccueil(projets, maintenant, base = '') {
-  const e = editorial();
-  const titre = e.titre || 'Widgets Grist';
-  const description = e.chapeau
-    || 'Widgets libres pour Grist : cartographie 3D, gestion de projet, formulaires, import QGIS.';
-  // Les moteurs coupent une meta description au-delà de 160 caractères : le
-  // chapeau reste affiché en entier, la meta prend la version courte d'accueil.json.
-  const metaDescription = e.description || description;
-
-  const bloc = (contenu) => (contenu ? contenu : '');
-
-  // Grist d'abord : la page parle de widgets pour un logiciel que le lecteur ne
-  // connait pas forcement, et on doit a ses auteurs d'y renvoyer plutot que de
-  // s'installer devant.
-  const surGrist = !e.grist ? '' : `  <section class="section">
-    <h2>${echapper(e.grist.titre)}</h2>
-    <p>${echapper(e.grist.texte)}</p>
-    ${e.grist.public ? `<p>${echapper(e.grist.public)}</p>` : ''}
-    <div class="liens">
-${(e.grist.liens || []).map((l) => `      <span><a href="${echapper(l.url)}">${echapper(l.nom)}</a> — ${echapper(l.texte)}</span>`).join('\n')}
-    </div>
-  </section>`;
-
-  // Les deux gestes que cherche un visiteur : ajouter un widget a son document, lire le code.
-  const actions = !(e.actions || []).length ? '' : `    <div class="actions">
-${e.actions.map((a, i) => `      <a class="bouton${i ? ' creux' : ''}" href="${echapper(a.url)}">${echapper(a.libelle)}</a>`).join('\n')}
-    </div>`;
-
-  // Demarrer : les etapes, avec les libelles que Grist affiche, puis ce qu'il faut savoir avant.
-  const d = e.demarrer;
-  const demarrer = !(d && (d.etapes || []).length) ? '' : `  <section class="section" id="demarrer">
-    <h2>${echapper(d.titre || 'Démarrer')}</h2>
-    ${d.texte ? `<p>${echapper(d.texte)}</p>` : ''}
-    <ol class="etapes-demarrer">
-${d.etapes.map((x) => `      <li><h3>${echapper(x.titre)}</h3><p>${enLigne(x.texte)}</p></li>`).join('\n')}
-    </ol>
-${(d.savoir || []).length ? `    <h3 class="savoir-titre">À savoir</h3>
-    <ul class="savoir">
-${d.savoir.map((x) => `      <li>${enLigne(x)}</li>`).join('\n')}
-    </ul>` : ''}
-  </section>`;
-
-  const principes = !(e.principes || []).length ? '' : `  <section class="section">
-    <p class="soustitre">Ce qui les rend différents</p>
-    <div class="paves">
-${e.principes.map((x) => `      <div class="pave"><h3>${echapper(x.titre)}</h3><p>${echapper(x.texte)}</p></div>`).join('\n')}
-    </div>
-  </section>`;
-
-  const declinaisons = !(e.declinaisons || []).length ? '' : `  <section class="section">
-    <h2>${echapper(e.declinaisonsTitre || 'Le même widget, trois usages')}</h2>
-    <p>${echapper(e.declinaisonsTexte || '')}</p>
-    <table class="decl">
-      <thead><tr><th>Où</th><th>Ce qu'on y fait</th><th>Accès</th></tr></thead>
-      <tbody>
-${e.declinaisons.map((d) => `        <tr><td>${echapper(d.ou)}</td><td>${echapper(d.quoi)}</td><td>${echapper(d.acces)}</td></tr>`).join('\n')}
-      </tbody>
-    </table>
-  </section>`;
-
-  const chaine = !(e.chaine || []).length ? '' : `  <section class="section">
-    <h2>${echapper(e.chaineTitre || 'La chaîne')}</h2>
-    <div class="chaine">
-${e.chaine.map((m) => `      <div class="maillon"><b>${echapper(m.etape)}</b><span>${echapper(m.texte)}</span></div>`).join('\n')}
-    </div>
-  </section>`;
-
-  const fabrique = !(e.fabrique || []).length ? '' : `  <section class="section">
-    <h2>${echapper(e.fabriqueTitre || 'Ce qui fabrique ces solutions')}</h2>
-    <p>${echapper(e.fabriqueTexte || '')}</p>
-    <div class="paves">
-${e.fabrique.map((o) => `      <div class="pave">
-        <p class="role">${echapper(o.role)}</p>
-        <h3><a href="${echapper(o.url)}">${echapper(o.nom)}</a></h3>
-        <p>${echapper(o.texte)}${o.forum ? ` <a href="${echapper(o.forum)}">En discuter sur le forum</a>.` : ''}</p>
-      </div>`).join('\n')}
-    </div>
-  </section>`;
-
-  const conventions = !(e.conventions || []).length ? '' : `  <section class="section">
-    <h2>${echapper(e.conventionsTitre || 'Ce qui tient les projets ensemble')}</h2>
-    <p>${echapper(e.conventionsTexte || '')}</p>
-    <div class="paves">
-${e.conventions.map((c) => `      <div class="pave"><h3>${echapper(c.nom)}</h3><p>${echapper(c.texte)}</p></div>`).join('\n')}
-    </div>
-  </section>`;
-
-  // Une page qui ne parle que de soi laisse croire qu'elle est seule. Cette
-  // section cite ce sur quoi le depot s'appuie et ce qui l'entoure — d'autres
-  // equipes, et les briques libres dont les vues sont faites. `forum` renvoie
-  // vers le fil ou l'equipe presente son travail elle-meme, ce qui vaut mieux
-  // que de le presenter a sa place.
-  const ecosysteme = !(e.ecosysteme || []).length ? '' : `  <section class="section">
-    <h2>${echapper(e.ecosystemeTitre || 'Autour')}</h2>
-    ${e.ecosystemeTexte ? `<p>${echapper(e.ecosystemeTexte)}</p>` : ''}
-    <div class="liens">
-${e.ecosysteme.map((x) => `      <span><a href="${echapper(x.url)}">${echapper(x.nom)}</a> — ${echapper(x.texte)}${
-  x.forum ? ` <a href="${echapper(x.forum)}">Leur fil sur le forum</a>.` : ''}</span>`).join('\n')}
-    </div>
-  </section>`;
-
-  return page({
-    titre,
-    description: metaDescription,
-    meta: verification() + (base ? entete({ url: base, titre, description: metaDescription, image: fs.existsSync(path.join(PUBLIE, 'og.png')) ? 'og.png' : '' }) : ''),
-    ld: base ? donneesStructurees({
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: titre,
-      description: metaDescription,
-      url: base,
-      inLanguage: 'fr',
-      hasPart: projets.map((pr) => ({
-        '@type': 'SoftwareApplication',
-        name: pr.presentation.nom || pr.widgets[0].name,
-        url: `${base}w/${pr.id}/`,
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web',
-      })),
-    }) : '',
-    corps: `<main>
-  <div class="manifeste">
-    <h1>${echapper(titre)}</h1>
-    <p class="chapeau">${echapper(description)}</p>
-${actions}
-  </div>
-
-${surGrist}
-  <section class="section" id="widgets">
-    <h2>${echapper(e.widgetsTitre || 'Les widgets')}</h2>
-    ${e.widgetsTexte ? `<p>${echapper(e.widgetsTexte)}</p>` : ''}
-    <div class="grille">
-${projets.map((p) => carteProjet(p, p.presentation, maintenant)).join('\n')}
-    </div>
-  </section>
-
-${[demarrer, principes, declinaisons, chaine, fabrique, conventions, ecosysteme].filter(Boolean).join('\n')}
-</main>
-<footer class="pied">
-  <p>Sur une instance auto-hébergée, la variable <code>GRIST_WIDGET_LIST_URL</code> pointée vers
-     <a href="manifest.json">manifest.json</a> fait apparaître ces widgets dans la galerie de Grist.
-     Le code est sur <a href="https://github.com/nic01asFr/Widgets-Grist">GitHub</a>, sous licence MIT.</p>
-  ${e.statut ? `<p>${echapper(e.statut)}</p>` : ''}
-</footer>`,
-    css: CSS_ACCUEIL,
-  });
+function accueil() {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'vitrine.json'), 'utf8')).fr; } catch (_) { return {}; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -978,7 +712,7 @@ const CSS_PARCOURS = `
 .comparaison tbody th { color: var(--plume); } .comparaison td:last-child { color: var(--encre); font-weight: 500; }
 .preuves ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .preuves li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1rem 1.1rem; }
-.preuves b { display: block; font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
+.preuves b { display: block; font-family: var(--ff-titre); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
 .preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .875rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
 .chap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.4rem; align-items: start; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
 .chap.haut { display: block; } .chap.inverse .dit { order: 2; } .chap > .detail, .chap > .pleine { grid-column: 1 / -1; }
@@ -1021,7 +755,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
 .diapo.tel { grid-template-columns: 14rem 1fr; }
 .diapo figure { margin: 0; } .diapo img { border: 1px solid var(--filet); border-radius: 10px; width: 100%; height: auto; display: block; } .diapo.tel img { width: auto; max-height: 30rem; margin: 0 auto; }
 .diapo figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
-.diapo h4 { font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
+.diapo h4 { font-family: var(--ff-titre); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
 .etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .875rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
 .prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--kit-ombre); }
 .prec { left: -1.2rem; } .suiv { right: -1.2rem; } .prec:hover:not(:disabled), .suiv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .prec:disabled, .suiv:disabled { opacity: 0; pointer-events: none; }
@@ -1187,7 +921,7 @@ function rendreAnnexe(p, annexe, base = '') {
     ld: ag && url ? donneesStructurees({ '@context': 'https://schema.org', '@type': 'WebPage', name: titre, description, url, about: { '@type': 'SoftwareApplication', name: nom, applicationCategory: 'BusinessApplication', softwareVersion: ag.fiche.version } }) : '',
     css: CSS_PROJET + CSS_PRODUIT + CSS_PARCOURS,
     corps: `<main>
-  <a class="retour" href="../">← ${echapper(nom)}</a>
+  <a class="retour" href="../">Retour à ${echapper(nom)}</a>
   <p class="eyebrow">${echapper(nom)}</p>
   <h1>${echapper(annexe.titre)}</h1>
   ${annexe.chapeau ? `<p class="chapeau">${enLigne(annexe.chapeau)}</p>` : ''}
@@ -1330,7 +1064,7 @@ function annexeAgents({ fiche, commandes }) {
 const CSS_PRODUIT = `
 .chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   padding: 1.6rem 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
-.chiffres b { display: block; font-family: var(--display-f, inherit); font-size: 2rem;
+.chiffres b { display: block; font-family: var(--ff-titre); font-size: 2rem;
   line-height: 1; color: var(--accent); font-weight: 500; }
 .chiffres span { font-size: .88rem; color: var(--plume); }
 .contexte { display: grid; gap: 1.4rem; margin-bottom: 2.8rem;
@@ -1438,15 +1172,16 @@ const CSS_PROJET = `
 .bouton.creux:hover { border-color: var(--accent); }
 section { margin: 0 0 3rem; }
 .liste { display: flex; flex-direction: column; gap: .6rem; }
-.vue { display: flex; gap: 1rem; align-items: baseline; padding: .9rem 1.1rem;
-  background: var(--surface); border: 1px solid var(--filet); border-radius: 10px; }
+.vue { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; padding: .9rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-moyen); }
 .vue b { font-weight: 600; min-width: 8.5rem; }
-.vue span { color: var(--plume); font-size: .9rem; flex: 1; }
-.vue a { font-size: .875rem; color: var(--accent); text-decoration: none;
+.vue span { color: var(--plume); font-size: .9rem; flex: 1 1 12rem; }
+.vue a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--accent);
   white-space: nowrap; }
 /* Une version precedente reste atteignable — son adresse vit dans des
    documents — mais elle ne se presente plus comme le chemin a prendre. */
-.vue.passee { opacity: .62; }
+.vue.passee { background: none; border-style: dashed; }
+.vue.passee b { color: var(--plume); }
 .vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
   color: var(--plume); }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
@@ -1776,7 +1511,6 @@ function rendreProjet(p, maintenant, base = '') {
       + ((parcours || (produit.contextes || []).some((c) => c.carrousel)) ? CSS_PARCOURS : '')
       + ((produit.contextes || []).some((c) => c.carrousel) ? CSS_CONTEXTE_CARROUSEL : ''),
     corps: `<main>
-  <a class="retour" href="../../">← Tous les widgets</a>
   <p class="eyebrow">${echapper((parcours && parcours.eyebrow) || 'Widget Grist')}</p>
   <h1>${echapper(nom)}</h1>
   <p class="chapeau">${echapper(v.pitch || principal.description || '')}</p>
@@ -1818,6 +1552,7 @@ ${parcours && (parcours.statut || []).length ? `  <p class="statut">${parcours.s
 function rendreSitemap(projets, base) {
   const pages = [
     { url: base, maj: '' },
+    { url: `${base}en/`, maj: '' },
     ...projets.flatMap((p) => [
       { url: `${base}w/${p.id}/`, maj: majProjet(p) },
       ...annexesDe(p).map((a) => ({ url: `${base}w/${p.id}/${a.id}/`, maj: majProjet(p) })),
@@ -1851,7 +1586,7 @@ function generer(maintenant = Date.now()) {
   for (const p of projets) { p.presentation = presentation(p); p.agents = agentsDe(p); }
 
   const base = baseDe(widgets);
-  const faits = [ecrire(path.join(PUBLIE, 'index.html'), rendreAccueil(projets, maintenant, base))];
+  const faits = [];
   for (const p of projets) {
     faits.push(ecrire(path.join(PUBLIE, 'w', p.id, 'index.html'), rendreProjet(p, maintenant, base)));
     for (const a of annexesDe(p)) faits.push(ecrire(path.join(PUBLIE, 'w', p.id, a.id, 'index.html'), rendreAnnexe(p, a, base)));
@@ -1863,8 +1598,8 @@ function generer(maintenant = Date.now()) {
 
 /** llms.txt de l'accueil : ce que contient le dépôt, pour un agent, avec un lien par widget. */
 function rendreLlms(projets, base) {
-  const e = editorial();
-  const l = [`# ${e.titre || 'Widgets Grist'}`, '', `> ${e.description || e.chapeau || ''}`, '',
+  const e = accueil();
+  const l = [`# ${e.h1 || 'Widgets Grist'}`, '', `> ${e.description || ''}`, '',
     `- Dépôt : https://github.com/nic01asFr/Widgets-Grist`, `- Catalogue Grist (manifest) : ${base}manifest.json`, `- Hub : https://nic01asfr.github.io/`, '', '## Widgets', ''];
   for (const p of projets) {
     const nom = p.presentation.nom || p.widgets[0].name;
@@ -1883,4 +1618,4 @@ if (require.main === module) {
   if (sans.length) console.log(`\nSans vitrine.json (presentation minimale) : ${sans.join(', ')}`);
 }
 
-module.exports = { agentsDe, annexeAgents, projetDe, grouper, depuis, majProjet, estRecent, generer, rendreAccueil, rendreProjet, rendreAnnexe, annexesDe, rendreSitemap, baseDe, sectionDemo, dimensionsImage };
+module.exports = { agentsDe, annexeAgents, projetDe, grouper, depuis, majProjet, estRecent, generer, rendreProjet, rendreAnnexe, annexesDe, rendreSitemap, baseDe, sectionDemo, dimensionsImage };

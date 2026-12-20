@@ -1,0 +1,94 @@
+# Widgets-Grist
+
+> Open-source Grist widgets that turn a document into a working tool: map, schedule, form, workload, and the chain that builds them.
+
+A collaborative spreadsheet already holds the data, the permissions and the history. This repository adds what it takes to make it a working tool: views that read the tables instead of copying them (map, schedule, form, workload) and the chain that builds them.
+
+- Source code: https://github.com/nic01asFr/Widgets-Grist
+- Licence: MIT
+- Page: https://nic01asfr.github.io/Widgets-Grist/en/
+
+## Views on the tables, not copies
+
+- The data does not move : A widget is a view, not an export. It reads the table with its formulas and links; when the table changes, the view has already changed. Nothing to re-export, nothing to resynchronise.
+- Permissions are the document’s : No access system on top of Grist’s. Share a document and the views follow: a reader views, and does not edit.
+- On its own instance, not with a third party : These widgets are static files served from GitHub Pages, and they work on any Grist instance, self-hosted ones included. No third-party service sits between people and their data.
+- No build dependency : Standalone HTML, CSS and JavaScript. No build chain to maintain, no package to update so that a widget still opens in three years.
+
+## The widgets
+
+Five published widgets, each with its own page: what it shows, the address to paste into Grist and the access level it asks for.
+
+- Atlas : Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance. (page in French)
+- TaskFlow : A project management suite that works on the document’s own tables: the same tasks as a board, a schedule, a calendar, a workload per person. The view changes, not the data. (page in French)
+- Form Builder : Form answers land in the document’s columns as they are sent. Designing, publishing and reviewing happen in the same document, and the summary reads answers with the definition that produced them. (page in French)
+- qgis2grist : A QGIS project becomes a Grist document: layers, attributes and symbology are imported, and the table schema is inferred from the data. Version 2 shows the map with the Atlas component and writes a Scene Manifest that Atlas can read. (page in French)
+- Artefactory : A workshop to write custom widgets without leaving Grist: compose, preview, save. The artefact lives in the document. (page in French)
+
+## What holds the projects together
+
+These widgets share no code; they share contracts. A document can therefore move from one tool to another without conversion, and a project can evolve without breaking the others.
+
+- Scene Manifest : The map scene contract: qgis2grist writes it on import, Atlas reads it to draw the map (layers, declarative symbology, controls). Neither needs to know the other, only the contract.
+- A widget owns its tables : Each one creates the tables it needs, prefixed with its name, and only when it needs them. A document where the workload view is never opened does not carry its tables.
+- Permissions are never reinvented : No widget keeps its own access list. All apply the document’s, and check with an actual write rather than trusting what the host announces.
+
+## One widget, three uses
+
+A widget is not tied to its document. The same address is used to design, to share and to collect data in the field; what changes is what the environment allows.
+
+## One chain, not scattered tools
+
+- QGIS : A mapping project, its layers and its symbology.
+- qgis2grist : The import: layers become tables, and the schema is inferred from the data.
+- Grist : The data lives with its formulas, links and permissions.
+- Atlas : The view: map, terrain, symbology, a replayable story.
+- Field : The app collects on site and writes to the same tables.
+
+## Equipping agents rather than replacing them
+
+Building a business application means fetching the data, shaping it, writing a widget and deploying it. Rather than automating these steps one by one, an assistant gets the tools to do them, through the MCP protocol, which exposes software as a set of actions a model can call. The assistant then works in the team’s tools, with its permissions, on its data.
+
+- GristCoder : Building inside the document. An MCP server that connects an assistant to a Grist document, with an editing and preview widget. What it produces (HTML, React) is saved in the document itself: no external hosting, and the artefact follows the document that carries it.
+- mcp-server-grist : The API, without an interface. The MCP server for the Grist API, with a plain API key and on any instance, including those where Grist’s official MCP server is not enabled: read and query tables, write to them, create a full schema with its relations.
+- [GristCoder on the forum](https://forum.grist.libre.sh/t/beta-gristcodermcp/3435)
+- [mcp-server-grist on the forum](https://forum.grist.libre.sh/t/acceder-aux-donnees-grist-via-llm-mcp-server/1211)
+
+## This repository is not alone
+
+The widgets gathered here cover the business view: map, schedule, form, workload. Other teams cover other needs, and their widgets install exactly the same way: one ecosystem, not a competing offer. Then come the open-source building blocks these views are made of; without them, none of this would display.
+
+- Widgets Grist.gouv — Données & Territoires : codeInsee, codeSiren, geocode, omFiller: enriching and cleaning French administrative data (INSEE and SIREN codes, address geocoding, mission order filling).
+- grist-widgets (cezionlyone) : Gristcity, Gristverse, Gristkanban, Gristplan, Gristboard, Gristprint, WuitDocumentation, WuitFusion: widgets configured entirely from the widget, with no code to touch, in an international and a French DSFR edition.
+- grist-widget : The official Grist Labs repository, and the model this repository’s structure follows.
+- MapLibre GL JS : Atlas’s map rendering engine, open source and community-run.
+- OpenStreetMap and OpenFreeMap : The basemap and its tiles: Atlas displays and credits them, it does not replace them.
+- three.js : Volumes, 3D models and cast shadows.
+- [The Grist.gouv thread on the forum](https://forum.grist.libre.sh/t/les-widgets-proposes-par-lequipe-grist-gouv-donnees-territoires/1144)
+- [The cezionlyone thread on the forum](https://forum.grist.libre.sh/t/widget-gristkanban-des-kanbans-pour-tous-sans-toucher-a-vos-tables/4562)
+
+## Get started
+
+A widget is added to a document as one more view, with nothing to install on the instance.
+
+- Copy the address : Each widget page gives its address at the bottom: that is what Grist loads.
+- Add a custom view : In the document: “Add New”, then “Add Widget to Page”, widget type “Custom”. In the right panel, “Enter Custom URL” and paste the address.
+- Pick the table and the access : Choose the table the view reads, then accept the requested access level (“Full document access” for a widget that writes).
+
+## Good to know
+
+- A widget only has the permissions granted in Grist: the document’s rules always apply.
+- The browser loads the widget from GitHub Pages. A network that blocks that address requires hosting a copy of the code, open source under the MIT licence.
+- On a self-hosted instance, GRIST_WIDGET_LIST_URL pointed at manifest.json lists these widgets in Grist’s gallery.
+
+## Grist in brief
+
+Grist is a collaborative relational spreadsheet, open source and self-hostable: linked tables, Python formulas, fine-grained access rules, and an API that views can plug into. That last point makes this repository possible: a custom widget is a web page to which the document opens its data.
+
+For French public administrations, two public instances already exist, run by government operators: nothing to host to get started, and the data stays in the country. That is the setting these widgets are designed for: sovereign, open source, with no third-party service in between.
+
+- getgrist.com : The product, its documentation and its hosted offer.
+- grist-core : The source code, under the Apache 2.0 licence.
+- grist.numerique.gouv.fr : The instance of La Suite numérique (DINUM), for public servants.
+- grist.incubateur.anct.gouv.fr : The instance of the territories incubator (ANCT).
+- forum.grist.libre.sh : The French-speaking forum, where these widgets are announced, discussed and fixed.

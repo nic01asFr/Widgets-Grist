@@ -1,327 +1,110 @@
 <!doctype html>
-<html lang="fr" data-pack="maison">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Des documents Grist qui deviennent des applications métier, sur mesure</title>
-<meta name="description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.">
-<meta name="google-site-verification" content="zspv6UWxi2UyQizRDorcDA7MoDakCZgcaJcLK6P37iQ">
-<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Widgets Grist">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/">
-<meta property="og:title" content="Des documents Grist qui deviennent des applications métier, sur mesure">
-<meta property="og:description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.">
-<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Des documents Grist qui deviennent des applications métier, sur mesure">
-<meta name="twitter:description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Des documents Grist qui deviennent des applications métier, sur mesure","description":"Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.","url":"https://nic01asfr.github.io/Widgets-Grist/","inLanguage":"fr","hasPart":[{"@type":"SoftwareApplication","name":"Artefactory","url":"https://nic01asfr.github.io/Widgets-Grist/w/artefactory/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"Atlas","url":"https://nic01asfr.github.io/Widgets-Grist/w/atlas/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"Form Builder","url":"https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"qgis2grist","url":"https://nic01asfr.github.io/Widgets-Grist/w/qgis2grist/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"TaskFlow","url":"https://nic01asfr.github.io/Widgets-Grist/w/taskflow/","applicationCategory":"BusinessApplication","operatingSystem":"Web"}]}</script>
-<link rel="preload" href="./maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./maison/maison.css">
-<link rel="stylesheet" href="./maison/hote.css">
-<style>
-:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
-  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
-  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--papier); color: var(--encre);
-  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
-  -webkit-font-smoothing: antialiased; }
-a { color: inherit; text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
-main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
-  line-height: 1.15; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
-h2 { font-size: 1.5rem; margin-bottom: 1rem; }
-p { margin: 0 0 1rem; color: var(--plume); }
-.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--plume); margin-bottom: 1.4rem; }
-.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
-  border: 1px solid var(--filet); color: var(--plume); }
-.faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
-  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
-.faits b { color: var(--encre); font-weight: 600; }
-.vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
-.pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
-  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
-code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
-  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
-  padding: .1rem .35rem; }
-
-body { line-height: 1.6; }
-.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0 0; }
-.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
-  font-size: 1rem; font-weight: 600; text-decoration: none;
-  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
-.bouton:hover { text-decoration: none; }
-.bouton.creux { background: none; color: var(--encre); border-color: var(--kit-bord-champ); font-weight: 500; }
-.bouton.creux:hover { border-color: var(--accent); }
-.etapes-demarrer { list-style: none; counter-reset: e; padding: 0; margin: 1.2rem 0 0;
-  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-.etapes-demarrer li { counter-increment: e; background: var(--surface); border: 1px solid var(--filet);
-  border-radius: var(--rayon-moyen); padding: 1rem 1.1rem; }
-.etapes-demarrer li h3::before { content: counter(e) ". "; color: var(--accent); }
-.etapes-demarrer li p { margin: .4rem 0 0; }
-.savoir-titre { margin: 1.6rem 0 .4rem; }
-.savoir { margin: 0; padding-left: 1.2rem; color: var(--plume); }
-.savoir li { margin: .3rem 0; }
-h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
-h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.25; }
-h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
-h3 { font-size: 1rem; margin: 0 0 .3rem; }
-main { max-width: 62rem; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-.manifeste { max-width: 46rem; }
-.manifeste .chapeau { font-size: 1.08rem; color: var(--plume); margin-top: 1rem; }
-.section { padding-top: 2.6rem; margin-top: 2.6rem; border-top: 1px solid var(--filet); }
-.section > p { max-width: 46rem; }
-.soustitre { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--plume); font-weight: 600; margin-bottom: .8rem; }
-
-/* Les cartes : la densite d'une liste de depots, sans son habillage. */
-.grille { display: grid; gap: 1rem; margin-top: 1.4rem;
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
-.carte { display: flex; flex-direction: column; text-decoration: none;
-  background: var(--papier); border: 1px solid var(--filet); border-radius: 6px;
-  overflow: hidden; transition: border-color .12s; }
-.carte:hover { border-color: var(--accent); text-decoration: none; }
-/* La non-croissance n est pas decorative : dans une carte en colonne, un enfant
-   s etire pour remplir la hauteur et le rapport annonce est ignore — la
-   vignette devenait un panneau vertical. */
-.vignette { display: block; flex: none; width: 100%; height: auto;
-  aspect-ratio: 1200 / 630; object-fit: cover; object-position: top center;
-  background: var(--surface); border-bottom: 1px solid var(--filet); }
-.carte .dedans { padding: .95rem 1.05rem 1.05rem; display: flex; flex-direction: column;
-  flex: 1; }
-.carte h2 { color: var(--accent); font-size: 1.05rem; }
-.carte p { font-size: .88rem; color: var(--plume); margin: .35rem 0 .8rem; flex: 1; }
-.carte .bas { display: flex; align-items: center; gap: 1rem; font-size: .875rem;
-  color: var(--plume); }
-.pastille { display: inline-flex; align-items: center; gap: .35rem; }
-.pastille::before { content: ''; width: .62rem; height: .62rem; border-radius: 50%;
-  background: var(--teinte, var(--accent)); }
-.tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
-.tag { font-size: .875rem; padding: .1rem .55rem; border-radius: 999px;
-  border: 1px solid var(--filet); color: var(--plume); }
-
-/* Principes et outils : deux colonnes de texte, rien de plus. */
-.paves { display: grid; gap: 1.6rem 2rem; margin-top: 1.4rem;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-.pave p { font-size: .92rem; color: var(--plume); margin: 0; }
-.pave .role { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--plume); margin-bottom: .15rem; }
-
-/* Les declinaisons : un tableau, parce que ce sont trois fois les memes champs. */
-.decl { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: .92rem; }
-.decl th { text-align: left; font-size: .875rem; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--plume); font-weight: 600;
-  padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--filet); }
-.decl td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--filet);
-  vertical-align: top; color: var(--plume); }
-.decl td:first-child { color: var(--encre); font-weight: 600; white-space: nowrap; }
-.decl td:last-child { font-size: .875rem; }
-
-/* La chaine : l'ordre porte l'information, donc on le montre. */
-.chaine { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch;
-  margin-top: 1.3rem; }
-.maillon { flex: 1 1 9rem; background: var(--surface); border: 1px solid var(--filet);
-  border-radius: 6px; padding: .8rem .9rem; }
-.maillon b { display: block; font-size: .9rem; margin-bottom: .2rem; }
-.maillon span { font-size: .875rem; color: var(--plume); line-height: 1.45; }
-
-.liens { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem;
-  font-size: .9rem; }
-.liens span { color: var(--plume); }
-</style>
-</head>
-<body>
-<main>
-  <div class="manifeste">
-    <h1>Des documents Grist qui deviennent des applications métier, sur mesure</h1>
-    <p class="chapeau">Un tableur collaboratif porte déjà les données, les droits et l&#39;historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.</p>
-    <div class="actions">
-      <a class="bouton" href="#demarrer">Ajouter un widget à Grist</a>
-      <a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist">Code source</a>
-    </div>
-  </div>
-
-  <section class="section">
-    <h2>Grist, en deux mots</h2>
-    <p>Grist est un tableur relationnel collaboratif, libre et auto-hébergeable : des tables liées entre elles, des formules en Python, des règles d’accès fines, et une API sur laquelle des vues peuvent se greffer. C’est ce dernier point qui rend ce dépôt possible — un widget personnalisé est une page web à qui le document ouvre ses données.</p>
-    <p>Pour les administrations françaises, deux instances publiques existent déjà, gérées par des opérateurs de l’État : rien à héberger pour commencer, et les données restent sur le territoire. C’est le cadre dans lequel ces widgets sont pensés — souverain, libre, sans service tiers intercalé.</p>
-    <div class="liens">
-      <span><a href="https://www.getgrist.com">getgrist.com</a> — le produit, sa documentation et son offre hébergée</span>
-      <span><a href="https://github.com/gristlabs/grist-core">grist-core</a> — le code source, sous licence Apache 2.0</span>
-      <span><a href="https://grist.numerique.gouv.fr">grist.numerique.gouv.fr</a> — l’instance de La Suite numérique (DINUM), pour les agents publics</span>
-      <span><a href="https://grist.incubateur.anct.gouv.fr">grist.incubateur.anct.gouv.fr</a> — l’instance de l’incubateur des territoires (ANCT)</span>
-      <span><a href="https://forum.grist.libre.sh">forum.grist.libre.sh</a> — le forum francophone — c’est là que ces widgets sont annoncés, discutés et corrigés</span>
-    </div>
-  </section>
-  <section class="section" id="widgets">
-    <h2>Les widgets</h2>
-    <p>Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande.</p>
-    <div class="grille">
-      <a class="carte" href="w/artefactory/">
-        <img class="vignette" src="w/artefactory/apercu.png" alt="" loading="lazy" width="1200" height="630">
-        <div class="dedans">
-          <h2>Artefactory</h2>
-          <p>Un atelier pour écrire ses propres widgets sans quitter Grist : on compose, on prévisualise, on enregistre — l&#39;artefact vit dans le document.</p>
-          <div class="tags"><span class="tag">Atelier</span><span class="tag">No-code</span><span class="tag">Composition</span></div>
-          <div class="bas">
-            <span class="pastille" style="--teinte:#3B82F6">1 widget</span>
-            <span>il y a 14 j</span>
-          </div>
-        </div>
-      </a>
-      <a class="carte" href="w/atlas/">
-        <img class="vignette" src="w/atlas/apercu.jpg" alt="" loading="lazy" width="1200" height="630">
-        <div class="dedans">
-          <h2>Atlas</h2>
-          <p>Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.</p>
-          <div class="tags"><span class="tag">Cartographie</span><span class="tag">Édition</span><span class="tag">3D</span></div>
-          <div class="bas">
-            <span class="pastille" style="--teinte:#3E5DE7">1 widget</span>
-            <span>il y a 3 j</span>
-          </div>
-        </div>
-      </a>
-      <a class="carte" href="w/grist_forms/">
-        <img class="vignette" src="w/grist_forms/apercu.jpeg" alt="" loading="lazy" width="1200" height="630">
-        <div class="dedans">
-          <h2>Form Builder</h2>
-          <p>Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.</p>
-          <div class="tags"><span class="tag">Formulaires</span><span class="tag">Collecte</span><span class="tag">Enquête</span></div>
-          <div class="bas">
-            <span class="pastille" style="--teinte:#000091">1 widget</span>
-            <span>il y a 14 j</span>
-          </div>
-        </div>
-      </a>
-      <a class="carte" href="w/qgis2grist/">
-        <img class="vignette" src="w/qgis2grist/apercu.png" alt="" loading="lazy" width="1200" height="630">
-        <div class="dedans">
-          <h2>qgis2grist</h2>
-          <p>Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée. La v2 affiche la carte avec le composant d&#39;Atlas (MapLibre en repli), reprend le thème du document Grist et produit un Scene Manifest — ce qu&#39;Atlas sait relire.</p>
-          <div class="tags"><span class="tag">Import</span><span class="tag">QGIS</span><span class="tag">Géomatique</span></div>
-          <div class="bas">
-            <span class="pastille" style="--teinte:#3E5DE7">2 widgets</span>
-            <span>il y a 14 j</span>
-          </div>
-        </div>
-      </a>
-      <a class="carte" href="w/taskflow/">
-        <img class="vignette" src="w/taskflow/apercu.png" alt="" loading="lazy" width="1200" height="630">
-        <div class="dedans">
-          <h2>TaskFlow</h2>
-          <p>Une suite de gestion de projet qui travaille sur les tables du document : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. La vue change, pas les données.</p>
-          <div class="tags"><span class="tag">Gestion de projet</span><span class="tag">Planification</span><span class="tag">Temps</span></div>
-          <div class="bas">
-            <span class="pastille" style="--teinte:#3E5DE7">8 widgets</span>
-            <span>il y a 14 j</span>
-          </div>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <section class="section" id="demarrer">
-    <h2>Démarrer</h2>
-    <p>Un widget s’ajoute à un document comme une vue de plus, sans rien installer sur l’instance.</p>
-    <ol class="etapes-demarrer">
-      <li><h3>Copier l’adresse</h3><p>Chaque page de widget donne son adresse, en bas de page : c’est elle que Grist charge.</p></li>
-      <li><h3>Ajouter une vue personnalisée</h3><p>Dans le document : « Nouveau », puis « Ajouter une vue à la page », vue « Personnalisée ». Dans le panneau de droite, « Entrer une URL personnalisée » et coller l’adresse.</p></li>
-      <li><h3>Choisir la table et l’accès</h3><p>Choisir la table que la vue lit, puis accepter le niveau d’accès demandé (« Accès complet au document » pour un widget qui écrit).</p></li>
-    </ol>
-    <h3 class="savoir-titre">À savoir</h3>
-    <ul class="savoir">
-      <li>Un widget n’a que les droits accordés dans Grist : ceux du document s’appliquent toujours.</li>
-      <li>Le navigateur charge le widget depuis GitHub Pages. Un réseau qui bloque cette adresse demande d’héberger soi-même une copie du code, libre sous licence MIT.</li>
-      <li>Sur une instance auto-hébergée, <code>GRIST_WIDGET_LIST_URL</code> pointée vers <code>manifest.json</code> fait apparaître ces widgets dans la galerie de Grist.</li>
-    </ul>
-  </section>
-  <section class="section">
-    <p class="soustitre">Ce qui les rend différents</p>
-    <div class="paves">
-      <div class="pave"><h3>La donnée ne bouge pas</h3><p>Un widget est une vue, pas un export. Il lit la table avec ses formules et ses liens ; quand elle change, la vue a déjà changé. Rien à réexporter, rien à resynchroniser.</p></div>
-      <div class="pave"><h3>Les droits sont ceux du document</h3><p>Aucun système d&#39;accès en plus de celui de Grist. On partage un document, les vues suivent : un lecteur consulte, il ne modifie pas.</p></div>
-      <div class="pave"><h3>Sur son instance, pas chez un tiers</h3><p>Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n&#39;importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s&#39;intercale entre les personnes et leurs données.</p></div>
-      <div class="pave"><h3>Sans dépendance de build</h3><p>HTML, CSS et JavaScript autonomes. Pas de chaîne de compilation à maintenir, pas de paquet à mettre à jour pour qu&#39;un widget continue de s&#39;ouvrir dans trois ans.</p></div>
-    </div>
-  </section>
-  <section class="section">
-    <h2>Le même widget, trois usages</h2>
-    <p>Un widget n&#39;est pas prisonnier de son document. La même adresse sert à concevoir, à diffuser et à relever sur le terrain — ce qui change, c&#39;est ce que l&#39;environnement permet.</p>
-    <table class="decl">
-      <thead><tr><th>Où</th><th>Ce qu'on y fait</th><th>Accès</th></tr></thead>
-      <tbody>
-        <tr><td>Dans un document Grist</td><td>Le cas courant : le widget est une vue du document, à côté des tables. On construit, on modifie, on écrit dans les mêmes tables.</td><td>Lecture et écriture, selon les droits de la personne</td></tr>
-        <tr><td>Dans un navigateur</td><td>La même adresse ouverte seule. On charge un fichier, on importe depuis OpenStreetMap, on consulte une scène partagée. Rien à installer pour regarder.</td><td>Ce que le document autorise en lecture</td></tr>
-        <tr><td>Sur le terrain</td><td>Empaqueté en application Android, le widget ouvre les scènes d&#39;un compte sans passer par un document — parce qu&#39;un navigateur ne peut pas présenter de clé API à l&#39;instance.</td><td>Compte complet, hors du moteur web</td></tr>
-      </tbody>
-    </table>
-  </section>
-  <section class="section">
-    <h2>Une chaîne, pas des outils épars</h2>
-    <div class="chaine">
-      <div class="maillon"><b>QGIS</b><span>un projet cartographique, ses couches et sa symbologie</span></div>
-      <div class="maillon"><b>qgis2grist</b><span>l&#39;import : les couches deviennent des tables, le schéma est déduit de la donnée</span></div>
-      <div class="maillon"><b>Grist</b><span>la donnée vit avec ses formules, ses liens et ses droits</span></div>
-      <div class="maillon"><b>Atlas</b><span>la vue : carte, relief, symbolisation, récit rejouable</span></div>
-      <div class="maillon"><b>Terrain</b><span>l&#39;application relève sur place, et écrit dans les mêmes tables</span></div>
-    </div>
-  </section>
-  <section class="section">
-    <h2>Outiller les agents plutôt que les remplacer</h2>
-    <p>Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans les outils de l’équipe, avec ses droits, sur ses données.</p>
-    <div class="paves">
-      <div class="pave">
-        <p class="role">Construire dans le document</p>
-        <h3><a href="https://github.com/nic01asFr/GristCoder">GristCoder</a></h3>
-        <p>Un serveur MCP qui relie un assistant à un document Grist, accompagné d’un widget d’édition et d’aperçu. Ce qui est produit — HTML, React — est enregistré dans le document lui-même : aucun hébergement externe, et l’artefact suit le document qui le porte. <a href="https://forum.grist.libre.sh/t/beta-gristcodermcp/3435">En discuter sur le forum</a>.</p>
-      </div>
-      <div class="pave">
-        <p class="role">Donner l’API, sans interface</p>
-        <h3><a href="https://nic01asfr.github.io/mcp-server-grist/">mcp-server-grist</a></h3>
-        <p>Le serveur MCP de l’API Grist, avec une simple clé API et sur toute instance — y compris celles où le serveur MCP officiel de Grist n’est pas activé : lire et interroger les tables, en écrire, créer un schéma complet avec ses relations. C’est la brique qu’on branche quand l’assistant doit manipuler la donnée sans qu’on ait besoin d’un atelier autour. <a href="https://forum.grist.libre.sh/t/acceder-aux-donnees-grist-via-llm-mcp-server/1211">En discuter sur le forum</a>.</p>
-      </div>
-    </div>
-  </section>
-  <section class="section">
-    <h2>Ce qui tient les projets ensemble</h2>
-    <p>Ces widgets ne partagent pas de code — ils partagent des contrats. Un même document peut donc passer d’un outil à l’autre sans conversion, et un projet peut évoluer sans casser les autres.</p>
-    <div class="paves">
-      <div class="pave"><h3>Scene Manifest</h3><p>Le contrat de scène cartographique : qgis2grist l’écrit à l’import, Atlas le lit pour dresser la carte — couches, symbolisation déclarative, contrôles. Ni l’un ni l’autre n’a besoin de connaître l’autre, seulement le contrat.</p></div>
-      <div class="pave"><h3>Les tables d’un widget lui appartiennent</h3><p>Chacun crée les tables dont il a besoin, préfixées à son nom, et seulement s’il en a besoin. Un document où l’on n’ouvre pas le plan de charge n’en porte pas les tables.</p></div>
-      <div class="pave"><h3>Les droits ne sont jamais réinventés</h3><p>Aucun widget ne tient sa propre liste d’accès. Tous appliquent ceux du document, et vérifient par une écriture réelle plutôt que de croire ce que l’hôte annonce.</p></div>
-    </div>
-  </section>
-  <section class="section">
-    <h2>Ce dépôt n’est pas seul</h2>
-    <p>Les widgets rassemblés ici couvrent la vue métier — carte, planning, formulaire, plan de charge. D’autres équipes en couvrent d’autres, et leurs widgets s’installent exactement de la même façon : c’est le même écosystème, pas une offre concurrente. Viennent ensuite les briques libres dont ces vues sont faites — sans elles, rien de tout cela ne s’afficherait.</p>
-    <div class="liens">
-      <span><a href="https://github.com/betagouv/grist-custom-widgets-fr-admin">Widgets Grist.gouv — Données &amp; Territoires</a> — codeInsee, codeSiren, geocode, omFiller : enrichir et nettoyer des données d’administration française — codes INSEE et SIREN, géocodage d’adresses, remplissage d’ordres de mission <a href="https://forum.grist.libre.sh/t/les-widgets-proposes-par-lequipe-grist-gouv-donnees-territoires/1144">Leur fil sur le forum</a>.</span>
-      <span><a href="https://github.com/cezionlyone/grist-widgets">grist-widgets (cezionlyone)</a> — Gristcity, Gristverse, Gristkanban, Gristplan, Gristboard, Gristprint, WuitDocumentation, WuitFusion : des widgets qui se règlent entièrement depuis le widget, sans code à toucher — une table en ville 3D, le bureau virtuel d’une équipe, des Kanbans, des plannings, des tableaux de bord, des documents à imprimer — en édition internationale et en édition française DSFR <a href="https://forum.grist.libre.sh/t/widget-gristkanban-des-kanbans-pour-tous-sans-toucher-a-vos-tables/4562">Leur fil sur le forum</a>.</span>
-      <span><a href="https://github.com/gristlabs/grist-widget">grist-widget</a> — le dépôt officiel de Grist Labs, et le modèle dont la structure de celui-ci s’inspire</span>
-      <span><a href="https://maplibre.org">MapLibre GL JS</a> — le moteur de rendu cartographique d’Atlas, libre et communautaire</span>
-      <span><a href="https://www.openstreetmap.org">OpenStreetMap et OpenFreeMap</a> — le fond de carte et ses tuiles — Atlas les affiche et les crédite, il ne les remplace pas</span>
-      <span><a href="https://threejs.org">three.js</a> — les volumes, les modèles 3D et les ombres portées</span>
-    </div>
-  </section>
+<html lang="fr" data-pack="maison"><head><meta charset="utf-8"><meta name="google-site-verification" content="zspv6UWxi2UyQizRDorcDA7MoDakCZgcaJcLK6P37iQ"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widgets-Grist — des documents Grist qui deviennent des applications</title><meta name="description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.">
+<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/"><link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/Widgets-Grist/"><link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/Widgets-Grist/en/"><link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/Widgets-Grist/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="nic01asFr"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Widgets-Grist — des documents Grist qui deviennent des applications"><meta property="og:description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer."><meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Widgets-Grist"><meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark"><link rel="alternate" type="text/plain" href="https://nic01asfr.github.io/Widgets-Grist/llms.txt" title="llms.txt">
+<link rel="preload" href="maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="maison/maison.css"><style>
+:root{--v-douce:var(--kit-surface-2);--marque-principale:#3E5DE7;--fs-affiche:40px;--v-page:72rem;--v-lecture:42rem;color-scheme:light dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--kit-fond);color:var(--kit-texte);font-family:var(--ff-texte);font-size:var(--fs-2);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--ff-titre);line-height:1.2;margin:0;text-wrap:balance;color:var(--kit-texte)}
+a{color:var(--kit-accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--trait-focus) solid var(--kit-focus);outline-offset:2px;box-shadow:0 0 0 var(--trait-epais) var(--kit-fond)}
+.v-aller{position:absolute;left:-999px;top:8px;z-index:9;background:var(--kit-action);color:var(--kit-action-texte);padding:0 var(--espace-4);min-height:44px;display:inline-flex;align-items:center;border-radius:var(--rayon-moyen)}.v-aller:focus{left:8px}
+.v-l{max-width:var(--v-page);margin:0 auto;padding:0 var(--espace-5)}
+.v-entete{position:sticky;top:0;z-index:5;background:var(--kit-fond);border-bottom:1px solid var(--kit-bord)}
+.v-entete .v-l{display:flex;align-items:center;gap:var(--espace-3);min-height:64px;flex-wrap:wrap}
+.v-marque{display:inline-flex;align-items:center;gap:var(--espace-2);min-height:44px;font-family:var(--ff-titre);font-weight:700;font-size:var(--fs-3);color:var(--kit-texte);text-decoration:none}
+.v-nom{display:inline-flex;align-items:center;gap:var(--espace-2);padding-left:var(--espace-3);border-left:1px solid var(--kit-bord);font-family:var(--ff-titre);font-weight:700;font-size:var(--fs-3)}
+.v-nom .v-tk{border:0;padding:0;background:none;color:var(--kit-texte-2)}
+.v-menu{display:flex;gap:var(--espace-1);margin-left:auto;flex-wrap:wrap;align-items:center}
+.v-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--espace-3);color:var(--kit-texte-2);text-decoration:none;font-size:var(--fs-1);font-weight:700;border-radius:var(--rayon-moyen)}
+.v-menu a:hover{color:var(--kit-texte);background:var(--v-douce)}
+.v-langue{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--espace-3);border:1px solid var(--kit-bord);border-radius:var(--rayon-moyen);color:var(--kit-texte);text-decoration:none;font-size:var(--fs-1);font-weight:700}.v-langue:hover{border-color:var(--kit-accent)}
+.v-heros{padding:clamp(40px,7vw,88px) 0 var(--espace-6)}
+.v-heros .v-l{display:grid;gap:var(--espace-6);align-items:center}
+.v-heros.v-avec-image .v-l{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.v-sur{font-size:var(--fs-1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--kit-accent);margin:0 0 var(--espace-4)}
+.v-heros h1{font-size:var(--fs-affiche);letter-spacing:-.02em;line-height:1.1;margin:0 0 var(--espace-4)}
+.v-chapo{font-size:var(--fs-3);line-height:1.5;color:var(--kit-texte-2);max-width:var(--v-lecture);margin:0}
+.v-tks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--espace-4)}
+.v-tk{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-1);font-weight:700;line-height:1;padding:5px 10px 5px 8px;border:1px solid var(--kit-bord);border-radius:var(--rayon-pastille);color:var(--kit-texte-2);background:var(--kit-surface)}
+.v-tk svg{flex:none}
+.v-actions{display:flex;flex-wrap:wrap;gap:var(--espace-3);margin:var(--espace-5) 0 0}
+.v-b1,.v-b2{display:inline-flex;align-items:center;gap:var(--espace-2);min-height:44px;padding:0 var(--espace-5);border-radius:var(--rayon-moyen);font-weight:700;text-decoration:none;border:1.5px solid transparent}
+.v-b1{background:var(--kit-action);color:var(--kit-action-texte);border-color:var(--kit-action)}.v-b1:hover{background:var(--kit-action-survol);border-color:var(--kit-action-survol)}
+.v-b2{background:var(--kit-surface);color:var(--kit-texte);border-color:var(--kit-bord-champ)}.v-b2:hover{border-color:var(--kit-accent)}
+.v-image{margin:0}.v-image img,.v-galerie img{display:block;width:100%;height:auto;border:1px solid var(--kit-bord);border-radius:var(--rayon-grand)}
+.v-image img{box-shadow:0 12px 32px var(--kit-ombre);width:auto;max-width:100%;max-height:640px;margin:0 auto}
+.v-image figcaption,.v-galerie figcaption{font-size:var(--fs-1);color:var(--kit-texte-2);margin-top:var(--espace-2)}
+.v-sec{border-top:1px solid var(--kit-bord);padding:var(--espace-6) 0 48px}
+.v-sec h2{font-size:var(--fs-5);letter-spacing:-.01em;margin:0 0 var(--espace-4);max-width:32ch}
+.v-sec h3{font-size:var(--fs-3);margin:0 0 var(--espace-2)}
+.v-sec .v-rub{font-size:var(--fs-1);font-weight:700;color:var(--kit-accent);margin:0 0 var(--espace-2)}
+.v-p{max-width:var(--v-lecture);margin:0 0 var(--espace-3)}
+.v-cartes{display:grid;gap:var(--espace-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-top:var(--espace-5)}
+.v-carte{background:var(--kit-surface);border:1px solid var(--kit-bord);border-radius:var(--rayon-grand);padding:var(--espace-5)}
+.v-carte p{margin:0;color:var(--kit-texte-2)}.v-carte img{display:block;width:100%;height:auto;border-radius:var(--rayon-moyen);border:1px solid var(--kit-bord);margin-bottom:var(--espace-3)}
+.v-points{list-style:none;margin:var(--espace-4) 0 0;padding:0;display:grid;gap:var(--espace-3);max-width:48rem}
+.v-points li{position:relative;padding-left:28px}.v-points li::before{content:"";position:absolute;left:3px;top:.45em;width:13px;height:7px;border-left:2.5px solid var(--kit-accent);border-bottom:2.5px solid var(--kit-accent);transform:rotate(-45deg)}
+.v-points strong{display:block}.v-points span{color:var(--kit-texte-2)}
+.v-etapes{list-style:none;counter-reset:e;margin:var(--espace-4) 0 0;padding:0;display:grid;gap:var(--espace-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.v-etapes li{counter-increment:e;position:relative;background:var(--kit-surface);border:1px solid var(--kit-bord);border-radius:var(--rayon-grand);padding:56px var(--espace-4) var(--espace-4)}
+.v-etapes li::before{content:counter(e);position:absolute;left:var(--espace-4);top:var(--espace-4);width:28px;height:28px;border-radius:var(--rayon-pastille);display:grid;place-items:center;background:var(--kit-action);color:var(--kit-action-texte);font-weight:700;font-size:var(--fs-1)}
+.v-etapes strong{display:block;margin-bottom:var(--espace-1)}.v-etapes span{color:var(--kit-texte-2)}
+.v-chiffres{display:grid;gap:var(--espace-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:var(--espace-4)}
+.v-chiffre{border-left:4px solid var(--kit-accent);padding:var(--espace-2) var(--espace-4)}
+.v-chiffre b{display:block;font-family:var(--ff-titre);font-size:var(--fs-5);line-height:1.1;font-variant-numeric:tabular-nums}.v-chiffre span{color:var(--kit-texte-2);font-size:var(--fs-1)}
+.v-tableau{overflow-x:auto;margin-top:var(--espace-4)}.v-tableau table{border-collapse:collapse;min-width:520px;font-size:var(--fs-1)}
+.v-tableau th,.v-tableau td{text-align:left;vertical-align:top;padding:var(--espace-2) var(--espace-3);border-bottom:1px solid var(--kit-bord)}.v-tableau thead th{background:var(--v-douce)}
+.v-galerie img{width:auto;max-width:100%;max-height:70vh}
+.v-galerie{display:grid;gap:var(--espace-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-top:var(--espace-4)}.v-galerie figure{margin:0}
+.v-code{margin-top:var(--espace-4)}.v-code p{margin:0 0 var(--espace-1);font-weight:700;font-size:var(--fs-1)}
+.v-code pre{margin:0 0 var(--espace-3);background:var(--v-douce);border:1px solid var(--kit-bord);border-radius:var(--rayon-moyen);padding:var(--espace-3) var(--espace-4);overflow-x:auto;font-size:var(--fs-1);line-height:1.5}
+code,pre{font-family:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace}
+.v-faq{margin-top:var(--espace-3);max-width:48rem}.v-faq details{border-bottom:1px solid var(--kit-bord)}
+.v-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--espace-4);min-height:44px;padding:var(--espace-3) 0;font-weight:700}
+.v-faq summary::-webkit-details-marker{display:none}.v-faq summary::after{content:"+";color:var(--kit-accent);font-size:1.3em;line-height:1}.v-faq details[open] summary::after{content:"\2013"}
+.v-faq p{margin:0 0 var(--espace-4);color:var(--kit-texte-2)}
+.v-liens{display:flex;flex-wrap:wrap;gap:var(--espace-3);margin-top:var(--espace-4)}
+.v-journal{list-style:none;margin:var(--espace-3) 0 0;padding:0;max-width:48rem}.v-journal li{display:grid;grid-template-columns:7.5rem 1fr;gap:var(--espace-4);padding:var(--espace-3) 0;border-bottom:1px solid var(--kit-bord)}
+.v-journal time{color:var(--kit-texte-2);font-weight:700;font-size:var(--fs-1);font-variant-numeric:tabular-nums;padding-top:2px}
+.v-demarrer{background:var(--v-douce)}
+.v-savoir .v-points li::before{border:0;width:10px;height:10px;top:.5em;border-radius:var(--rayon-petit);background:var(--kit-attention);transform:none}
+.v-pied{border-top:1px solid var(--kit-bord);background:var(--kit-surface);padding:var(--espace-6) 0 56px;font-size:var(--fs-1);color:var(--kit-texte-2)}
+.v-pied .v-l{display:grid;gap:var(--espace-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.v-pied h2{font-size:var(--fs-2);margin:0 0 var(--espace-2)}.v-pied p{margin:0 0 var(--espace-2)}.v-pied a{color:var(--kit-texte)}
+.v-ext{display:inline-block;vertical-align:-2px;margin-left:2px}
+.v-masque{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){.v-heros.v-avec-image .v-l{grid-template-columns:1fr}}
+@media(max-width:640px){.v-entete .v-l{gap:0 var(--espace-3);padding-top:var(--espace-1)}.v-langue{margin-left:auto}.v-menu{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto}.v-menu a{padding:0 var(--espace-2);white-space:nowrap}.v-nom .v-tk{display:none}.v-l{padding:0 var(--espace-4)}.v-heros h1{font-size:32px}.v-journal li{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:root{--marque-coin:#16B378}:root[data-pack="maison"]:not([data-mode]),:root[data-pack="maison"][data-mode="clair"]{--kit-fond:#FEF9F4;--kit-surface:#FFFFFF;--kit-surface-2:#D8F7E6;--kit-accent-fond:#D8F7E6;--kit-texte:#1C140B;--kit-texte-2:#665C51;--kit-bord:#E1D7CE;--kit-bord-champ:#8C857D;--kit-accent:#047C51;--kit-action:#1DA46F;--kit-action-texte:#0A0F0C;--kit-action-survol:#3AB781;--kit-action-actif:#3AB781;--v-douce:#F6EFE6}@media (prefers-color-scheme: dark){:root[data-pack="maison"]:not([data-mode]){--kit-fond:#130E09;--kit-surface:#1E1812;--kit-surface-2:#03321F;--kit-accent-fond:#03321F;--kit-texte:#F5EDE5;--kit-texte-2:#B7B0A8;--kit-bord:#3E372F;--kit-bord-champ:#777069;--kit-accent:#16B378;--kit-action:#25BA7E;--kit-action-texte:#0A0F0C;--kit-action-survol:#42CE90;--kit-action-actif:#42CE90;--v-douce:#27221C}}:root[data-pack="maison"][data-mode="sombre"]{--kit-fond:#130E09;--kit-surface:#1E1812;--kit-surface-2:#03321F;--kit-accent-fond:#03321F;--kit-texte:#F5EDE5;--kit-texte-2:#B7B0A8;--kit-bord:#3E372F;--kit-bord-champ:#777069;--kit-accent:#16B378;--kit-action:#25BA7E;--kit-action-texte:#0A0F0C;--kit-action-survol:#42CE90;--kit-action-actif:#42CE90;--v-douce:#27221C}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Widgets-Grist","description":"Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.","url":"https://nic01asfr.github.io/Widgets-Grist/","inLanguage":"fr","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","license":"MIT","codeRepository":"https://github.com/nic01asFr/Widgets-Grist","image":"https://nic01asfr.github.io/Widgets-Grist/og.png","isPartOf":{"@type":"WebSite","name":"nic01asFr","url":"https://nic01asfr.github.io/"},"author":{"@type":"Person","name":"Nicolas","url":"https://github.com/nic01asFr"}}]}</script></head>
+<body><a class="v-aller" href="#contenu">Aller au contenu</a>
+<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/" title="Tous les projets de nic01asFr"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><span class="v-nom">Widgets-Grist<span class="v-tk" title="Grist"><svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg><span class="v-masque">Grist</span></span></span>
+<nav class="v-menu" aria-label="Navigation de la page"><a href="#s-promesse-0">Ce que ça change</a><a href="#s-apercu-1">À quoi ça ressemble</a><a href="#s-capacites-4">Ce qu’il permet</a><a href="#s-usages-2">Quand ça compte</a><a href="#s-parcours-3">Le parcours</a></nav><a class="v-langue" href="en/" hreflang="en" lang="en">English</a></div></header>
+<main id="contenu">
+<section class="v-heros v-avec-image"><div class="v-l"><div><p class="v-sur">Widgets libres pour Grist</p><h1>Des documents Grist qui deviennent des applications métier, sur mesure</h1><p class="v-tks"><span class="v-tk" title="Grist"><svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg>Grist</span></p><p class="v-chapo">Un tableur collaboratif porte déjà les données, les droits et l'historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.</p>
+<p class="v-actions"><a class="v-b1" href="#s-demarrer-6">Ajouter un widget à Grist</a><a class="v-b2" href="https://github.com/nic01asFr/Widgets-Grist">Code source<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a></p></div><figure class="v-image"><img src="assets/widgets.webp" alt="Aperçus des cinq widgets : carte 3D d’Atlas, Kanban de TaskFlow, formulaire, import qgis2grist, éditeur d’Artefactory" decoding="async" width="1600" height="1000"></figure></div></section>
+<section class="v-sec v-promesse" id="s-promesse-0" aria-labelledby="s-promesse-0-t"><div class="v-l"><p class="v-rub">Ce que ça change</p><h2 id="s-promesse-0-t">Des vues sur les tables, pas des copies</h2><ul class="v-points"><li><strong>La donnée ne bouge pas</strong><span>Un widget est une vue, pas un export. Il lit la table avec ses formules et ses liens ; quand elle change, la vue a déjà changé. Rien à réexporter, rien à resynchroniser.</span></li><li><strong>Les droits sont ceux du document</strong><span>Aucun système d'accès en plus de celui de Grist. On partage un document, les vues suivent : un lecteur consulte, il ne modifie pas.</span></li><li><strong>Sur son instance, pas chez un tiers</strong><span>Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n'importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s'intercale entre les personnes et leurs données.</span></li><li><strong>Sans dépendance de build</strong><span>HTML, CSS et JavaScript autonomes. Pas de chaîne de compilation à maintenir, pas de paquet à mettre à jour pour qu'un widget continue de s'ouvrir dans trois ans.</span></li></ul></div></section>
+<section class="v-sec v-apercu" id="s-apercu-1" aria-labelledby="s-apercu-1-t"><div class="v-l"><p class="v-rub">À quoi ça ressemble</p><h2 id="s-apercu-1-t">Les widgets</h2><p class="v-p">Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande.</p><div class="v-cartes"><article class="v-carte"><img src="w/atlas/apercu.jpg" alt="Carte 3D d’Atlas sur Toulouse" loading="lazy" decoding="async"><h3><a href="w/atlas/">Atlas</a></h3><p>Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.</p></article><article class="v-carte"><img src="w/taskflow/apercu.png" alt="Tableau Kanban de TaskFlow" loading="lazy" decoding="async"><h3><a href="w/taskflow/">TaskFlow</a></h3><p>Une suite de gestion de projet qui travaille sur les tables du document : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. La vue change, pas les données.</p></article><article class="v-carte"><img src="w/grist_forms/apercu.jpeg" alt="Formulaire publié par Form Builder" loading="lazy" decoding="async"><h3><a href="w/grist_forms/">Form Builder</a></h3><p>Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.</p></article><article class="v-carte"><img src="w/qgis2grist/apercu.png" alt="Écran d’import de qgis2grist" loading="lazy" decoding="async"><h3><a href="w/qgis2grist/">qgis2grist</a></h3><p>Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée. La v2 affiche la carte avec le composant d'Atlas (MapLibre en repli), reprend le thème du document Grist et produit un Scene Manifest — ce qu'Atlas sait relire.</p></article><article class="v-carte"><img src="w/artefactory/apercu.png" alt="Éditeur d’Artefactory" loading="lazy" decoding="async"><h3><a href="w/artefactory/">Artefactory</a></h3><p>Un atelier pour écrire ses propres widgets sans quitter Grist : on compose, on prévisualise, on enregistre — l'artefact vit dans le document.</p></article></div></div></section>
+<section class="v-sec v-capacites" id="s-capacites-4" aria-labelledby="s-capacites-4-t"><div class="v-l"><p class="v-rub">Ce qu’il permet</p><h2 id="s-capacites-4-t">Ce qui tient les projets ensemble</h2><p class="v-p">Ces widgets ne partagent pas de code — ils partagent des contrats. Un même document peut donc passer d’un outil à l’autre sans conversion, et un projet peut évoluer sans casser les autres.</p><div class="v-cartes"><article class="v-carte"><h3>Scene Manifest</h3><p>Le contrat de scène cartographique : qgis2grist l’écrit à l’import, Atlas le lit pour dresser la carte — couches, symbolisation déclarative, contrôles. Ni l’un ni l’autre n’a besoin de connaître l’autre, seulement le contrat.</p></article><article class="v-carte"><h3>Les tables d’un widget lui appartiennent</h3><p>Chacun crée les tables dont il a besoin, préfixées à son nom, et seulement s’il en a besoin. Un document où l’on n’ouvre pas le plan de charge n’en porte pas les tables.</p></article><article class="v-carte"><h3>Les droits ne sont jamais réinventés</h3><p>Aucun widget ne tient sa propre liste d’accès. Tous appliquent ceux du document, et vérifient par une écriture réelle plutôt que de croire ce que l’hôte annonce.</p></article></div></div></section>
+<section class="v-sec v-usages" id="s-usages-2" aria-labelledby="s-usages-2-t"><div class="v-l"><p class="v-rub">Quand ça compte</p><h2 id="s-usages-2-t">Le même widget, trois usages</h2><p class="v-p">Un widget n'est pas prisonnier de son document. La même adresse sert à concevoir, à diffuser et à relever sur le terrain — ce qui change, c'est ce que l'environnement permet.</p><div class="v-tableau"><table><thead><tr><th scope="col">Où</th><th scope="col">Ce qu’on y fait</th><th scope="col">Accès</th></tr></thead><tbody><tr><th scope="row">Dans un document Grist</th><td>Le cas courant : le widget est une vue du document, à côté des tables. On construit, on modifie, on écrit dans les mêmes tables.</td><td>Lecture et écriture, selon les droits de la personne</td></tr><tr><th scope="row">Dans un navigateur</th><td>La même adresse ouverte seule. On charge un fichier, on importe depuis OpenStreetMap, on consulte une scène partagée. Rien à installer pour regarder.</td><td>Ce que le document autorise en lecture</td></tr><tr><th scope="row">Sur le terrain</th><td>Empaqueté en application Android, le widget ouvre les scènes d'un compte sans passer par un document — parce qu'un navigateur ne peut pas présenter de clé API à l'instance.</td><td>Compte complet, hors du moteur web</td></tr></tbody></table></div></div></section>
+<section class="v-sec v-parcours" id="s-parcours-3" aria-labelledby="s-parcours-3-t"><div class="v-l"><p class="v-rub">Le parcours</p><h2 id="s-parcours-3-t">Une chaîne, pas des outils épars</h2><ol class="v-etapes"><li><strong>QGIS</strong><span>Un projet cartographique, ses couches et sa symbologie.</span></li><li><strong>qgis2grist</strong><span>L'import : les couches deviennent des tables, le schéma est déduit de la donnée.</span></li><li><strong>Grist</strong><span>La donnée vit avec ses formules, ses liens et ses droits.</span></li><li><strong>Atlas</strong><span>La vue : carte, relief, symbolisation, récit rejouable.</span></li><li><strong>Terrain</strong><span>L'application relève sur place, et écrit dans les mêmes tables.</span></li></ol></div></section>
+<section class="v-sec v-autres" id="s-autres-5" aria-labelledby="s-autres-5-t"><div class="v-l"><h2 id="s-autres-5-t">Outiller les agents plutôt que les remplacer</h2><p class="v-p">Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans les outils de l’équipe, avec ses droits, sur ses données.</p><div class="v-cartes"><article class="v-carte"><h3><a href="https://github.com/nic01asFr/GristCoder">GristCoder</a></h3><p>Construire dans le document. Un serveur MCP qui relie un assistant à un document Grist, accompagné d’un widget d’édition et d’aperçu. Ce qui est produit — HTML, React — est enregistré dans le document lui-même : aucun hébergement externe, et l’artefact suit le document qui le porte.</p></article><article class="v-carte"><h3><a href="https://nic01asfr.github.io/mcp-server-grist/">mcp-server-grist</a></h3><p>Donner l’API, sans interface. Le serveur MCP de l’API Grist, avec une simple clé API et sur toute instance — y compris celles où le serveur MCP officiel de Grist n’est pas activé : lire et interroger les tables, en écrire, créer un schéma complet avec ses relations. C’est la brique qu’on branche quand l’assistant doit manipuler la donnée sans qu’on ait besoin d’un atelier autour.</p></article></div><p class="v-liens"><a class="v-b1" href="https://forum.grist.libre.sh/t/beta-gristcodermcp/3435">GristCoder sur le forum<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a><a class="v-b2" href="https://forum.grist.libre.sh/t/acceder-aux-donnees-grist-via-llm-mcp-server/1211">mcp-server-grist sur le forum<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a></p></div></section>
+<section class="v-sec v-autres" id="s-autres-9" aria-labelledby="s-autres-9-t"><div class="v-l"><h2 id="s-autres-9-t">Ce dépôt n’est pas seul</h2><p class="v-p">Les widgets rassemblés ici couvrent la vue métier — carte, planning, formulaire, plan de charge. D’autres équipes en couvrent d’autres, et leurs widgets s’installent exactement de la même façon : c’est le même écosystème, pas une offre concurrente. Viennent ensuite les briques libres dont ces vues sont faites — sans elles, rien de tout cela ne s’afficherait.</p><div class="v-cartes"><article class="v-carte"><h3><a href="https://github.com/betagouv/grist-custom-widgets-fr-admin">Widgets Grist.gouv — Données &amp; Territoires</a></h3><p>CodeInsee, codeSiren, geocode, omFiller : enrichir et nettoyer des données d’administration française — codes INSEE et SIREN, géocodage d’adresses, remplissage d’ordres de mission.</p></article><article class="v-carte"><h3><a href="https://github.com/cezionlyone/grist-widgets">grist-widgets (cezionlyone)</a></h3><p>Gristcity, Gristverse, Gristkanban, Gristplan, Gristboard, Gristprint, WuitDocumentation, WuitFusion : des widgets qui se règlent entièrement depuis le widget, sans code à toucher — une table en ville 3D, le bureau virtuel d’une équipe, des Kanbans, des plannings, des tableaux de bord, des documents à imprimer — en édition internationale et en édition française DSFR.</p></article><article class="v-carte"><h3><a href="https://github.com/gristlabs/grist-widget">grist-widget</a></h3><p>Le dépôt officiel de Grist Labs, et le modèle dont la structure de celui-ci s’inspire.</p></article><article class="v-carte"><h3><a href="https://maplibre.org">MapLibre GL JS</a></h3><p>Le moteur de rendu cartographique d’Atlas, libre et communautaire.</p></article><article class="v-carte"><h3><a href="https://www.openstreetmap.org">OpenStreetMap et OpenFreeMap</a></h3><p>Le fond de carte et ses tuiles — Atlas les affiche et les crédite, il ne les remplace pas.</p></article><article class="v-carte"><h3><a href="https://threejs.org">three.js</a></h3><p>Les volumes, les modèles 3D et les ombres portées.</p></article></div><p class="v-liens"><a class="v-b1" href="https://forum.grist.libre.sh/t/les-widgets-proposes-par-lequipe-grist-gouv-donnees-territoires/1144">Le fil de Grist.gouv sur le forum<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a><a class="v-b2" href="https://forum.grist.libre.sh/t/widget-gristkanban-des-kanbans-pour-tous-sans-toucher-a-vos-tables/4562">Le fil de cezionlyone sur le forum<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a></p></div></section>
+<section class="v-sec v-demarrer" id="s-demarrer-6" aria-labelledby="s-demarrer-6-t"><div class="v-l"><h2 id="s-demarrer-6-t">Démarrer</h2><p class="v-p">Un widget s’ajoute à un document comme une vue de plus, sans rien installer sur l’instance.</p><ol class="v-etapes"><li><strong>Copier l’adresse</strong><span>Chaque page de widget donne son adresse, en bas de page : c’est elle que Grist charge.</span></li><li><strong>Ajouter une vue personnalisée</strong><span>Dans le document : « Nouveau », puis « Ajouter une vue à la page », vue « Personnalisée ». Dans le panneau de droite, « Entrer une URL personnalisée » et coller l’adresse.</span></li><li><strong>Choisir la table et l’accès</strong><span>Choisir la table que la vue lit, puis accepter le niveau d’accès demandé (« Accès complet au document » pour un widget qui écrit).</span></li></ol></div></section>
+<section class="v-sec v-savoir" id="s-savoir-7" aria-labelledby="s-savoir-7-t"><div class="v-l"><h2 id="s-savoir-7-t">À savoir</h2><ul class="v-points"><li>Un widget n’a que les droits accordés dans Grist : ceux du document s’appliquent toujours.</li><li>Le navigateur charge le widget depuis GitHub Pages. Un réseau qui bloque cette adresse demande d’héberger soi-même une copie du code, libre sous licence MIT.</li><li>Sur une instance auto-hébergée, GRIST_WIDGET_LIST_URL pointée vers manifest.json fait apparaître ces widgets dans la galerie de Grist.</li></ul></div></section>
+<section class="v-sec v-savoir" id="s-savoir-8" aria-labelledby="s-savoir-8-t"><div class="v-l"><p class="v-rub">À savoir</p><h2 id="s-savoir-8-t">Grist, en deux mots</h2><p class="v-p">Grist est un tableur relationnel collaboratif, libre et auto-hébergeable : des tables liées entre elles, des formules en Python, des règles d’accès fines, et une API sur laquelle des vues peuvent se greffer. C’est ce dernier point qui rend ce dépôt possible — un widget personnalisé est une page web à qui le document ouvre ses données.</p><p class="v-p">Pour les administrations françaises, deux instances publiques existent déjà, gérées par des opérateurs de l’État : rien à héberger pour commencer, et les données restent sur le territoire. C’est le cadre dans lequel ces widgets sont pensés — souverain, libre, sans service tiers intercalé.</p><div class="v-cartes"><article class="v-carte"><h3><a href="https://www.getgrist.com">getgrist.com</a></h3><p>Le produit, sa documentation et son offre hébergée.</p></article><article class="v-carte"><h3><a href="https://github.com/gristlabs/grist-core">grist-core</a></h3><p>Le code source, sous licence Apache 2.0.</p></article><article class="v-carte"><h3><a href="https://grist.numerique.gouv.fr">grist.numerique.gouv.fr</a></h3><p>L’instance de La Suite numérique (DINUM), pour les agents publics.</p></article><article class="v-carte"><h3><a href="https://grist.incubateur.anct.gouv.fr">grist.incubateur.anct.gouv.fr</a></h3><p>L’instance de l’incubateur des territoires (ANCT).</p></article><article class="v-carte"><h3><a href="https://forum.grist.libre.sh">forum.grist.libre.sh</a></h3><p>Le forum francophone — c’est là que ces widgets sont annoncés, discutés et corrigés.</p></article></div></div></section>
 </main>
-<footer class="pied">
-  <p>Sur une instance auto-hébergée, la variable <code>GRIST_WIDGET_LIST_URL</code> pointée vers
-     <a href="manifest.json">manifest.json</a> fait apparaître ces widgets dans la galerie de Grist.
-     Le code est sur <a href="https://github.com/nic01asFr/Widgets-Grist">GitHub</a>, sous licence MIT.</p>
-  <p>Publiés en open source sous licence MIT. Cette page est personnelle : elle n’exprime la position d’aucune organisation.</p>
-</footer>
+<footer class="v-pied"><div class="v-l">
+<div><h2>Widgets-Grist</h2><p>Cette page présente le service ; la documentation technique vit dans le dépôt.</p><p><a href="https://github.com/nic01asFr/Widgets-Grist">Code source<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a> · Licence MIT</p></div>
+<div><h2>nic01asFr</h2><p><a href="https://nic01asfr.github.io/">Tous les projets de nic01asFr</a></p><p><a href="https://nic01asfr.github.io/projets/#p-widgets-grist">Fiche sur le hub</a></p></div>
+<div><h2>Pour les agents</h2><p><a href="llms.txt">llms.txt</a> · <a href="apercu.json">apercu.json</a></p><p>Page relue le <time datetime="2026-12-20">2026-12-20</time></p></div>
+</div></footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
-</body>
-</html>
+</body></html>
