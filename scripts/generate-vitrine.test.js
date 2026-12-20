@@ -195,47 +195,58 @@ test('la fiche designe le widget mis en avant, pas l’ordre du manifeste', () =
   assert.ok(html.includes('https://s.io/r/x/'), 'la v1 reste atteignable');
 });
 
-/* ---------- la peau du produit ---------- */
+/* ---------- le design system maison ---------- */
 
-test('une page prend la palette et la typographie de son widget', () => {
-  const html = V.rendreProjet({
-    id: 'x',
-    widgets: [W('x', 'https://s.io/r/x/')],
-    presentation: {
-      couleur: '#3E5DE7',
-      peau: { clair: { papier: '#F5F7FB', encre: '#1F2738' }, display: 'system-ui, sans-serif' },
-    },
-  }, Date.now(), 'https://s.io/r/');
-  assert.match(html, /--papier: #F5F7FB/);
-  assert.match(html, /--encre: #1F2738/);
-  assert.match(html, /--accent: #3E5DE7/);
-  assert.match(html, /font-family: system-ui, sans-serif/);
+// Les widgets vivent dans Grist : leurs pages prennent le theme maison avec Grist en couleur principale
+// (published/maison/hote.css). Une couleur ne s'ecrit plus qu'en var(--kit-*) : une fiche ne repeint plus sa page.
+
+test('chaque page charge le theme maison et le theme hote, depuis le site, au bon niveau', () => {
+  const projet = V.rendreProjet({ id: 'x', widgets: [W('x', 'https://s.io/r/x/')], presentation: {} }, Date.now(), 'https://s.io/r/');
+  assert.match(projet, /<html lang="fr" data-pack="maison">/);
+  assert.ok(projet.includes('href="../../maison/maison.css"'));
+  assert.ok(projet.includes('href="../../maison/hote.css"'));
+  const accueil = V.rendreAccueil([], Date.now(), 'https://s.io/r/');
+  assert.ok(accueil.includes('href="./maison/maison.css"'));
+  for (const f of ['maison.css', 'hote.css', 'figtree-latin-wght-normal.woff2', 'atkinson-hyperlegible-latin-400-normal.woff2']) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'published', 'maison', f)), `published/maison/${f} manquant`);
+  }
 });
 
-test('une peau qui ne declare qu’un theme l’impose', () => {
-  // Un produit dont l'identite est un parti pris ne doit pas se retourner selon
-  // le reglage du visiteur : il s'afficherait autrement qu'il n'est.
-  const clairSeul = V.rendreProjet({
+test('une peau declaree dans une fiche ne repeint plus la page', () => {
+  const html = V.rendreProjet({
     id: 'x', widgets: [W('x', 'https://s.io/r/x/')],
-    presentation: { peau: { clair: { papier: '#FFFFFF' } } },
+    presentation: { couleur: '#3E5DE7', peau: { clair: { papier: '#F5F7FB' }, display: 'Georgia, serif' } },
   }, Date.now(), 'https://s.io/r/');
-  assert.doesNotMatch(clairSeul, /prefers-color-scheme: dark/);
-
-  const lesDeux = V.rendreProjet({
-    id: 'y', widgets: [W('y', 'https://s.io/r/y/')],
-    presentation: { peau: { clair: { papier: '#FFFFFF' }, sombre: { papier: '#101010' } } },
-  }, Date.now(), 'https://s.io/r/');
-  assert.match(lesDeux, /prefers-color-scheme: dark/);
-  assert.match(lesDeux, /--papier: #101010/);
+  assert.doesNotMatch(html, /#F5F7FB|#3E5DE7|Georgia/);
+  assert.match(html, /--papier: var\(--kit-fond\)/);
+  assert.match(html, /font-family: var\(--ff-titre\)/);
 });
 
-test('sans peau declaree, la page garde celle de la maison, dans les deux themes', () => {
-  const html = V.rendreProjet({
-    id: 'z', widgets: [W('z', 'https://s.io/r/z/')], presentation: {},
-  }, Date.now(), 'https://s.io/r/');
-  assert.match(html, /--papier: #FAF7F0/);
-  assert.match(html, /prefers-color-scheme: dark/);
-  assert.match(html, /Georgia/);
+test('les pages generees passent le verificateur du design system', async () => {
+  const { verifierTexte } = await import('../published/maison/verifier.mjs');
+  const { projets } = V.generer();
+  const pages = [path.join(__dirname, '..', 'published', 'index.html'),
+    ...projets.map((p) => path.join(__dirname, '..', 'published', 'w', p.id, 'index.html'))];
+  for (const f of pages) {
+    const ecarts = verifierTexte(fs.readFileSync(f, 'utf8'), f);
+    assert.deepEqual(ecarts.map((e) => `${e.n} ${e.regle} ${e.detail}`), [], path.relative(process.cwd(), f));
+  }
+});
+
+test('les fiches de vitrine ne s’adressent pas au lecteur (ni « vous » ni « tu »), hors citations', () => {
+  const PERSONNEL = /(?<![\p{L}’'-])(je|tu|toi|ton|ta|tes|vous|votre|vos|moi|mon|ma|mes)(?![\p{L}-])|(?<![\p{L}])j[’'](?=\p{L})/iu;
+  const dossier = path.join(__dirname, '..', 'published');
+  const fichiers = ['accueil.json', ...fs.readdirSync(dossier).filter((d) => fs.existsSync(path.join(dossier, d, 'vitrine.json'))).map((d) => `${d}/vitrine.json`)];
+  const ecarts = [];
+  const lire = (o, ou) => {
+    if (typeof o === 'string') {
+      const m = o.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, '').match(PERSONNEL);
+      if (m) ecarts.push(`${ou} : « ${m[0]} » dans « ${o.slice(0, 70)} »`);
+    } else if (Array.isArray(o)) o.forEach((x) => lire(x, ou));
+    else if (o && typeof o === 'object') for (const [k, x] of Object.entries(o)) if (!['src', 'href', 'url', 'code'].includes(k)) lire(x, ou);
+  };
+  for (const f of fichiers) lire(JSON.parse(fs.readFileSync(path.join(dossier, f), 'utf8')), f);
+  assert.deepEqual(ecarts, []);
 });
 
 test('la structure ne bouge pas d’une peau a l’autre', () => {
@@ -626,12 +637,12 @@ test('un changement fait dans un autre onglet est repris, et un thème retiré r
   assert.equal(r.posees['--accent'], '#7a1fa2', 'une autre clé ne déclenche rien');
 });
 
-test('le texte des boutons suit --sur-accent, pour les seules pages qui activent le thème du visiteur', () => {
-  const avec = pageAvec({ themeVisiteur: true });
-  assert.ok(avec.includes('.bouton:not(.creux), .lancer { color: var(--sur-accent, #fff); }'));
-  assert.ok(avec.includes('.sequence li::before { color: var(--sur-accent, #fff); }'));
-  // Sans thème posé, --sur-accent n'existe pas : le blanc d'avant reste (repli de var()).
-  assert.ok(avec.indexOf('var(--sur-accent, #fff)') > avec.indexOf('.bouton { display: inline-block'), 'après la règle commune, pour l’emporter');
-  const sans = pageAvec({});
-  assert.ok(!sans.includes('--sur-accent'), 'une page qui ne le demande pas ne change pas d’un octet');
+test('le texte des boutons suit --sur-accent, que le thème du visiteur pose avec --accent', () => {
+  // Le thème du visiteur pose --accent et --sur-accent ensemble, déjà contrôlés à 4,5:1 : un bouton peint en accent
+  // doit écrire en --sur-accent, jamais en blanc fixe, illisible sur un accent clair.
+  for (const html of [pageAvec({ themeVisiteur: true }), pageAvec({})]) {
+    assert.ok(html.includes('--sur-accent: var(--kit-fond)'));
+    assert.match(html, /\.bouton \{[^}]*color: var\(--sur-accent\)/);
+    assert.doesNotMatch(html, /color: #fff/i);
+  }
 });

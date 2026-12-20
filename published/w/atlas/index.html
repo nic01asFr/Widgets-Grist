@@ -1,52 +1,56 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-pack="maison">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas — widget Grist</title>
-<meta name="description" content="Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.">
+<meta name="description" content="Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.">
 <link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Widgets Grist">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/w/atlas/">
 <meta property="og:title" content="Atlas — widget Grist">
-<meta property="og:description" content="Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.">
+<meta property="og:description" content="Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.">
 <meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/w/atlas/apercu.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Atlas — widget Grist">
-<meta name="twitter:description" content="Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Atlas","description":"Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.","url":"https://nic01asfr.github.io/Widgets-Grist/w/atlas/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas","dateModified":"2026-12-17"}</script>
+<meta name="twitter:description" content="Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Atlas","description":"Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.","url":"https://nic01asfr.github.io/Widgets-Grist/w/atlas/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas","dateModified":"2026-12-17"}</script>
+<link rel="preload" href="../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../maison/maison.css">
+<link rel="stylesheet" href="../../maison/hote.css">
 <style>
-:root { --papier: #F6F8F9; --surface: #FFFFFF; --encre: #222631; --plume: #6C7077; --filet: #D8DBDD; --accent: #3E5DE7; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --papier: #0F1626; --surface: #18223A; --encre: #DDE3EF; --plume: #8A97AB; --filet: #283145; --accent: #7B8CFF; }
-}
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--papier); color: var(--encre);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
 main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-h1, h2, h3 { font-family: Marianne, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight: 500;
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
   line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
 h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 p { margin: 0 0 1rem; color: var(--plume); }
-.eyebrow { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
   color: var(--plume); margin-bottom: 1.4rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-.tag { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
   border: 1px solid var(--filet); color: var(--plume); }
 .faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
-  font-size: .88rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
 .faits b { color: var(--encre); font-weight: 600; }
 .vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #4E9A5B; margin-right: .4rem; vertical-align: middle; }
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
 .pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
-  border-top: 1px solid var(--filet); font-size: .85rem; color: var(--plume); }
-code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .85em;
-  background: var(--surface); border: 1px solid var(--filet); border-radius: 4px;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
   padding: .1rem .35rem; }
 
 .retour { display: inline-block; font-size: .88rem; color: var(--plume);
@@ -56,9 +60,9 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size:
   max-width: 40rem; margin: 1rem 0 0; }
 .accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
 .boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
-.bouton { display: inline-block; padding: .8rem 1.3rem; border-radius: 10px;
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
   font-size: .95rem; font-weight: 600; text-decoration: none;
-  background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
 .bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
   font-weight: 500; }
 .bouton.creux:hover { border-color: var(--accent); }
@@ -68,12 +72,12 @@ section { margin: 0 0 3rem; }
   background: var(--surface); border: 1px solid var(--filet); border-radius: 10px; }
 .vue b { font-weight: 600; min-width: 8.5rem; }
 .vue span { color: var(--plume); font-size: .9rem; flex: 1; }
-.vue a { font-size: .82rem; color: var(--accent); text-decoration: none;
+.vue a { font-size: .875rem; color: var(--accent); text-decoration: none;
   white-space: nowrap; }
 /* Une version precedente reste atteignable — son adresse vit dans des
    documents — mais elle ne se presente plus comme le chemin a prendre. */
 .vue.passee { opacity: .62; }
-.vue.passee em { font-style: normal; font-weight: 400; font-size: .78rem;
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
   color: var(--plume); }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
@@ -84,7 +88,7 @@ section { margin: 0 0 3rem; }
 .points li b { color: var(--encre); font-weight: 600; }
 .journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
 .journal div { margin-bottom: 1.1rem; }
-.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
 .journal p { margin: .2rem 0 0; font-size: .92rem; }
 .encart { background: var(--surface); border: 1px solid var(--filet);
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
@@ -97,19 +101,19 @@ section { margin: 0 0 3rem; }
 .cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
 /* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
    hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
-.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: #fff; display: flex; flex-direction: column;
-  box-shadow: 0 0 0 100vmax rgba(20, 16, 12, .62); }
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
 .cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
-.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid #ddd5c8;
-  background: #fff; color: #1f2933; font-size: .85rem; border-radius: 10px 10px 0 0; }
-.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid #1f2933; border-radius: 6px; background: #fff; color: #1f2933; font: inherit; font-size: .85rem; cursor: pointer; }
-.fermer:hover { background: #eef2f6; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
 .lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
   padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
-  font: inherit; font-weight: 600; color: #fff; background: var(--accent);
-  box-shadow: 0 6px 24px rgba(0,0,0,.28); }
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
 .lancer:hover { filter: brightness(1.08); }
-.mention { font-size: .85rem; margin-top: .7rem; }
+.mention { font-size: .875rem; margin-top: .7rem; }
 
 .chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   padding: 1.6rem 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
@@ -121,11 +125,11 @@ section { margin: 0 0 3rem; }
 @media (min-width: 52rem) { .contexte { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem; } }
 .contexte h3 { font-size: 1.12rem; margin-bottom: .4rem; }
 .contexte p { font-size: .94rem; margin: 0 0 .7rem; }
-.contexte .role { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
-.contexte .exemple { font-size: .86rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
+.contexte .role { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+.contexte .exemple { font-size: .875rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
 .contexte .exemple b { color: var(--encre); font-weight: 600; margin-right: .3rem; }
 .contexte .utilise { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .9rem 0 0; }
-.contexte .utilise li { font-size: .74rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
+.contexte .utilise li { font-size: .875rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
 /* Ce que ce contexte apporte que les autres n'apportent pas : c'est la seule
    raison de montrer une capture de plus. */
 .contexte .pourquoi { font-size: .88rem; padding-left: .85rem;
@@ -133,13 +137,13 @@ section { margin: 0 0 3rem; }
 .contexte figure { margin: 0 0 1rem; }
 .contexte .large img { width: 100%; height: auto; display: block; border-radius: 12px;
   border: 1px solid var(--filet); }
-.contexte figcaption { font-size: .85rem; color: var(--plume); margin-top: .6rem; }
+.contexte figcaption { font-size: .875rem; color: var(--plume); margin-top: .6rem; }
 .telephones { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 /* Un cadre : sans lui, une capture verticale se lit comme une image mal recadree. */
 /* Un téléphone n'est pas plus large qu'un téléphone : seul dans sa colonne, il ne s'étire pas. */
 .telephone { max-width: 17rem; }
 .telephone .ecran { border: 8px solid var(--encre); border-radius: 26px; overflow: hidden;
-  background: var(--encre); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  background: var(--encre); box-shadow: var(--kit-ombre); }
 /* Le cadre suit l image, au lieu de lui imposer un rapport : une capture prise
    sur un autre appareil se trouvait rognee, et c est le haut de l ecran — la
    barre du produit — qui disparaissait. */
@@ -150,7 +154,7 @@ section { margin: 0 0 3rem; }
 .sequence li { counter-increment: pas; padding-top: 2.6rem; position: relative; }
 .sequence li::before { content: counter(pas); position: absolute; top: 0; left: 0;
   width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
-  font-size: .85rem; font-weight: 600; color: #fff; background: var(--accent); }
+  font-size: .875rem; font-weight: 600; color: var(--sur-accent); background: var(--accent); }
 .sequence li b { display: block; margin-bottom: .3rem; }
 .sequence li p { font-size: .93rem; margin: 0; }
 .facons .groupes { display: grid; gap: 2rem 2.6rem; grid-template-columns: minmax(0, 1fr); }
@@ -163,7 +167,7 @@ section { margin: 0 0 3rem; }
 .facons li p { font-size: .9rem; margin: .25rem 0 0; }
 .facons .porte { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
 /* Ou la porte tourne : c'est ce qui decide laquelle choisir. */
-.facons .ou { font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
+.facons .ou { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
   color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; }
 .contexte code, .sequence code, .facons code, .journal code, .mention code { font-size: .88em; padding: .05em .3em;
   border-radius: 4px; background: var(--filet); overflow-wrap: anywhere; }
@@ -188,41 +192,41 @@ section { margin: 0 0 3rem; }
 .comparaison { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--filet); font-size: .93rem; }
 .comparaison caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
 .comparaison th, .comparaison td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--filet); vertical-align: top; font-weight: 400; }
-.comparaison thead th { background: var(--papier); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
+.comparaison thead th { background: var(--papier); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
 .comparaison tbody th { color: var(--plume); } .comparaison td:last-child { color: var(--encre); font-weight: 500; }
 .preuves ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .preuves li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1rem 1.1rem; }
 .preuves b { display: block; font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
-.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .76rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
+.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .875rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
 .chap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.4rem; align-items: start; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
 .chap.haut { display: block; } .chap.inverse .dit { order: 2; } .chap > .detail, .chap > .pleine { grid-column: 1 / -1; }
 .chap > .pleine:empty { display: none; }
 .chap .dit { max-width: 46rem; } .chap .dit h3 { font-size: 1.45rem; margin-bottom: .7rem; }
-.chap .num { display: block; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
+.chap .num { display: block; font-size: .875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
 .chap .dit p { font-size: .97rem; }
 .chap .pourquoi { font-size: .93rem; padding-left: .9rem; border-left: 3px solid var(--accent); color: var(--encre); }
 .chap .liens { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
 .chap .lien { color: var(--accent); }
-.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .82rem; color: var(--plume); margin-top: .5rem; }
+.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .chap .montre figure.vivante .cadre { aspect-ratio: 1200 / 760; }
-.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .85rem; color: var(--plume); margin-top: .5rem; }
+.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .demo-parcours .cadre { aspect-ratio: 16 / 9; }
 .detail { background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; margin: 1rem 0 .6rem; }
 .detail > summary { cursor: pointer; padding: .9rem 1.1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
 .detail > summary::-webkit-details-marker { display: none; } .detail > summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; } .detail[open] > summary::after { content: "−"; }
-.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
+.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
 .detail p, .detail li { font-size: .93rem; } .detail .comparaison { margin-top: .4rem; }
 .liste-simple { margin: 0 0 .6rem; padding-left: 1.2rem; color: var(--plume); } .liste-simple li { margin-bottom: .35rem; }
 .flux { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
 .flux > li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1.1rem 1.2rem; } .flux h3 { font-size: 1.1rem; margin-bottom: .4rem; } .flux p { font-size: .92rem; margin: 0 0 .6rem; }
-.flux .d { display: block; font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
+.flux .d { display: block; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
 .titre-flux { font-size: 1.3rem; margin: 0 0 .4rem; }
 main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
-.bloc-code pre { scrollbar-color: #5b5446 #1C1A17; }
+.bloc-code pre { scrollbar-color: var(--kit-bord-champ) var(--kit-surface-2); }
 .annexe-bloc { margin: 0 0 2.4rem; max-width: 46rem; } .annexe-bloc h2 { font-size: 1.4rem; } .annexe-bloc .bloc-code, .annexe-bloc .comparaison { max-width: 100%; margin: .6rem 0 1rem; } .annexe-bloc .liens { display: flex; flex-wrap: wrap; gap: .6rem; } .annexe-bloc .lien { color: var(--accent); }
-.bloc-code { background: #1C1A17; color: #E7DFD0; border-radius: 14px; overflow: hidden; }
-.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid #3a352d; font-size: .85rem; color: #BDB3A1; }
-.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid #5b5446; background: transparent; color: #F2EDE3; font: inherit; font-size: .85rem; cursor: pointer; } .copier:hover { background: #2c2823; }
+.bloc-code { background: var(--kit-surface-2); color: var(--kit-texte); border-radius: 14px; overflow: hidden; }
+.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid var(--kit-bord); font-size: .875rem; color: var(--kit-texte-2); }
+.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid var(--kit-bord-champ); background: transparent; color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; } .copier:hover { background: var(--kit-surface); }
 .bloc-code pre { margin: 0; padding: 1.1rem 1.2rem; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
 .bloc-code code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
 .carrousel { margin-top: 1.6rem; position: relative; }
@@ -234,16 +238,16 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
 .diapo.actif img, .carrousel:not(.pret) .diapo img { opacity: 1; }
 .diapo.tel { grid-template-columns: 14rem 1fr; }
 .diapo figure { margin: 0; } .diapo img { border: 1px solid var(--filet); border-radius: 10px; width: 100%; height: auto; display: block; } .diapo.tel img { width: auto; max-height: 30rem; margin: 0 auto; }
-.diapo figcaption { font-size: .8rem; color: var(--plume); margin-top: .5rem; }
+.diapo figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .diapo h4 { font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
-.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .74rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
-.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .875rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
+.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--kit-ombre); }
 .prec { left: -1.2rem; } .suiv { right: -1.2rem; } .prec:hover:not(:disabled), .suiv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .prec:disabled, .suiv:disabled { opacity: 0; pointer-events: none; }
 .carrousel:not(.pret) .prec, .carrousel:not(.pret) .suiv { display: none; }
 .commandes { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; }
 .compteur { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--plume); min-width: 3.4rem; }
 .sommaire { display: flex; flex-wrap: nowrap; gap: .35rem; margin: 0; padding: .2rem 0; list-style: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; position: relative; }
-.sommaire button { white-space: nowrap; font: inherit; font-size: .78rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
+.sommaire button { white-space: nowrap; font: inherit; font-size: .875rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
 .sommaire button:hover { border-color: var(--encre); color: var(--encre); } .sommaire button[aria-current="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
 @media (prefers-reduced-motion: reduce) { .diapo img { transition: none; } }
 @media (max-width: 52rem) {
@@ -258,36 +262,36 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   <a class="retour" href="../../">← Tous les widgets</a>
   <p class="eyebrow">Composant web · Widget Grist · Application Android</p>
   <h1>Atlas</h1>
-  <p class="chapeau">Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.</p>
+  <p class="chapeau">Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.</p>
   
   <div class="tags"><span class="tag">Cartographie</span><span class="tag">Édition</span><span class="tag">3D</span><span class="tag">Terrain</span><span class="tag">Récit</span><span class="tag">Trajet</span><span class="tag">Éclairage</span><span class="tag">Relevés</span></div>
   <div class="faits">
     <span><b>1</b> widget</span>
     <span>Accès <b>lecture et écriture</b></span>
-    <span><span class="vif"></span>Mis à jour il y a 2 j</span>
+    <span><span class="vif"></span>Mis à jour il y a 3 j</span>
   </div>
   <div class="boutons">
     <a class="bouton" href="#cas">Voir un cas de bout en bout</a>
-    <a class="bouton creux" href="#composant">Mettre une carte dans mon site</a>
+    <a class="bouton creux" href="#composant">Mettre une carte dans un site</a>
     <a class="bouton creux" href="https://nic01asFr.github.io/Widgets-Grist/atlas/" target="_blank" rel="noopener">Ouvrir le widget</a>
     <a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas" target="_blank" rel="noopener">Le code</a>
     <a class="bouton creux" href="https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205" target="_blank" rel="noopener"
        title="Le fil d’Atlas sur le forum Grist francophone — questions, retours et annonces de version">En discuter</a>
   </div>
   <p class="statut"><span><b>En service</b> dans Grist</span><span><b>Application Android</b> en test</span><span><b>Composant web</b> en développement actif</span><span><b>Code libre</b> (MIT)</span></p>
-  <nav class="ancres" aria-label="Dans cette page"><a href="#cas">Un cas complet</a><a href="#composant">Dans votre site</a><a href="#savoir">À savoir</a><a href="#nouveautes">Nouveautés</a></nav>
+  <nav class="ancres" aria-label="Dans cette page"><a href="#cas">Un cas complet</a><a href="#composant">Dans un site</a><a href="#savoir">À savoir</a><a href="#nouveautes">Nouveautés</a></nav>
   <section class="avant-apres" aria-label="Une carte web classique, ou Atlas ?">
     <h2>Une carte web classique, ou Atlas ?</h2>
     <table class="comparaison">
       <thead><tr><th scope="col">Une carte web classique</th><th scope="col">Avec Atlas</th></tr></thead>
-      <tbody><tr><th scope="row">Un export à refaire à chaque changement</th><td>Rien à exporter : la carte suit le tableau</td></tr><tr><th scope="row">Des droits d’accès à gérer à part</th><td>Les règles d’accès de Grist s’appliquent</td></tr><tr><th scope="row">Des données copiées chez un tiers</th><td>Vos données restent chez vous</td></tr><tr><th scope="row">Une carte figée</th><td>Couleurs, filtres, récit, relief : à votre main</td></tr></tbody>
+      <tbody><tr><th scope="row">Un export à refaire à chaque changement</th><td>Rien à exporter : la carte suit le tableau</td></tr><tr><th scope="row">Des droits d’accès à gérer à part</th><td>Les règles d’accès de Grist s’appliquent</td></tr><tr><th scope="row">Des données copiées chez un tiers</th><td>Les données restent sur leur instance</td></tr><tr><th scope="row">Une carte figée</th><td>Couleurs, filtres, récit, relief : au choix</td></tr></tbody>
     </table>
   </section>
   <section class="preuves" aria-label="En chiffres"><ul>
     <li><b>0</b><span>service extérieur contacté au démarrage</span><em>avec l’option <code>base=&quot;aucune&quot;</code> ; sans elle, le fond de carte vient d’OpenFreeMap</em></li>
-    <li><b>1</b><span>balise à ajouter à votre page</span><em><code>&lt;atlas-bi&gt;</code>, le code est plus bas</em></li>
+    <li><b>1</b><span>balise à ajouter à la page</span><em><code>&lt;atlas-bi&gt;</code>, le code est plus bas</em></li>
     <li><b>1,4 Mo</b><span>pour la carte seule, non compressé</span><em>mesure du 16/10/2026, journal de la version 1.21.0</em></li>
-    <li><b>MIT</b><span>code libre, à héberger chez vous</span><em>fichier LICENSE du dépôt</em></li>
+    <li><b>MIT</b><span>code libre, à héberger soi-même</span><em>fichier LICENSE du dépôt</em></li>
   </ul></section>
   <section class="partie" id="cas" aria-labelledby="t-cas">
     <header class="entete"><h2 id="t-cas">Un cas de bout en bout : le Palais Longchamp</h2><p>Un seul document Grist, du parc en 3D jusqu’au relevé sur téléphone. Données ouvertes (IGN, Ville de Marseille, Licence Ouverte 2.0) ; les comptages sont fictifs, et dits tels. Chaque étape est un usage d’Atlas.</p></header>
@@ -301,13 +305,13 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
 
     <article class="chap haut">
       <div class="dit">
-        <span class="num">1 · Mettre ses données en valeur</span><h3>Faire parler vos données</h3>
-        <p>Couleurs, tailles et étiquettes viennent de vos colonnes ; la légende se construit seule. Relief, bâtiments, lumière du jour, objets en 3D, volumes, trafic simulé, récit : chaque réglage est enregistré avec le document, et celui qui ouvre la scène retrouve la même carte.</p>
+        <span class="num">1 · Mettre ses données en valeur</span><h3>Faire parler les données</h3>
+        <p>Couleurs, tailles et étiquettes viennent des colonnes ; la légende se construit seule. Relief, bâtiments, lumière du jour, objets en 3D, volumes, trafic simulé, récit : chaque réglage est enregistré avec le document, et celui qui ouvre la scène retrouve la même carte.</p>
         <p class="pourquoi">Un tableau de lignes devient quelque chose qu’on comprend d’un regard.</p>
         
       </div>
-      <section class="carrousel" aria-roledescription="carrousel" aria-label="Faire parler vos données" id="c-cas-1">
-      <div class="pistes" tabindex="0" aria-label="Faire parler vos données : flèches gauche et droite pour parcourir">
+      <section class="carrousel" aria-roledescription="carrousel" aria-label="Faire parler les données" id="c-cas-1">
+      <div class="pistes" tabindex="0" aria-label="Faire parler les données : flèches gauche et droite pour parcourir">
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="1 sur 12">
         <figure><img src="cas-image-cale.jpg" alt="Le plan du Palais Longchamp de 1925 posé sur la carte actuelle : ses allées, ses boulevards et son bassin se superposent au plan de la ville" width="1100" height="720"><figcaption>Le plan du Palais Longchamp (1925, domaine public, Wikimedia Commons), calé sur la carte : écart de l’ordre du mètre.</figcaption></figure>
         <div class="texte"><h4>Un plan de 1925 calé sur la carte</h4><p>Une image devient une couche. On la place à la main, puis on pose des repères : un point reconnaissable sur l’image, le même sur la carte. Atlas calcule l’échelle et la rotation et dit l’écart de chaque repère en mètres. L’image est gardée dans le document Grist, avec ses repères et ses réglages.</p><ul class="etiquettes"><li>Plan ou carte ancienne</li><li>Repères et écart en mètres</li><li>Gardée dans le document</li></ul></div>
@@ -342,7 +346,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       </div>
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="9 sur 12">
         <figure><img src="cas-trafic.jpg" alt="Des voitures et des bus en 3D qui roulent sur les rues de l’IGN autour du Palais Longchamp" width="1100" height="687" loading="lazy" decoding="async"><figcaption>Des véhicules (blanc : voitures, orange : poids lourds) sur les rues importées de l’IGN ; les allées du parc, à droite, restent vides. Trafic simulé.</figcaption></figure>
-        <div class="texte"><h4>Du trafic sur vos routes</h4><p>Sur des routes importées, « Animer le trafic » fait rouler voitures et poids lourds, qui respectent les sens uniques et cèdent le passage aux giratoires. Les allées et sentiers restent vides. La densité et les destinations sont des hypothèses : Atlas dit que c’est simulé.</p><ul class="etiquettes"><li>Trafic simulé</li><li>Sens uniques</li><li>Routes IGN ou OSM</li></ul></div>
+        <div class="texte"><h4>Du trafic sur les routes</h4><p>Sur des routes importées, « Animer le trafic » fait rouler voitures et poids lourds, qui respectent les sens uniques et cèdent le passage aux giratoires. Les allées et sentiers restent vides. La densité et les destinations sont des hypothèses : Atlas dit que c’est simulé.</p><ul class="etiquettes"><li>Trafic simulé</li><li>Sens uniques</li><li>Routes IGN ou OSM</li></ul></div>
       </div>
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="10 sur 12">
         <figure><img src="cas-recit.jpg" alt="Le panneau du récit, étape par étape, avec le bouton Lecture" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Le panneau Récit : chaque étape garde son titre, son texte et les pastilles qu’elle offre.</figcaption></figure>
@@ -359,24 +363,24 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       </div>
       <button type="button" class="prec" aria-label="Diapositive précédente" disabled>←</button>
       <button type="button" class="suiv" aria-label="Diapositive suivante">→</button>
-      <div class="commandes"><span class="compteur" aria-live="polite">1 / 12</span><ul class="sommaire" aria-label="Aller à une diapositive"><li><button type="button" data-n="0" aria-current="true">Un plan de 1925 calé sur la carte</button></li><li><button type="button" data-n="1">Le papier devient transparent</button></li><li><button type="button" data-n="2">Colorer, dimensionner, étiqueter</button></li><li><button type="button" data-n="3">Relief, bâti et lumière du jour</button></li><li><button type="button" data-n="4">Et de nuit, sur la photo aérienne</button></li><li><button type="button" data-n="5">Des objets 3D réglés comme une couche</button></li><li><button type="button" data-n="6">Des volumes d’après un chiffre</button></li><li><button type="button" data-n="7">Une grille d’analyse en relief</button></li><li><button type="button" data-n="8">Du trafic sur vos routes</button></li><li><button type="button" data-n="9">Un récit, étape par étape</button></li><li><button type="button" data-n="10">Une étape pour lire les zones d’ombre</button></li><li><button type="button" data-n="11">Des contrôles que le lecteur manipule</button></li></ul></div>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / 12</span><ul class="sommaire" aria-label="Aller à une diapositive"><li><button type="button" data-n="0" aria-current="true">Un plan de 1925 calé sur la carte</button></li><li><button type="button" data-n="1">Le papier devient transparent</button></li><li><button type="button" data-n="2">Colorer, dimensionner, étiqueter</button></li><li><button type="button" data-n="3">Relief, bâti et lumière du jour</button></li><li><button type="button" data-n="4">Et de nuit, sur la photo aérienne</button></li><li><button type="button" data-n="5">Des objets 3D réglés comme une couche</button></li><li><button type="button" data-n="6">Des volumes d’après un chiffre</button></li><li><button type="button" data-n="7">Une grille d’analyse en relief</button></li><li><button type="button" data-n="8">Du trafic sur les routes</button></li><li><button type="button" data-n="9">Un récit, étape par étape</button></li><li><button type="button" data-n="10">Une étape pour lire les zones d’ombre</button></li><li><button type="button" data-n="11">Des contrôles que le lecteur manipule</button></li></ul></div>
     </section>
       
       
     </article>
     <article class="chap haut">
       <div class="dit">
-        <span class="num">2 · L’exploiter grâce à Grist</span><h3>Votre tableau Grist, affiché et modifiable sur la carte</h3>
-        <p>Une table de votre document qui contient des lieux s’affiche sur la carte en un clic, sans export. Cliquez un objet : sa fiche s’ouvre, avec les champs de sa ligne. Corrigez-la, ou redessinez l’objet sur la carte, et la ligne du tableau est mise à jour. Modifiez une ligne dans Grist, et la carte suit.</p>
+        <span class="num">2 · L’exploiter grâce à Grist</span><h3>Le tableau Grist, affiché et modifiable sur la carte</h3>
+        <p>Une table du document qui contient des lieux s’affiche sur la carte en un clic, sans export. Un clic sur un objet ouvre sa fiche, avec les champs de sa ligne. La corriger, ou redessiner l’objet sur la carte, met à jour la ligne du tableau. Une ligne modifiée dans Grist, et la carte suit.</p>
         <p>Qui a le droit de lire voit la carte, qui a le droit d’écrire peut la modifier : ce sont les règles de Grist, Atlas n’en ajoute pas.</p>
         <p class="pourquoi">Pas de copie à garder à jour : la carte et le tableau sont la même donnée.</p>
         
       </div>
-      <section class="carrousel" aria-roledescription="carrousel" aria-label="Votre tableau Grist, affiché et modifiable sur la carte" id="c-cas-2">
-      <div class="pistes" tabindex="0" aria-label="Votre tableau Grist, affiché et modifiable sur la carte : flèches gauche et droite pour parcourir">
+      <section class="carrousel" aria-roledescription="carrousel" aria-label="Le tableau Grist, affiché et modifiable sur la carte" id="c-cas-2">
+      <div class="pistes" tabindex="0" aria-label="Le tableau Grist, affiché et modifiable sur la carte : flèches gauche et droite pour parcourir">
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="1 sur 7">
         <figure><img src="cas-couches.jpg" alt="Le panneau des couches : cinq couches, chacune liée à une table du document" width="1100" height="720"><figcaption>Le panneau des couches : cinq couches, chacune liée à une table du document.</figcaption></figure>
-        <div class="texte"><h4>Vos tables deviennent des couches</h4><p>Toute table qui porte une géométrie (coordonnées, WKT) est reconnue et proposée comme couche. On peut aussi verser un fichier (GeoJSON, GPX, KML, CSV), importer OpenStreetMap ou créer une couche vide. Une couche n’est pas une copie : modifier la table modifie la carte, et l’inverse.</p><ul class="etiquettes"><li>Tables géographiques</li><li>GeoJSON, GPX, KML, CSV</li><li>OpenStreetMap</li><li>QGIS</li><li>Recherche ⌘K</li></ul></div>
+        <div class="texte"><h4>Les tables deviennent des couches</h4><p>Toute table qui porte une géométrie (coordonnées, WKT) est reconnue et proposée comme couche. On peut aussi verser un fichier (GeoJSON, GPX, KML, CSV), importer OpenStreetMap ou créer une couche vide. Une couche n’est pas une copie : modifier la table modifie la carte, et l’inverse.</p><ul class="etiquettes"><li>Tables géographiques</li><li>GeoJSON, GPX, KML, CSV</li><li>OpenStreetMap</li><li>QGIS</li><li>Recherche ⌘K</li></ul></div>
       </div>
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="2 sur 7">
         <figure><img src="cas-ign.jpg" alt="Les routes de la BD TOPO autour du Palais Longchamp, colorées par type de voie" width="1100" height="687" loading="lazy" decoding="async"><figcaption>Les routes de la BD TOPO autour du Palais Longchamp, par type de voie : rues en bleu, allées du parc à accès restreint en violet, sentiers en vert, escaliers en gris.</figcaption></figure>
@@ -384,7 +388,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       </div>
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="3 sur 7">
         <figure><img src="cas-fiche.jpg" alt="La fiche d’un piège à côté de la carte : les champs de la ligne de la table" width="1100" height="720" loading="lazy" decoding="async"><figcaption>La fiche d’un objet, à droite ; la sélection reste visible sur la carte.</figcaption></figure>
-        <div class="texte"><h4>L’objet cliqué est la ligne</h4><p>Cliquer un objet ouvre sa fiche : la ligne de la table, avec ses champs typés, ses listes de choix et ses références. Ce qu’on y écrit va dans le document. Plusieurs objets se sélectionnent ensemble et se parcourent avec ◀ ▶.</p><ul class="etiquettes"><li>Fiche d’objet</li><li>Champs typés</li><li>Revue ◀ ▶</li></ul></div>
+        <div class="texte"><h4>L’objet cliqué est la ligne</h4><p>Cliquer un objet ouvre sa fiche : la ligne de la table, avec ses champs typés, ses listes de choix et ses références. Ce qu’on y écrit va dans le document. Plusieurs objets se sélectionnent ensemble et se parcourent avec les flèches précédent et suivant.</p><ul class="etiquettes"><li>Fiche d’objet</li><li>Champs typés</li><li>Revue avec flèches précédent et suivant</li></ul></div>
       </div>
       <div class="diapo" role="group" aria-roledescription="diapositive" aria-label="4 sur 7">
         <figure><img src="cas-dessin-trace.jpg" alt="Une surface en cours de tracé sur la carte, avec son aire et son périmètre en direct" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Une surface en cours de tracé : l’aire et le périmètre suivent les sommets posés.</figcaption></figure>
@@ -405,7 +409,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       </div>
       <button type="button" class="prec" aria-label="Diapositive précédente" disabled>←</button>
       <button type="button" class="suiv" aria-label="Diapositive suivante">→</button>
-      <div class="commandes"><span class="compteur" aria-live="polite">1 / 7</span><ul class="sommaire" aria-label="Aller à une diapositive"><li><button type="button" data-n="0" aria-current="true">Vos tables deviennent des couches</button></li><li><button type="button" data-n="1">Les routes, bâtiments et eau de l’IGN</button></li><li><button type="button" data-n="2">L’objet cliqué est la ligne</button></li><li><button type="button" data-n="3">Dessiner une forme</button></li><li><button type="button" data-n="4">Remplir la fiche, puis envoyer</button></li><li><button type="button" data-n="5">Une bulle sur l’objet touché</button></li><li><button type="button" data-n="6">Préparer, exploiter, lire</button></li></ul></div>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / 7</span><ul class="sommaire" aria-label="Aller à une diapositive"><li><button type="button" data-n="0" aria-current="true">Les tables deviennent des couches</button></li><li><button type="button" data-n="1">Les routes, bâtiments et eau de l’IGN</button></li><li><button type="button" data-n="2">L’objet cliqué est la ligne</button></li><li><button type="button" data-n="3">Dessiner une forme</button></li><li><button type="button" data-n="4">Remplir la fiche, puis envoyer</button></li><li><button type="button" data-n="5">Une bulle sur l’objet touché</button></li><li><button type="button" data-n="6">Préparer, exploiter, lire</button></li></ul></div>
     </section>
       
       
@@ -433,7 +437,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       <div class="pistes" tabindex="0" aria-label="Relever sur place, même sans réseau : flèches gauche et droite pour parcourir">
       <div class="diapo tel" role="group" aria-roledescription="diapositive" aria-label="1 sur 6">
         <figure><img src="cas-releve-mobile.jpg" alt="Le formulaire de relevé de nuit sur un téléphone, ouvert sur le piège P14" width="780" height="1688"><figcaption>Le formulaire de relevé, ouvert sur le piège P14.</figcaption></figure>
-        <div class="texte"><h4>Le formulaire de relevé</h4><p>L’agent choisit un objet dans une liste, prend « le plus proche de moi » ou le touche : le formulaire proposé par l’équipe s’ouvre dessus, champs obligatoires signalés, valeurs de départ (date du jour, personne connectée). Un envoi écrit la ligne dans la table. Cela marche dans le navigateur d’un téléphone comme dans l’application.</p><ul class="etiquettes"><li>Formulaires de Grist</li><li>Le plus proche de moi</li><li>Valeurs de départ</li></ul></div>
+        <div class="texte"><h4>Le formulaire de relevé</h4><p>L’agent choisit un objet dans une liste, prend « le plus proche de moi » ou le touche : le formulaire proposé par l’équipe s’ouvre dessus, champs obligatoires signalés, valeurs de départ (date du jour, personne connectée). Un envoi écrit la ligne dans la table. Cela marche dans le navigateur d’un téléphone comme dans l’application.</p><ul class="etiquettes"><li>Formulaires de Grist</li><li>« Le plus proche de moi »</li><li>Valeurs de départ</li></ul></div>
       </div>
       <div class="diapo tel" role="group" aria-roledescription="diapositive" aria-label="2 sur 6">
         <figure><img src="cas-tournee.jpg" alt="Le contexte « Luminaires à remplacer » sur téléphone : la ligne de la tournée et la pastille qui la démarre" width="780" height="1688" loading="lazy" decoding="async"><figcaption>Sur téléphone, le contexte « Luminaires à remplacer » : la ligne de la tournée de 1,8 km, et la pastille qui la démarre.</figcaption></figure>
@@ -468,19 +472,19 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     </article>
   </section>
   <section class="partie" id="composant" aria-labelledby="t-composant">
-    <header class="entete"><h2 id="t-composant">Atlas dans votre site, à vos couleurs</h2><p>Les mêmes cartes, hors de Grist : une balise dans votre page ou votre application. Vous les personnalisez, puis vous les intégrez.</p></header>
-    <h3 class="titre-flux">Trois flux, qui peuvent venir d’ailleurs</h3><p>Une carte se compose de trois choses indépendantes. Chacune se donne en bloc dans la page, ou par l’adresse d’un fichier que votre page lit : ce fichier peut être hébergé sur votre site ou ailleurs, à condition d’en autoriser la lecture depuis votre page.</p>
+    <header class="entete"><h2 id="t-composant">Atlas dans un site, à ses couleurs</h2><p>Les mêmes cartes, hors de Grist : une balise dans une page ou une application. Elles se personnalisent, puis s’intègrent.</p></header>
+    <h3 class="titre-flux">Trois flux, qui peuvent venir d’ailleurs</h3><p>Une carte se compose de trois choses indépendantes. Chacune se donne en bloc dans la page, ou par l’adresse d’un fichier que la page lit : ce fichier peut être hébergé sur le site ou ailleurs, à condition d’en autoriser la lecture depuis la page.</p>
     <ul class="flux">
-      <li><h3>Un style</h3><p>La charte : quatre couleurs, une famille de caractères. Atlas en déduit palettes, légende, bulles et fond de plan, puis mesure la lisibilité.</p><span class="d">Vient de</span><ul><li>un fichier JSON à votre adresse</li><li>un bloc dans la page</li><li>la page elle-même (<code>charte=&quot;herite&quot;</code>)</li></ul></li>
-      <li><h3>Une scène</h3><p>Le manifeste : quelles couches, quelle caméra, quels filtres, quelle légende.</p><span class="d">Vient de</span><ul><li>un fichier JSON à votre adresse</li><li>un bloc dans la page</li><li>avec le profil complet, une scène Atlas que votre page envoie par <code>setScene</code></li></ul></li>
-      <li><h3>Des données</h3><p>Des objets géographiques (GeoJSON), fournis par votre page. Dans l’application, on importe aussi GPX, KML et CSV.</p><span class="d">Vient de</span><ul><li>un fichier GeoJSON hébergé sur un site</li><li>ce que votre page a déjà (une table Grist qu’elle lit, une API)</li><li>un flux ouvert relu en continu, comme « Rennes en direct »</li></ul></li>
+      <li><h3>Un style</h3><p>La charte : quatre couleurs, une famille de caractères. Atlas en déduit palettes, légende, bulles et fond de plan, puis mesure la lisibilité.</p><span class="d">Vient de</span><ul><li>un fichier JSON à son adresse</li><li>un bloc dans la page</li><li>la page elle-même (<code>charte=&quot;herite&quot;</code>)</li></ul></li>
+      <li><h3>Une scène</h3><p>Le manifeste : quelles couches, quelle caméra, quels filtres, quelle légende.</p><span class="d">Vient de</span><ul><li>un fichier JSON à son adresse</li><li>un bloc dans la page</li><li>avec le profil complet, une scène Atlas que la page envoie par <code>setScene</code></li></ul></li>
+      <li><h3>Des données</h3><p>Des objets géographiques (GeoJSON), fournis par la page. Dans l’application, on importe aussi GPX, KML et CSV.</p><span class="d">Vient de</span><ul><li>un fichier GeoJSON hébergé sur un site</li><li>ce que la page a déjà (une table Grist qu’elle lit, une API)</li><li>un flux ouvert relu en continu, comme « Rennes en direct »</li></ul></li>
     </ul>
     <article class="chap">
       <div class="dit">
-        <span class="num">5 · La personnaliser et l’intégrer</span><h3>À vos couleurs, dans votre page, en une balise</h3>
-        <p>Vous donnez la couleur de votre marque, celle du texte et celle du fond. Atlas choisit la famille de caractères la plus proche parmi celles du système, sans rien télécharger, et vous dit ce qui ne passe pas, par exemple un jaune trop pâle sur fond blanc. L’atelier montre le résultat et écrit le code au fur et à mesure : vous le collez dans votre page.</p>
-        <p>Rien ne s’affiche tant que votre page n’a pas déclaré son adresse : une carte inconnue reste muette. Avec l’option <code>base=&quot;aucune&quot;</code>, aucun service extérieur n’est contacté au démarrage.</p>
-        <p class="pourquoi">Vos visiteurs ne voient pas une carte étrangère collée dans la page, et vous ne montez aucun serveur de cartes.</p>
+        <span class="num">5 · La personnaliser et l’intégrer</span><h3>Aux couleurs du site, dans la page, en une balise</h3>
+        <p>Trois couleurs suffisent : celle de la marque, celle du texte et celle du fond. Atlas choisit la famille de caractères la plus proche parmi celles du système, sans rien télécharger, et signale ce qui ne passe pas, par exemple un jaune trop pâle sur fond blanc. L’atelier montre le résultat et écrit le code au fur et à mesure : il se colle dans la page.</p>
+        <p>Rien ne s’affiche tant que la page n’a pas déclaré son adresse : une carte inconnue reste muette. Avec l’option <code>base=&quot;aucune&quot;</code>, aucun service extérieur n’est contacté au démarrage.</p>
+        <p class="pourquoi">Les visiteurs ne voient pas une carte étrangère collée dans la page, et aucun serveur de cartes n’est à monter.</p>
         <p class="liens"><a class="lien" href="integrer/">Le guide d’intégration complet</a></p>
       </div>
       <div class="montre"><figure class="vivante">
@@ -490,8 +494,8 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     </div>
       <figcaption>L’atelier, avec cinq chartes fictives de départ. Il s’ouvre sur place.</figcaption>
     </figure></div>
-      <div class="pleine"><div class="bloc-code" role="group" aria-label="HTML : à coller dans votre page">
-      <div class="entete-code"><span>HTML : à coller dans votre page</span><button type="button" class="copier" hidden>Copier</button></div>
+      <div class="pleine"><div class="bloc-code" role="group" aria-label="HTML : à coller dans la page">
+      <div class="entete-code"><span>HTML : à coller dans la page</span><button type="button" class="copier" hidden>Copier</button></div>
       <pre><code class="langage-html">&lt;!-- 1. Le composant Atlas (une ligne) --&gt;
 &lt;script type=&quot;module&quot; src=&quot;https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js&quot;&gt;&lt;/script&gt;
 
@@ -507,8 +511,8 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     <article class="chap inverse">
       <div class="dit">
         <span class="num">Sans rien héberger</span><h3>Une application complète depuis une simple page GitHub</h3>
-        <p>Atlas est servi par GitHub Pages : votre page n’a qu’une balise à ajouter, sans serveur ni base de données. Celle de droite lit la circulation et les bus de Rennes en direct, et ne stocke rien.</p>
-        <p>Pour exploiter vos propres données, vous passez par Grist : saisie, formulaires et droits s’y règlent, et la même carte s’y ouvre aussi.</p>
+        <p>Atlas est servi par GitHub Pages : la page n’a qu’une balise à ajouter, sans serveur ni base de données. Celle de droite lit la circulation et les bus de Rennes en direct, et ne stocke rien.</p>
+        <p>Pour exploiter ses propres données, le chemin passe par Grist : saisie, formulaires et droits s’y règlent, et la même carte s’y ouvre aussi.</p>
         <p class="pourquoi">Une application qui marche le jour même, sans infrastructure.</p>
         
       </div>
@@ -520,7 +524,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       <figcaption>Données ouvertes de Rennes Métropole et du réseau STAR (ODbL), relues toutes les 30 à 60 secondes. L’image est une capture du 17 octobre au soir.</figcaption>
     </figure></div>
       
-      <details class="detail"><summary>À savoir pour une page publique</summary><div><h4>Ce qui est public</h4><p>Tout ce qui se trouve dans une page publique est public : n’y mettez aucun secret.</p><h4>D’où viennent les données</h4><p>Votre page doit pouvoir les lire depuis un navigateur : un portail de données ouvertes, un fichier hébergé qui en autorise la lecture, ou un document Grist partagé en lecture.</p></div></details>
+      <details class="detail"><summary>À savoir pour une page publique</summary><div><h4>Ce qui est public</h4><p>Tout ce qui se trouve dans une page publique est public : n’y mettez aucun secret.</p><h4>D’où viennent les données</h4><p>La page doit pouvoir les lire depuis un navigateur : un portail de données ouvertes, un fichier hébergé qui en autorise la lecture, ou un document Grist partagé en lecture.</p></div></details>
     </article>
     <article class="chap">
       <div class="dit">
@@ -545,8 +549,8 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     <header class="entete"><h2 id="t-savoir">À savoir avant d’adopter</h2><p>Ce qu’il faut connaître, dit simplement.</p></header>
     <details class="detail"><summary>Licences</summary><div><ul class="liste-simple"><li>Code d’Atlas : publié sous licence MIT. Les contenus tiers (données, images, modèles 3D) gardent leur licence : voir la liste des crédits du dépôt.</li><li>Données de l’IGN : Licence Ouverte 2.0, avec mention de la source. OpenStreetMap : ODbL.</li><li>Catalogue d’objets 3D livré avec Atlas : Licence Ouverte 2.0.</li></ul></div></details>
     <details class="detail"><summary>Accessibilité</summary><div><p>Dans le composant : navigation au clavier sur la carte (touches n et p pour passer d’un élément à l’autre, Entrée pour sélectionner), phrases annoncées aux lecteurs d’écran, préférence de contraste élevé prise en compte. Pas d’audit formel ni de test sur appareil réel à ce jour : nous préférons le dire.</p><p>Cette page de présentation, son guide d’intégration et la démonstration de la carte de chaleur obtiennent 100 à l’audit automatique Lighthouse pour l’accessibilité (mesuré le 18 octobre 2026) ; les autres démonstrations n’ont pas été mesurées. Un audit automatique ne remplace pas un audit complet par des personnes.</p></div></details>
-    <details class="detail"><summary>Services extérieurs contactés</summary><div><p>Par défaut, le fond de carte vient d’OpenFreeMap et d’OpenStreetMap. Avec <code>base=&quot;aucune&quot;</code>, aucun service n’est contacté au démarrage. Les données de l’IGN ne sont contactées que si vous les importez.</p></div></details>
-    <details class="detail"><summary>Limites</summary><div><ul class="liste-simple"><li>Carte à plat par défaut en intégration ; au-delà de 100 000 objets par couche, agréger avant d’envoyer.</li><li>Pas de rafraîchissement automatique : votre page renvoie ses données.</li><li>Par adresse, le composant lit des fichiers JSON (style, scène) et du GeoJSON ; GPX, KML et CSV s’importent dans l’application, pas encore par adresse dans le composant.</li><li>Le serveur qui héberge vos fichiers doit en autoriser la lecture depuis votre page (CORS).</li><li>Le composant n’utilise que des polices du système : une police propre à votre site n’est pas chargée dans la carte.</li><li>Pas de tuiles vectorielles ni de PMTiles.</li></ul></div></details>
+    <details class="detail"><summary>Services extérieurs contactés</summary><div><p>Par défaut, le fond de carte vient d’OpenFreeMap et d’OpenStreetMap. Avec <code>base=&quot;aucune&quot;</code>, aucun service n’est contacté au démarrage. Les données de l’IGN ne sont contactées qu’en cas d’import.</p></div></details>
+    <details class="detail"><summary>Limites</summary><div><ul class="liste-simple"><li>Carte à plat par défaut en intégration ; au-delà de 100 000 objets par couche, agréger avant d’envoyer.</li><li>Pas de rafraîchissement automatique : la page renvoie ses données.</li><li>Par adresse, le composant lit des fichiers JSON (style, scène) et du GeoJSON ; GPX, KML et CSV s’importent dans l’application, pas encore par adresse dans le composant.</li><li>Le serveur qui héberge les fichiers doit en autoriser la lecture depuis la page (CORS).</li><li>Le composant n’utilise que des polices du système : une police propre au site n’est pas chargée dans la carte.</li><li>Pas de tuiles vectorielles ni de PMTiles.</li></ul></div></details>
     <details class="detail"><summary>Maturité par partie</summary><div><ul class="liste-simple"><li>Dans Grist : en service.</li><li>Composant web : en développement actif, contrat de version 0.3.</li><li>Application Android : version de test.</li></ul></div></details>
   </section>
   <section class="partie" id="nouveautes" aria-labelledby="t-nouveautes">
@@ -566,7 +570,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       <div><b>v1.40.0</b><p>La scène 3D exportée peut maintenant avoir un sol : un aplat aux couleurs du thème, une dalle de maquette, ou le fond de carte rendu à plat, pour que le bâti ne flotte plus sur une table. Les luminaires du catalogue sont exportés avec leurs licences.</p></div>
       <div><b>v1.39.1</b><p>Correctif : l’export de la scène 3D en GLB échouait sur le site publié (un fichier de l’exporteur manquait). Il fonctionne, et un contrôle empêche que cela se reproduise.</p></div>
       <div><b>v1.39.0</b><p>La scène 3D d’Atlas sort en un seul fichier GLB : les objets, les surfaces extrudées (avec leurs cours) et, au choix, le bâti du fond, posés comme à l’écran, en mètres, avec leurs licences. De quoi les voir en réalité augmentée, les imprimer sous forme de QR ou les ouvrir dans n’importe quel lecteur 3D.</p></div>
-      <div><b>v1.38.0</b><p>Atlas s’ouvre propre : dans Grist, la première image a déjà les couleurs du thème, le fond de carte assorti et la vue où vous l’aviez laissé, sans enchaînement visible ni écran de chargement. Les textes provisoires (nom du projet, légende vide) n’apparaissent qu’avec les données.</p></div>
+      <div><b>v1.38.0</b><p>Atlas s’ouvre propre : dans Grist, la première image a déjà les couleurs du thème, le fond de carte assorti et la vue où elle avait été laissée, sans enchaînement visible ni écran de chargement. Les textes provisoires (nom du projet, légende vide) n’apparaissent qu’avec les données.</p></div>
       <div><b>v1.37.0</b><p>Atlas prend les couleurs de l’endroit où il s’ouvre : le thème du document, sinon celui de l’instance Grist (couleurs, police, thème sombre), avec un fond de carte assorti. Le logo se réduit à un glyphe neutre qui suit ces couleurs, et l’italique disparaît de l’interface. La carte d’un site qui embarque Atlas ne change pas.</p></div>
       <div><b>v1.36.0</b><p>Une page qui redessine ou extrude la figure (vue éclatée, aperçu en réalité augmentée) peut lire les géométries d’une couche : surfaces, lignes et points, avec leurs propriétés, leur visuel et leur légende. Une graine de thème du document s’écrit en six chiffres hexadécimaux, #RRGGBB.</p></div>
       <div><b>v1.35.0</b><p>Une ligne choisie dans Grist amène la carte sur son objet. Les maquettes 3D de pix2hdr, dont les textures sont compressées, s’affichent, y compris quand leur serveur demande un identifiant (saisi dans la page, jamais enregistré). Une page qui garde la carte à plat peut lire la vue, les bâtiments visibles et la position d’un clic, et verrouiller la vue plane.</p></div>
@@ -610,7 +614,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       <div><b>v1.15.0</b><p>Un bouton IGN, à côté d’OSM dans le panneau Couches, importe les données de l’IGN de la zone visible : routes (avec leur sens de circulation et leur nombre de voies), bâtiments extrudés par leur hauteur, cours d’eau, plans d’eau, végétation, voies ferrées, repères routiers, équipements, communes et départements. L’import annonce d’abord combien d’objets il va lire, avance page par page, s’annule et se reprend là où il s’était arrêté ; la couche arrive avec sa provenance, sa licence et la mention de source sur la carte. Les routes importées servent tout de suite aux itinéraires qui respectent les sens uniques.</p></div>
       <div><b>v1.14.2</b><p>Les routes importées d’OpenStreetMap portent leurs sens uniques : un itinéraire tracé dessus ne remonte plus une rue à sens unique, ni un rond-point à contresens (le sens de la BD TOPO de l’IGN passe avant celui d’OpenStreetMap quand les deux existent). Pour les applications qui affichent la carte : la sortie du pointeur est annoncée, « automatique » rend la main à la détection du réseau au lieu de garder un hors ligne forcé, et la mention de source donnée par l’application s’affiche en bas de la carte.</p></div>
       <div><b>v1.14.1</b><p>Quand une application affiche la carte d’Atlas, la carte n’apparaît plus avec le fond par défaut avant d’être configurée : un écran neutre « Chargement de la carte… » reste en place jusqu’à ce que l’application ait posé sa scène, puis laisse la place à la carte telle qu’elle l’a voulue. L’application peut aussi demander dès l’ouverture un fond et une charte de couleurs (plan, photographie aérienne, contraste élevé), ou se passer de l’écran d’attente.</p></div>
-      <div><b>v1.14.0</b><p>Quand les tronçons portent leur sens de circulation, comme ceux de la BD TOPO de l’IGN ou d’OpenStreetMap, un itinéraire suit le sens des rues : le chemin proposé ne remonte plus une rue à sens unique, et une case « Respecter les sens de circulation », cochée par défaut, laisse décider quand on veut l’ignorer. Sur le terrain, une flèche autour du point bleu montre la direction dans laquelle on avance. Une application web de votre organisation peut aussi afficher la carte d’Atlas dans ses pages — un tableau de bord, un outil de suivi — et la piloter, sans que vos données quittent l’application. La carte reste utilisable quand le fond de plan est en panne.</p></div>
+      <div><b>v1.14.0</b><p>Quand les tronçons portent leur sens de circulation, comme ceux de la BD TOPO de l’IGN ou d’OpenStreetMap, un itinéraire suit le sens des rues : le chemin proposé ne remonte plus une rue à sens unique, et une case « Respecter les sens de circulation », cochée par défaut, laisse décider quand on veut l’ignorer. Sur le terrain, une flèche autour du point bleu montre la direction dans laquelle on avance. Une application web d’une organisation peut aussi afficher la carte d’Atlas dans ses pages — un tableau de bord, un outil de suivi — et la piloter, sans que les données quittent l’application. La carte reste utilisable quand le fond de plan est en panne.</p></div>
       <div><b>v1.13.2</b><p>Ouvrir une scène reçue d’ailleurs — un lien, un catalogue partagé — est sans danger : un nom de couche, une étiquette ou une mention de source s’affichent toujours comme du texte et ne peuvent plus agir sur la page ni sur les clés gardées sur l’appareil.</p></div>
       <div><b>v1.13.1</b><p>Le téléphone, sans barre de navigation. Une vue composée sur un grand écran se rejoue à la taille du petit : l’ouverture recule pour que les entités restent dans le cadre. Choisir un contexte replie le panneau, et l’objet touché avec sa bulle se centre dans ce qui reste visible. Les boutons de la carte sont tous ronds et de même taille, et la rangée de pastilles qui défile se fond avec un flou progressif sur son bord.</p></div>
       <div><b>v1.13.0</b><p>Une pastille « Tournée » : elle démarre la tournée du contexte par l’objet le plus proche devant soi, affiche son avancement et sa longueur, et propose « Précédent », « Suivant » et « Arrêter ». La bulle d’objet a sa fermeture ronde et des flèches ‹ n / N › vers l’objet voisin, le long de la tournée ou de la liste. En Lecture, et pendant une tournée, un objet s’ouvre par sa bulle. Le panneau Contexte devient compact (consigne repliable, pictogramme et longueur des tournées). La légende se pose sur la ligne de l’attribution et cible aussi en Préparer ; la barre de sélection se compacte selon la largeur de la carte ; « Me localiser » n’apparaît que si la localisation est utilisable.</p></div>
@@ -712,8 +716,8 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     bouton.addEventListener('click', function () {
       var texte = b.querySelector('code').textContent;
       var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = 'Copier'; }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionnez le code'); });
-      else dit('Sélectionnez le code');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionner le code'); });
+      else dit('Sélectionner le code');
     });
   });
 </script>
@@ -733,9 +737,9 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   })();
 </script>
 <footer class="pied">
-  <p>Dans Grist : <em>Ajouter un widget</em> → <em>Custom</em> → collez l’adresse
-     <code>https://nic01asFr.github.io/Widgets-Grist/atlas/</code>, et donnez l’accès
-     <b>lecture et écriture</b>.</p>
+  <p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
+     <em>Entrer une URL personnalisée</em> avec l’adresse <code>https://nic01asFr.github.io/Widgets-Grist/atlas/</code> ; le widget
+     demande <b>lecture et écriture</b> (<em>Accès complet au document</em>).</p>
 </footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>

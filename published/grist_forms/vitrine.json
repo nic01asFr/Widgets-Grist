@@ -1,6 +1,6 @@
 {
   "nom": "Form Builder",
-  "pitch": "Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.",
+  "pitch": "Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.",
   "couleur": "#000091",
   "themeVisiteur": true,
   "tags": [
@@ -18,7 +18,7 @@
   "points": [
     {
       "titre": "Lié aux colonnes",
-      "texte": "chaque question vise une colonne de votre table : il n'y a pas de base intermédiaire, rien à recopier, rien à exporter."
+      "texte": "chaque question vise une colonne de la table : il n'y a pas de base intermédiaire, rien à recopier, rien à exporter."
     },
     {
       "titre": "Un parcours, pas une liste",
@@ -38,7 +38,7 @@
     },
     {
       "titre": "Une adresse qui existe",
-      "texte": "la personne choisit dans la liste de la Base adresse nationale : l’adresse complète, le code postal, la commune et les coordonnées s’écrivent dans vos colonnes. Un texte libre reste possible si le service ne répond pas."
+      "texte": "la personne choisit dans la liste de la Base adresse nationale : l’adresse complète, le code postal, la commune et les coordonnées s’écrivent dans les colonnes prévues. Un texte libre reste possible si le service ne répond pas."
     },
     {
       "titre": "Un lieu qui se complète",
@@ -90,15 +90,15 @@
     }
   ],
   "encart": {
-    "titre": "Tout reste dans votre document",
-    "texte": "Aucun service tiers entre la réponse et votre table, aucun compte à créer. Le formulaire publié est une page Grist : vous la partagez comme vous partagez n'importe quelle page, avec les droits que vous choisissez. Les conditions d'affichage servent le confort de lecture — ce sont les droits Grist qui protègent, et eux seuls. Deux exceptions, dites sous le champ : un champ d’adresse envoie les caractères tapés à la Géoplateforme (service de l’État) pour proposer des adresses — à la validation, pas à la frappe, sauf réglage contraire ; un lieu qui se complète envoie la position choisie aux services publics concernés."
+    "titre": "Tout reste dans le document",
+    "texte": "Aucun service tiers entre la réponse et la table, aucun compte à créer. Le formulaire publié est une page Grist : elle se partage comme n'importe quelle page, avec les droits choisis. Les conditions d'affichage servent le confort de lecture — ce sont les droits Grist qui protègent, et eux seuls. Deux exceptions, dites sous le champ : un champ d’adresse envoie les caractères tapés à la Géoplateforme (service de l’État) pour proposer des adresses — à la validation, pas à la frappe, sauf réglage contraire ; un lieu qui se complète envoie la position choisie aux services publics concernés."
   },
   "produit": {
     "accroche": "Composer, mettre en ligne, dépouiller : trois écrans du même outil, sur la même table. Rien ne transite ailleurs, et la synthèse ne demande aucun travail de remise en forme.",
     "chiffres": [
       {
         "valeur": "0",
-        "libelle": "service tiers entre la réponse et votre table"
+        "libelle": "service tiers entre la réponse et la table"
       },
       {
         "valeur": "0",
@@ -326,7 +326,7 @@
     },
     {
       "version": "v1.3.0",
-      "texte": "Un formulaire peut être servi hors de Grist et écrire dans votre document par la clé d’un formulaire natif : l’étape « Mettre en ligne » prépare la table (colonnes de tri « Conforme » et « Motifs », table de traitement privée pour le statut et les notes), puis génère une page autonome. Ce mode ne protège rien — toute personne qui a la page peut envoyer — et ne sait pas envoyer de pièces jointes ; l’étape le dit. Autour de lui : une question peut recevoir sa valeur de l’adresse de la page (un code scanné désigne un équipement), exiger un format (IBAN, SIREN, SIRET, code postal, code INSEE, courriel, téléphone — la même règle en JavaScript et en Python), et un lieu posé sur la carte complète l’adresse, la commune, le bâtiment et l’altitude depuis les services publics. Un sixième cas de la démonstration montre l’ensemble. Côté saisies : des bornes appliquées dans le navigateur (elles ne l’étaient que dans Grist), un curseur qui n’écrit rien tant qu’on n’y a pas touché, un compteur, des étiquettes libres, des pastilles colorées, une heure seule, une fin qui ne peut pas précéder son début, et des valeurs de départ (la date du jour, maintenant, la dernière saisie). Le contrat d’une saisie est gardé par un essai : le schéma déclare tous les widgets et toutes les options que le moteur lit, et une question « Dessin » ou « Signature » se relit enfin comme telle dans le compositeur."
+      "texte": "Un formulaire peut être servi hors de Grist et écrire dans le document par la clé d’un formulaire natif : l’étape « Mettre en ligne » prépare la table (colonnes de tri « Conforme » et « Motifs », table de traitement privée pour le statut et les notes), puis génère une page autonome. Ce mode ne protège rien — toute personne qui a la page peut envoyer — et ne sait pas envoyer de pièces jointes ; l’étape le dit. Autour de lui : une question peut recevoir sa valeur de l’adresse de la page (un code scanné désigne un équipement), exiger un format (IBAN, SIREN, SIRET, code postal, code INSEE, courriel, téléphone — la même règle en JavaScript et en Python), et un lieu posé sur la carte complète l’adresse, la commune, le bâtiment et l’altitude depuis les services publics. Un sixième cas de la démonstration montre l’ensemble. Côté saisies : des bornes appliquées dans le navigateur (elles ne l’étaient que dans Grist), un curseur qui n’écrit rien tant qu’on n’y a pas touché, un compteur, des étiquettes libres, des pastilles colorées, une heure seule, une fin qui ne peut pas précéder son début, et des valeurs de départ (la date du jour, maintenant, la dernière saisie). Le contrat d’une saisie est gardé par un essai : le schéma déclare tous les widgets et toutes les options que le moteur lit, et une question « Dessin » ou « Signature » se relit enfin comme telle dans le compositeur."
     },
     {
       "version": "v1.2.2",
@@ -338,7 +338,7 @@
     },
     {
       "version": "v1.2.0",
-      "texte": "Un champ d’adresse : la personne tape, valide, et choisit dans la liste de la Base adresse nationale. L’adresse complète s’écrit dans la colonne de la question, et le code postal, la commune, le code INSEE et les coordonnées dans des colonnes annexes que vous nommez — seulement pour une adresse réellement choisie. La recherche part à la validation par défaut, et une mention le dit sous le champ. Autres corrections : les conditions des quatre formulaires de démonstration n’agissaient pas (elles étaient écrites dans une forme que le moteur ignorait), et le mode « créer le schéma » crée maintenant les colonnes que le moteur écrit vraiment (rangs d’un classement, précision d’un « Autre », annexes d’une adresse)."
+      "texte": "Un champ d’adresse : la personne tape, valide, et choisit dans la liste de la Base adresse nationale. L’adresse complète s’écrit dans la colonne de la question, et le code postal, la commune, le code INSEE et les coordonnées dans des colonnes annexes nommées au choix — seulement pour une adresse réellement choisie. La recherche part à la validation par défaut, et une mention le dit sous le champ. Autres corrections : les conditions des quatre formulaires de démonstration n’agissaient pas (elles étaient écrites dans une forme que le moteur ignorait), et le mode « créer le schéma » crée maintenant les colonnes que le moteur écrit vraiment (rangs d’un classement, précision d’un « Autre », annexes d’une adresse)."
     },
     {
       "version": "v1.1.0",

@@ -225,89 +225,72 @@ function donneesStructurees(objet) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Le socle visuel, partage par toutes les pages.
+ * Le socle visuel, partage par toutes les pages : le design system maison.
  *
- * `--accent` est la seule variable qui change d'une page a l'autre : chaque
- * projet porte sa couleur, celle de son widget. Une page de presentation qui ne
- * ressemble pas au produit ment sur le produit — mais l'accueil, lui, reste
- * neutre pour laisser les cartes se distinguer entre elles.
+ * Les widgets vivent dans Grist : leurs pages prennent le theme maison avec la
+ * couleur de Grist en principale (`published/maison/hote.css`, genere par
+ * `scripts/theme-hote.mjs`). Les couleurs ne s'ecrivent qu'en `var(--kit-*)` ;
+ * les anciens noms (`--papier`, `--encre`…) restent comme alias, pour que les
+ * feuilles de chaque page n'aient pas a changer de vocabulaire.
+ *
+ * `published/maison/` est une copie a l'identique du dossier `ds/` du hub ; elle
+ * ne se modifie jamais a la main. Le texte ne descend pas sous 14 px, les cibles
+ * sous 44 px, et un etat ne se dit jamais par la seule couleur.
  */
-const PEAU_MAISON = {
-  clair: { papier: '#FAF7F0', surface: '#FFFFFF', encre: '#1A1814', plume: '#6B6355', filet: '#E6DFD1' },
-  sombre: { papier: '#14120F', surface: '#1D1A16', encre: '#F2EDE3', plume: '#9A9184', filet: '#2E2A23' },
-  display: 'Georgia, "Times New Roman", serif',
-  accent: '#8B5E3C',
-};
-
-/** Les variables d'une palette, sur une ligne. */
-function variables(p) {
-  return Object.entries(p).map(([k, v]) => `--${k}: ${v};`).join(' ');
-}
-
-/**
- * Le socle visuel — structure commune, peau du produit.
- *
- * La page d'un widget prend la palette et la typographie de ce widget : une
- * presentation qui ne ressemble pas au produit ment sur le produit, et c'est la
- * seule chose que le visiteur en voit avant de l'ouvrir. TaskFlow est dense et
- * bleute, Atlas creme et vermillon — leurs pages doivent l'etre aussi.
- *
- * Ce qui ne change pas : la grille, la hierarchie, le fil d'Ariane, le pied. On
- * doit sentir qu'on est toujours sur le meme site, sinon revenir a l'accueil
- * ressemble a un depart.
- *
- * Une peau qui declare ses deux versions suit le theme du visiteur ; une peau
- * qui n'en declare qu'une l'impose — c'est le cas d'un produit dont l'identite
- * est un parti pris.
- */
-function socle(accent, peau = {}) {
-  const clair = { ...PEAU_MAISON.clair, ...(peau.clair || {}) };
-  const sombre = peau.clair && !peau.sombre ? null : { ...PEAU_MAISON.sombre, ...(peau.sombre || {}) };
-  const display = peau.display || PEAU_MAISON.display;
+function socle() {
   return `
-:root { ${variables(clair)} --accent: ${accent || peau.accent || PEAU_MAISON.accent}; }
-${sombre ? `@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { ${variables(sombre)}${peau.accentSombre ? ` --accent: ${peau.accentSombre};` : ''} }
-}` : ''}
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--papier); color: var(--encre);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
 main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-h1, h2, h3 { font-family: ${display}; font-weight: 500;
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
   line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
 h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 p { margin: 0 0 1rem; color: var(--plume); }
-.eyebrow { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
   color: var(--plume); margin-bottom: 1.4rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-.tag { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
   border: 1px solid var(--filet); color: var(--plume); }
 .faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
-  font-size: .88rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
 .faits b { color: var(--encre); font-weight: 600; }
 .vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #4E9A5B; margin-right: .4rem; vertical-align: middle; }
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
 .pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
-  border-top: 1px solid var(--filet); font-size: .85rem; color: var(--plume); }
-code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .85em;
-  background: var(--surface); border: 1px solid var(--filet); border-radius: 4px;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
   padding: .1rem .35rem; }
 `;
 }
 
-/** Ouverture et fermeture d'un document — un seul endroit ou elles vivent. */
-function page({ titre, description, accent, peau, corps, css = '', meta = '', ld = '', scriptEntete = '' }) {
+/**
+ * Ouverture et fermeture d'un document — un seul endroit ou elles vivent.
+ * `racine` mene de la page a `published/` (« ./ », « ../../ »…) : les feuilles
+ * maison et les polices sont servies avec le site, pas depuis un tiers.
+ */
+function page({ titre, description, racine = './', corps, css = '', meta = '', ld = '', scriptEntete = '' }) {
+  const m = `${racine}maison/`;
   return `<!doctype html>
-<html lang="fr">
+<html lang="fr" data-pack="maison">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${echapper(titre)}</title>
 <meta name="description" content="${echapper(description || '')}">${meta}${ld}
-<style>${socle(accent, peau)}${css}</style>${scriptEntete}
+<link rel="preload" href="${m}figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${m}atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${m}maison.css">
+<link rel="stylesheet" href="${m}hote.css">
+<style>${socle()}${css}</style>${scriptEntete}
 </head>
 <body>
 ${corps}
@@ -350,19 +333,24 @@ function editorial() {
  * croire a une affiliation qui n'existe pas.
  */
 const CSS_ACCUEIL = `
-:root {
-  --papier: #ffffff; --surface: #f6f8fa; --encre: #1f2328; --plume: #59636e;
-  --filet: #d1d9e0; --accent: #0969da; --vert: #1a7f37;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --papier: #0d1117; --surface: #151b23; --encre: #e6edf3; --plume: #9198a1;
-    --filet: #3d444d; --accent: #4493f8; --vert: #3fb950;
-  }
-}
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
-  Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; }
-h1, h2, h3 { font-family: inherit; font-weight: 600; letter-spacing: -.01em; }
+body { line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0 0; }
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
+  font-size: 1rem; font-weight: 600; text-decoration: none;
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
+.bouton:hover { text-decoration: none; }
+.bouton.creux { background: none; color: var(--encre); border-color: var(--kit-bord-champ); font-weight: 500; }
+.bouton.creux:hover { border-color: var(--accent); }
+.etapes-demarrer { list-style: none; counter-reset: e; padding: 0; margin: 1.2rem 0 0;
+  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.etapes-demarrer li { counter-increment: e; background: var(--surface); border: 1px solid var(--filet);
+  border-radius: var(--rayon-moyen); padding: 1rem 1.1rem; }
+.etapes-demarrer li h3::before { content: counter(e) ". "; color: var(--accent); }
+.etapes-demarrer li p { margin: .4rem 0 0; }
+.savoir-titre { margin: 1.6rem 0 .4rem; }
+.savoir { margin: 0; padding-left: 1.2rem; color: var(--plume); }
+.savoir li { margin: .3rem 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.25; }
 h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
 h3 { font-size: 1rem; margin: 0 0 .3rem; }
@@ -374,7 +362,7 @@ a:hover { text-decoration: underline; }
 .manifeste .chapeau { font-size: 1.08rem; color: var(--plume); margin-top: 1rem; }
 .section { padding-top: 2.6rem; margin-top: 2.6rem; border-top: 1px solid var(--filet); }
 .section > p { max-width: 46rem; }
-.soustitre { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase;
+.soustitre { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase;
   color: var(--plume); font-weight: 600; margin-bottom: .8rem; }
 
 /* Les cartes : la densite d'une liste de depots, sans son habillage. */
@@ -394,31 +382,31 @@ a:hover { text-decoration: underline; }
   flex: 1; }
 .carte h2 { color: var(--accent); font-size: 1.05rem; }
 .carte p { font-size: .88rem; color: var(--plume); margin: .35rem 0 .8rem; flex: 1; }
-.carte .bas { display: flex; align-items: center; gap: 1rem; font-size: .75rem;
+.carte .bas { display: flex; align-items: center; gap: 1rem; font-size: .875rem;
   color: var(--plume); }
 .pastille { display: inline-flex; align-items: center; gap: .35rem; }
 .pastille::before { content: ''; width: .62rem; height: .62rem; border-radius: 50%;
   background: var(--teinte, var(--accent)); }
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
-.tag { font-size: .72rem; padding: .1rem .55rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .1rem .55rem; border-radius: 999px;
   border: 1px solid var(--filet); color: var(--plume); }
 
 /* Principes et outils : deux colonnes de texte, rien de plus. */
 .paves { display: grid; gap: 1.6rem 2rem; margin-top: 1.4rem;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .pave p { font-size: .92rem; color: var(--plume); margin: 0; }
-.pave .role { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase;
+.pave .role { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
   color: var(--plume); margin-bottom: .15rem; }
 
 /* Les declinaisons : un tableau, parce que ce sont trois fois les memes champs. */
 .decl { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: .92rem; }
-.decl th { text-align: left; font-size: .74rem; letter-spacing: .06em;
+.decl th { text-align: left; font-size: .875rem; letter-spacing: .06em;
   text-transform: uppercase; color: var(--plume); font-weight: 600;
   padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--filet); }
 .decl td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--filet);
   vertical-align: top; color: var(--plume); }
 .decl td:first-child { color: var(--encre); font-weight: 600; white-space: nowrap; }
-.decl td:last-child { font-size: .85rem; }
+.decl td:last-child { font-size: .875rem; }
 
 /* La chaine : l'ordre porte l'information, donc on le montre. */
 .chaine { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch;
@@ -426,7 +414,7 @@ a:hover { text-decoration: underline; }
 .maillon { flex: 1 1 9rem; background: var(--surface); border: 1px solid var(--filet);
   border-radius: 6px; padding: .8rem .9rem; }
 .maillon b { display: block; font-size: .9rem; margin-bottom: .2rem; }
-.maillon span { font-size: .8rem; color: var(--plume); line-height: 1.45; }
+.maillon span { font-size: .875rem; color: var(--plume); line-height: 1.45; }
 
 .liens { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem;
   font-size: .9rem; }
@@ -475,6 +463,25 @@ function rendreAccueil(projets, maintenant, base = '') {
     <div class="liens">
 ${(e.grist.liens || []).map((l) => `      <span><a href="${echapper(l.url)}">${echapper(l.nom)}</a> — ${echapper(l.texte)}</span>`).join('\n')}
     </div>
+  </section>`;
+
+  // Les deux gestes que cherche un visiteur : ajouter un widget a son document, lire le code.
+  const actions = !(e.actions || []).length ? '' : `    <div class="actions">
+${e.actions.map((a, i) => `      <a class="bouton${i ? ' creux' : ''}" href="${echapper(a.url)}">${echapper(a.libelle)}</a>`).join('\n')}
+    </div>`;
+
+  // Demarrer : les etapes, avec les libelles que Grist affiche, puis ce qu'il faut savoir avant.
+  const d = e.demarrer;
+  const demarrer = !(d && (d.etapes || []).length) ? '' : `  <section class="section" id="demarrer">
+    <h2>${echapper(d.titre || 'Démarrer')}</h2>
+    ${d.texte ? `<p>${echapper(d.texte)}</p>` : ''}
+    <ol class="etapes-demarrer">
+${d.etapes.map((x) => `      <li><h3>${echapper(x.titre)}</h3><p>${enLigne(x.texte)}</p></li>`).join('\n')}
+    </ol>
+${(d.savoir || []).length ? `    <h3 class="savoir-titre">À savoir</h3>
+    <ul class="savoir">
+${d.savoir.map((x) => `      <li>${enLigne(x)}</li>`).join('\n')}
+    </ul>` : ''}
   </section>`;
 
   const principes = !(e.principes || []).length ? '' : `  <section class="section">
@@ -539,7 +546,7 @@ ${e.ecosysteme.map((x) => `      <span><a href="${echapper(x.url)}">${echapper(x
   return page({
     titre,
     description: metaDescription,
-    meta: verification() + (base ? entete({ url: base, titre, description: metaDescription }) : ''),
+    meta: verification() + (base ? entete({ url: base, titre, description: metaDescription, image: fs.existsSync(path.join(PUBLIE, 'og.png')) ? 'og.png' : '' }) : ''),
     ld: base ? donneesStructurees({
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
@@ -559,22 +566,24 @@ ${e.ecosysteme.map((x) => `      <span><a href="${echapper(x.url)}">${echapper(x
   <div class="manifeste">
     <h1>${echapper(titre)}</h1>
     <p class="chapeau">${echapper(description)}</p>
+${actions}
   </div>
 
 ${surGrist}
-  <section class="section">
-    <h2>Les widgets</h2>
+  <section class="section" id="widgets">
+    <h2>${echapper(e.widgetsTitre || 'Les widgets')}</h2>
+    ${e.widgetsTexte ? `<p>${echapper(e.widgetsTexte)}</p>` : ''}
     <div class="grille">
 ${projets.map((p) => carteProjet(p, p.presentation, maintenant)).join('\n')}
     </div>
   </section>
 
-${[principes, declinaisons, chaine, fabrique, conventions, ecosysteme].filter(Boolean).join('\n')}
+${[demarrer, principes, declinaisons, chaine, fabrique, conventions, ecosysteme].filter(Boolean).join('\n')}
 </main>
 <footer class="pied">
-  <p>Pour ajouter ces widgets à une instance auto-hébergée, pointez
-     <code>GRIST_WIDGET_LIST_URL</code> vers <a href="manifest.json">manifest.json</a>.
-     Le code est sur <a href="https://github.com/nic01asFr/Widgets-Grist">GitHub</a>.</p>
+  <p>Sur une instance auto-hébergée, la variable <code>GRIST_WIDGET_LIST_URL</code> pointée vers
+     <a href="manifest.json">manifest.json</a> fait apparaître ces widgets dans la galerie de Grist.
+     Le code est sur <a href="https://github.com/nic01asFr/Widgets-Grist">GitHub</a>, sous licence MIT.</p>
   ${e.statut ? `<p>${echapper(e.statut)}</p>` : ''}
 </footer>`,
     css: CSS_ACCUEIL,
@@ -965,41 +974,41 @@ const CSS_PARCOURS = `
 .comparaison { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--filet); font-size: .93rem; }
 .comparaison caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
 .comparaison th, .comparaison td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--filet); vertical-align: top; font-weight: 400; }
-.comparaison thead th { background: var(--papier); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
+.comparaison thead th { background: var(--papier); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
 .comparaison tbody th { color: var(--plume); } .comparaison td:last-child { color: var(--encre); font-weight: 500; }
 .preuves ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .preuves li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1rem 1.1rem; }
 .preuves b { display: block; font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
-.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .76rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
+.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .875rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
 .chap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.4rem; align-items: start; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
 .chap.haut { display: block; } .chap.inverse .dit { order: 2; } .chap > .detail, .chap > .pleine { grid-column: 1 / -1; }
 .chap > .pleine:empty { display: none; }
 .chap .dit { max-width: 46rem; } .chap .dit h3 { font-size: 1.45rem; margin-bottom: .7rem; }
-.chap .num { display: block; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
+.chap .num { display: block; font-size: .875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
 .chap .dit p { font-size: .97rem; }
 .chap .pourquoi { font-size: .93rem; padding-left: .9rem; border-left: 3px solid var(--accent); color: var(--encre); }
 .chap .liens { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
 .chap .lien { color: var(--accent); }
-.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .82rem; color: var(--plume); margin-top: .5rem; }
+.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .chap .montre figure.vivante .cadre { aspect-ratio: 1200 / 760; }
-.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .85rem; color: var(--plume); margin-top: .5rem; }
+.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .demo-parcours .cadre { aspect-ratio: 16 / 9; }
 .detail { background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; margin: 1rem 0 .6rem; }
 .detail > summary { cursor: pointer; padding: .9rem 1.1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
 .detail > summary::-webkit-details-marker { display: none; } .detail > summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; } .detail[open] > summary::after { content: "−"; }
-.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
+.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
 .detail p, .detail li { font-size: .93rem; } .detail .comparaison { margin-top: .4rem; }
 .liste-simple { margin: 0 0 .6rem; padding-left: 1.2rem; color: var(--plume); } .liste-simple li { margin-bottom: .35rem; }
 .flux { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
 .flux > li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1.1rem 1.2rem; } .flux h3 { font-size: 1.1rem; margin-bottom: .4rem; } .flux p { font-size: .92rem; margin: 0 0 .6rem; }
-.flux .d { display: block; font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
+.flux .d { display: block; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
 .titre-flux { font-size: 1.3rem; margin: 0 0 .4rem; }
 main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
-.bloc-code pre { scrollbar-color: #5b5446 #1C1A17; }
+.bloc-code pre { scrollbar-color: var(--kit-bord-champ) var(--kit-surface-2); }
 .annexe-bloc { margin: 0 0 2.4rem; max-width: 46rem; } .annexe-bloc h2 { font-size: 1.4rem; } .annexe-bloc .bloc-code, .annexe-bloc .comparaison { max-width: 100%; margin: .6rem 0 1rem; } .annexe-bloc .liens { display: flex; flex-wrap: wrap; gap: .6rem; } .annexe-bloc .lien { color: var(--accent); }
-.bloc-code { background: #1C1A17; color: #E7DFD0; border-radius: 14px; overflow: hidden; }
-.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid #3a352d; font-size: .85rem; color: #BDB3A1; }
-.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid #5b5446; background: transparent; color: #F2EDE3; font: inherit; font-size: .85rem; cursor: pointer; } .copier:hover { background: #2c2823; }
+.bloc-code { background: var(--kit-surface-2); color: var(--kit-texte); border-radius: 14px; overflow: hidden; }
+.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid var(--kit-bord); font-size: .875rem; color: var(--kit-texte-2); }
+.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid var(--kit-bord-champ); background: transparent; color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; } .copier:hover { background: var(--kit-surface); }
 .bloc-code pre { margin: 0; padding: 1.1rem 1.2rem; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
 .bloc-code code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
 .carrousel { margin-top: 1.6rem; position: relative; }
@@ -1011,16 +1020,16 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
 .diapo.actif img, .carrousel:not(.pret) .diapo img { opacity: 1; }
 .diapo.tel { grid-template-columns: 14rem 1fr; }
 .diapo figure { margin: 0; } .diapo img { border: 1px solid var(--filet); border-radius: 10px; width: 100%; height: auto; display: block; } .diapo.tel img { width: auto; max-height: 30rem; margin: 0 auto; }
-.diapo figcaption { font-size: .8rem; color: var(--plume); margin-top: .5rem; }
+.diapo figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .diapo h4 { font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
-.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .74rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
-.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .875rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
+.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--kit-ombre); }
 .prec { left: -1.2rem; } .suiv { right: -1.2rem; } .prec:hover:not(:disabled), .suiv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .prec:disabled, .suiv:disabled { opacity: 0; pointer-events: none; }
 .carrousel:not(.pret) .prec, .carrousel:not(.pret) .suiv { display: none; }
 .commandes { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; }
 .compteur { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--plume); min-width: 3.4rem; }
 .sommaire { display: flex; flex-wrap: nowrap; gap: .35rem; margin: 0; padding: .2rem 0; list-style: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; position: relative; }
-.sommaire button { white-space: nowrap; font: inherit; font-size: .78rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
+.sommaire button { white-space: nowrap; font: inherit; font-size: .875rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
 .sommaire button:hover { border-color: var(--encre); color: var(--encre); } .sommaire button[aria-current="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
 @media (prefers-reduced-motion: reduce) { .diapo img { transition: none; } }
 @media (max-width: 52rem) {
@@ -1098,15 +1107,6 @@ const JS_VISITEUR = `
 }());
 </` + `script>`;
 
-/**
- * Le texte des éléments qui ont l'accent pour fond (boutons, numéros de la séquence) : la feuille commune l'écrit en blanc, en dur, ce qui est illisible sur un accent clair
- * (le sombre d'un thème du visiteur). Ajouté avec le script du visiteur, aux seules pages qui l'activent : sans thème posé, `--sur-accent` n'existe pas et le blanc reste.
- */
-const CSS_VISITEUR = `
-.bouton:not(.creux), .lancer { color: var(--sur-accent, #fff); }
-.sequence li::before { color: var(--sur-accent, #fff); }
-`;
-
 /** Le carrousel et le bouton « Copier » : sans ce script, la page reste entierement lisible (toutes les diapositives, le code). */
 const JS_PARCOURS = `
 <script>
@@ -1145,8 +1145,8 @@ const JS_PARCOURS = `
     bouton.addEventListener('click', function () {
       var texte = b.querySelector('code').textContent;
       var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = 'Copier'; }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionnez le code'); });
-      else dit('Sélectionnez le code');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionner le code'); });
+      else dit('Sélectionner le code');
     });
   });
 </` + `script>`;
@@ -1182,8 +1182,7 @@ function rendreAnnexe(p, annexe, base = '') {
   return page({
     titre,
     description,
-    accent: v.couleur,
-    peau: v.peau,
+    racine: '../../../',
     meta: (url ? entete({ url, titre, description, image: '' }) : '') + (ag && ag.llms ? `\n<link rel="alternate" type="text/plain" href="../../../${echapper(p.id)}/llms.txt" title="llms.txt">` : ''),
     ld: ag && url ? donneesStructurees({ '@context': 'https://schema.org', '@type': 'WebPage', name: titre, description, url, about: { '@type': 'SoftwareApplication', name: nom, applicationCategory: 'BusinessApplication', softwareVersion: ag.fiche.version } }) : '',
     css: CSS_PROJET + CSS_PRODUIT + CSS_PARCOURS,
@@ -1339,11 +1338,11 @@ const CSS_PRODUIT = `
 @media (min-width: 52rem) { .contexte { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem; } }
 .contexte h3 { font-size: 1.12rem; margin-bottom: .4rem; }
 .contexte p { font-size: .94rem; margin: 0 0 .7rem; }
-.contexte .role { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
-.contexte .exemple { font-size: .86rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
+.contexte .role { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+.contexte .exemple { font-size: .875rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
 .contexte .exemple b { color: var(--encre); font-weight: 600; margin-right: .3rem; }
 .contexte .utilise { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .9rem 0 0; }
-.contexte .utilise li { font-size: .74rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
+.contexte .utilise li { font-size: .875rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
 /* Ce que ce contexte apporte que les autres n'apportent pas : c'est la seule
    raison de montrer une capture de plus. */
 .contexte .pourquoi { font-size: .88rem; padding-left: .85rem;
@@ -1351,13 +1350,13 @@ const CSS_PRODUIT = `
 .contexte figure { margin: 0 0 1rem; }
 .contexte .large img { width: 100%; height: auto; display: block; border-radius: 12px;
   border: 1px solid var(--filet); }
-.contexte figcaption { font-size: .85rem; color: var(--plume); margin-top: .6rem; }
+.contexte figcaption { font-size: .875rem; color: var(--plume); margin-top: .6rem; }
 .telephones { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 /* Un cadre : sans lui, une capture verticale se lit comme une image mal recadree. */
 /* Un téléphone n'est pas plus large qu'un téléphone : seul dans sa colonne, il ne s'étire pas. */
 .telephone { max-width: 17rem; }
 .telephone .ecran { border: 8px solid var(--encre); border-radius: 26px; overflow: hidden;
-  background: var(--encre); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  background: var(--encre); box-shadow: var(--kit-ombre); }
 /* Le cadre suit l image, au lieu de lui imposer un rapport : une capture prise
    sur un autre appareil se trouvait rognee, et c est le haut de l ecran — la
    barre du produit — qui disparaissait. */
@@ -1368,7 +1367,7 @@ const CSS_PRODUIT = `
 .sequence li { counter-increment: pas; padding-top: 2.6rem; position: relative; }
 .sequence li::before { content: counter(pas); position: absolute; top: 0; left: 0;
   width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
-  font-size: .85rem; font-weight: 600; color: #fff; background: var(--accent); }
+  font-size: .875rem; font-weight: 600; color: var(--sur-accent); background: var(--accent); }
 .sequence li b { display: block; margin-bottom: .3rem; }
 .sequence li p { font-size: .93rem; margin: 0; }
 .facons .groupes { display: grid; gap: 2rem 2.6rem; grid-template-columns: minmax(0, 1fr); }
@@ -1381,7 +1380,7 @@ const CSS_PRODUIT = `
 .facons li p { font-size: .9rem; margin: .25rem 0 0; }
 .facons .porte { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
 /* Ou la porte tourne : c'est ce qui decide laquelle choisir. */
-.facons .ou { font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
+.facons .ou { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
   color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; }
 .contexte code, .sequence code, .facons code, .journal code, .mention code { font-size: .88em; padding: .05em .3em;
   border-radius: 4px; background: var(--filet); overflow-wrap: anywhere; }
@@ -1431,9 +1430,9 @@ const CSS_PROJET = `
   max-width: 40rem; margin: 1rem 0 0; }
 .accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
 .boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
-.bouton { display: inline-block; padding: .8rem 1.3rem; border-radius: 10px;
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
   font-size: .95rem; font-weight: 600; text-decoration: none;
-  background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
 .bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
   font-weight: 500; }
 .bouton.creux:hover { border-color: var(--accent); }
@@ -1443,12 +1442,12 @@ section { margin: 0 0 3rem; }
   background: var(--surface); border: 1px solid var(--filet); border-radius: 10px; }
 .vue b { font-weight: 600; min-width: 8.5rem; }
 .vue span { color: var(--plume); font-size: .9rem; flex: 1; }
-.vue a { font-size: .82rem; color: var(--accent); text-decoration: none;
+.vue a { font-size: .875rem; color: var(--accent); text-decoration: none;
   white-space: nowrap; }
 /* Une version precedente reste atteignable — son adresse vit dans des
    documents — mais elle ne se presente plus comme le chemin a prendre. */
 .vue.passee { opacity: .62; }
-.vue.passee em { font-style: normal; font-weight: 400; font-size: .78rem;
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
   color: var(--plume); }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
@@ -1459,7 +1458,7 @@ section { margin: 0 0 3rem; }
 .points li b { color: var(--encre); font-weight: 600; }
 .journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
 .journal div { margin-bottom: 1.1rem; }
-.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
 .journal p { margin: .2rem 0 0; font-size: .92rem; }
 .encart { background: var(--surface); border: 1px solid var(--filet);
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
@@ -1472,19 +1471,19 @@ section { margin: 0 0 3rem; }
 .cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
 /* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
    hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
-.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: #fff; display: flex; flex-direction: column;
-  box-shadow: 0 0 0 100vmax rgba(20, 16, 12, .62); }
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
 .cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
-.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid #ddd5c8;
-  background: #fff; color: #1f2933; font-size: .85rem; border-radius: 10px 10px 0 0; }
-.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid #1f2933; border-radius: 6px; background: #fff; color: #1f2933; font: inherit; font-size: .85rem; cursor: pointer; }
-.fermer:hover { background: #eef2f6; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
 .lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
   padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
-  font: inherit; font-weight: 600; color: #fff; background: var(--accent);
-  box-shadow: 0 6px 24px rgba(0,0,0,.28); }
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
 .lancer:hover { filter: brightness(1.08); }
-.mention { font-size: .85rem; margin-top: .7rem; }
+.mention { font-size: .875rem; margin-top: .7rem; }
 `;
 
 /**
@@ -1591,7 +1590,7 @@ function sectionApercu(p, image) {
   const demo = (p.presentation.produit || {}).apercu || {};
   const url = demo.url || `${principal.url}${principal.url.includes('?') ? '&' : '?'}vitrine=1`;
   const mention = demo.mention
-    || 'L’aperçu s’exécute dans votre navigateur, sans document Grist : les données y sont fictives.';
+    || 'L’aperçu s’exécute dans le navigateur, sans document Grist : les données y sont fictives.';
   return `  <section class="apercu">
 ${cadre({ url, image, alt: `Aperçu du widget ${p.presentation.nom || p.id}` })}
     <p class="mention">${enLigne(mention)}</p>
@@ -1691,6 +1690,9 @@ function rendreProjet(p, maintenant, base = '') {
   const principal = principalDe(p);
   const acces = principal.accessLevel === 'full' ? 'lecture et écriture'
     : principal.accessLevel === 'read table' ? 'lecture seule' : 'aucun accès aux données';
+  // Le libellé que Grist affiche pour ce niveau d'accès (grist-core, fr.client.json, CustomSectionConfig).
+  const accesGrist = principal.accessLevel === 'full' ? 'Accès complet au document'
+    : principal.accessLevel === 'read table' ? 'Lire les données source sélectionnées' : 'Pas d’accès au document';
 
   const image = apercuDe(p.id);
   const produit = v.produit || {};
@@ -1752,8 +1754,7 @@ function rendreProjet(p, maintenant, base = '') {
   return page({
     titre,
     description,
-    accent: v.couleur,
-    peau: v.peau,
+    racine: '../../',
     meta: url ? entete({ url, titre, description, image }) : '',
     ld: url ? donneesStructurees({
       '@context': 'https://schema.org',
@@ -1771,7 +1772,7 @@ function rendreProjet(p, maintenant, base = '') {
     }) : '',
     // Le style des diapositives est celui des parcours : il suit dès qu'un contexte défile à l'horizontale.
     scriptEntete: v.themeVisiteur === true ? JS_VISITEUR : '',
-    css: CSS_PROJET + (Object.keys(produit).length ? CSS_PRODUIT : '') + (v.themeVisiteur === true ? CSS_VISITEUR : '')
+    css: CSS_PROJET + (Object.keys(produit).length ? CSS_PRODUIT : '')
       + ((parcours || (produit.contextes || []).some((c) => c.carrousel)) ? CSS_PARCOURS : '')
       + ((produit.contextes || []).some((c) => c.carrousel) ? CSS_CONTEXTE_CARROUSEL : ''),
     corps: `<main>
@@ -1795,9 +1796,9 @@ function rendreProjet(p, maintenant, base = '') {
 ${parcours && (parcours.statut || []).length ? `  <p class="statut">${parcours.statut.map((x) => `<span><b>${echapper(x.niveau)}</b> ${echapper(x.texte || '')}</span>`).join('')}</p>\n` : ''}${rendu ? `${rendu.nav}\n` : ''}${sections.join('\n')}
 </main>${sections.some((x) => x.includes('class="cadre"')) ? JS_CADRES : ''}${sections.some((x) => x.includes('class="carrousel"') || x.includes('class="bloc-code"')) ? JS_PARCOURS : ''}${Object.keys(produit).length ? JS_REVELER : ''}
 <footer class="pied">
-  <p>Dans Grist : <em>Ajouter un widget</em> → <em>Custom</em> → collez l’adresse
-     <code>${echapper(principal.url)}</code>, et donnez l’accès
-     <b>${echapper(acces)}</b>.</p>
+  <p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
+     <em>Entrer une URL personnalisée</em> avec l’adresse <code>${echapper(principal.url)}</code> ; le widget
+     demande <b>${echapper(acces)}</b> (<em>${echapper(accesGrist)}</em>).</p>
 </footer>`,
   });
 }

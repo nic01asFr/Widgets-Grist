@@ -1,6 +1,6 @@
 {
   "nom": "Atlas",
-  "pitch": "Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.",
+  "pitch": "Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.",
   "couleur": "#3E5DE7",
   "tags": [
     "Cartographie",
@@ -65,7 +65,7 @@
     },
     {
       "version": "v1.38.0",
-      "texte": "Atlas s’ouvre propre : dans Grist, la première image a déjà les couleurs du thème, le fond de carte assorti et la vue où vous l’aviez laissé, sans enchaînement visible ni écran de chargement. Les textes provisoires (nom du projet, légende vide) n’apparaissent qu’avec les données."
+      "texte": "Atlas s’ouvre propre : dans Grist, la première image a déjà les couleurs du thème, le fond de carte assorti et la vue où elle avait été laissée, sans enchaînement visible ni écran de chargement. Les textes provisoires (nom du projet, légende vide) n’apparaissent qu’avec les données."
     },
     {
       "version": "v1.37.0",
@@ -241,7 +241,7 @@
     },
     {
       "version": "v1.14.0",
-      "texte": "Quand les tronçons portent leur sens de circulation, comme ceux de la BD TOPO de l’IGN ou d’OpenStreetMap, un itinéraire suit le sens des rues : le chemin proposé ne remonte plus une rue à sens unique, et une case « Respecter les sens de circulation », cochée par défaut, laisse décider quand on veut l’ignorer. Sur le terrain, une flèche autour du point bleu montre la direction dans laquelle on avance. Une application web de votre organisation peut aussi afficher la carte d’Atlas dans ses pages — un tableau de bord, un outil de suivi — et la piloter, sans que vos données quittent l’application. La carte reste utilisable quand le fond de plan est en panne."
+      "texte": "Quand les tronçons portent leur sens de circulation, comme ceux de la BD TOPO de l’IGN ou d’OpenStreetMap, un itinéraire suit le sens des rues : le chemin proposé ne remonte plus une rue à sens unique, et une case « Respecter les sens de circulation », cochée par défaut, laisse décider quand on veut l’ignorer. Sur le terrain, une flèche autour du point bleu montre la direction dans laquelle on avance. Une application web d’une organisation peut aussi afficher la carte d’Atlas dans ses pages — un tableau de bord, un outil de suivi — et la piloter, sans que les données quittent l’application. La carte reste utilisable quand le fond de plan est en panne."
     },
     {
       "version": "v1.13.2",
@@ -325,7 +325,7 @@
           "ancre": "cas"
         },
         {
-          "libelle": "Mettre une carte dans mon site",
+          "libelle": "Mettre une carte dans un site",
           "ancre": "composant"
         },
         {
@@ -368,11 +368,11 @@
           ],
           [
             "Des données copiées chez un tiers",
-            "Vos données restent chez vous"
+            "Les données restent sur leur instance"
           ],
           [
             "Une carte figée",
-            "Couleurs, filtres, récit, relief : à votre main"
+            "Couleurs, filtres, récit, relief : au choix"
           ]
         ]
       },
@@ -384,7 +384,7 @@
         },
         {
           "valeur": "1",
-          "libelle": "balise à ajouter à votre page",
+          "libelle": "balise à ajouter à la page",
           "preuve": "`<atlas-bi>`, le code est plus bas"
         },
         {
@@ -394,7 +394,7 @@
         },
         {
           "valeur": "MIT",
-          "libelle": "code libre, à héberger chez vous",
+          "libelle": "code libre, à héberger soi-même",
           "preuve": "fichier LICENSE du dépôt"
         }
       ],
@@ -417,9 +417,9 @@
           "chapitres": [
             {
               "num": "1 · Mettre ses données en valeur",
-              "titre": "Faire parler vos données",
+              "titre": "Faire parler les données",
               "paragraphes": [
-                "Couleurs, tailles et étiquettes viennent de vos colonnes ; la légende se construit seule. Relief, bâtiments, lumière du jour, objets en 3D, volumes, trafic simulé, récit : chaque réglage est enregistré avec le document, et celui qui ouvre la scène retrouve la même carte."
+                "Couleurs, tailles et étiquettes viennent des colonnes ; la légende se construit seule. Relief, bâtiments, lumière du jour, objets en 3D, volumes, trafic simulé, récit : chaque réglage est enregistré avec le document, et celui qui ouvre la scène retrouve la même carte."
               ],
               "pourquoi": "Un tableau de lignes devient quelque chose qu’on comprend d’un regard.",
               "diapositives": [
@@ -521,7 +521,7 @@
                   ]
                 },
                 {
-                  "titre": "Du trafic sur vos routes",
+                  "titre": "Du trafic sur les routes",
                   "image": "cas-trafic.jpg",
                   "alt": "Des voitures et des bus en 3D qui roulent sur les rues de l’IGN autour du Palais Longchamp",
                   "legende": "Des véhicules (blanc : voitures, orange : poids lourds) sur les rues importées de l’IGN ; les allées du parc, à droite, restent vides. Trafic simulé.",
@@ -567,15 +567,15 @@
             },
             {
               "num": "2 · L’exploiter grâce à Grist",
-              "titre": "Votre tableau Grist, affiché et modifiable sur la carte",
+              "titre": "Le tableau Grist, affiché et modifiable sur la carte",
               "paragraphes": [
-                "Une table de votre document qui contient des lieux s’affiche sur la carte en un clic, sans export. Cliquez un objet : sa fiche s’ouvre, avec les champs de sa ligne. Corrigez-la, ou redessinez l’objet sur la carte, et la ligne du tableau est mise à jour. Modifiez une ligne dans Grist, et la carte suit.",
+                "Une table du document qui contient des lieux s’affiche sur la carte en un clic, sans export. Un clic sur un objet ouvre sa fiche, avec les champs de sa ligne. La corriger, ou redessiner l’objet sur la carte, met à jour la ligne du tableau. Une ligne modifiée dans Grist, et la carte suit.",
                 "Qui a le droit de lire voit la carte, qui a le droit d’écrire peut la modifier : ce sont les règles de Grist, Atlas n’en ajoute pas."
               ],
               "pourquoi": "Pas de copie à garder à jour : la carte et le tableau sont la même donnée.",
               "diapositives": [
                 {
-                  "titre": "Vos tables deviennent des couches",
+                  "titre": "Les tables deviennent des couches",
                   "image": "cas-couches.jpg",
                   "alt": "Le panneau des couches : cinq couches, chacune liée à une table du document",
                   "legende": "Le panneau des couches : cinq couches, chacune liée à une table du document.",
@@ -605,11 +605,11 @@
                   "image": "cas-fiche.jpg",
                   "alt": "La fiche d’un piège à côté de la carte : les champs de la ligne de la table",
                   "legende": "La fiche d’un objet, à droite ; la sélection reste visible sur la carte.",
-                  "texte": "Cliquer un objet ouvre sa fiche : la ligne de la table, avec ses champs typés, ses listes de choix et ses références. Ce qu’on y écrit va dans le document. Plusieurs objets se sélectionnent ensemble et se parcourent avec ◀ ▶.",
+                  "texte": "Cliquer un objet ouvre sa fiche : la ligne de la table, avec ses champs typés, ses listes de choix et ses références. Ce qu’on y écrit va dans le document. Plusieurs objets se sélectionnent ensemble et se parcourent avec les flèches précédent et suivant.",
                   "etiquettes": [
                     "Fiche d’objet",
                     "Champs typés",
-                    "Revue ◀ ▶"
+                    "Revue avec flèches précédent et suivant"
                   ]
                 },
                 {
@@ -695,7 +695,7 @@
                   "texte": "L’agent choisit un objet dans une liste, prend « le plus proche de moi » ou le touche : le formulaire proposé par l’équipe s’ouvre dessus, champs obligatoires signalés, valeurs de départ (date du jour, personne connectée). Un envoi écrit la ligne dans la table. Cela marche dans le navigateur d’un téléphone comme dans l’application.",
                   "etiquettes": [
                     "Formulaires de Grist",
-                    "Le plus proche de moi",
+                    "« Le plus proche de moi »",
                     "Valeurs de départ"
                   ]
                 },
@@ -788,17 +788,17 @@
         },
         {
           "id": "composant",
-          "court": "Dans votre site",
-          "titre": "Atlas dans votre site, à vos couleurs",
-          "intro": "Les mêmes cartes, hors de Grist : une balise dans votre page ou votre application. Vous les personnalisez, puis vous les intégrez.",
+          "court": "Dans un site",
+          "titre": "Atlas dans un site, à ses couleurs",
+          "intro": "Les mêmes cartes, hors de Grist : une balise dans une page ou une application. Elles se personnalisent, puis s’intègrent.",
           "fluxTitre": "Trois flux, qui peuvent venir d’ailleurs",
-          "fluxTexte": "Une carte se compose de trois choses indépendantes. Chacune se donne en bloc dans la page, ou par l’adresse d’un fichier que votre page lit : ce fichier peut être hébergé sur votre site ou ailleurs, à condition d’en autoriser la lecture depuis votre page.",
+          "fluxTexte": "Une carte se compose de trois choses indépendantes. Chacune se donne en bloc dans la page, ou par l’adresse d’un fichier que la page lit : ce fichier peut être hébergé sur le site ou ailleurs, à condition d’en autoriser la lecture depuis la page.",
           "flux": [
             {
               "titre": "Un style",
               "texte": "La charte : quatre couleurs, une famille de caractères. Atlas en déduit palettes, légende, bulles et fond de plan, puis mesure la lisibilité.",
               "vientDe": [
-                "un fichier JSON à votre adresse",
+                "un fichier JSON à son adresse",
                 "un bloc dans la page",
                 "la page elle-même (`charte=\"herite\"`)"
               ]
@@ -807,17 +807,17 @@
               "titre": "Une scène",
               "texte": "Le manifeste : quelles couches, quelle caméra, quels filtres, quelle légende.",
               "vientDe": [
-                "un fichier JSON à votre adresse",
+                "un fichier JSON à son adresse",
                 "un bloc dans la page",
-                "avec le profil complet, une scène Atlas que votre page envoie par `setScene`"
+                "avec le profil complet, une scène Atlas que la page envoie par `setScene`"
               ]
             },
             {
               "titre": "Des données",
-              "texte": "Des objets géographiques (GeoJSON), fournis par votre page. Dans l’application, on importe aussi GPX, KML et CSV.",
+              "texte": "Des objets géographiques (GeoJSON), fournis par la page. Dans l’application, on importe aussi GPX, KML et CSV.",
               "vientDe": [
                 "un fichier GeoJSON hébergé sur un site",
-                "ce que votre page a déjà (une table Grist qu’elle lit, une API)",
+                "ce que la page a déjà (une table Grist qu’elle lit, une API)",
                 "un flux ouvert relu en continu, comme « Rennes en direct »"
               ]
             }
@@ -825,12 +825,12 @@
           "chapitres": [
             {
               "num": "5 · La personnaliser et l’intégrer",
-              "titre": "À vos couleurs, dans votre page, en une balise",
+              "titre": "Aux couleurs du site, dans la page, en une balise",
               "paragraphes": [
-                "Vous donnez la couleur de votre marque, celle du texte et celle du fond. Atlas choisit la famille de caractères la plus proche parmi celles du système, sans rien télécharger, et vous dit ce qui ne passe pas, par exemple un jaune trop pâle sur fond blanc. L’atelier montre le résultat et écrit le code au fur et à mesure : vous le collez dans votre page.",
-                "Rien ne s’affiche tant que votre page n’a pas déclaré son adresse : une carte inconnue reste muette. Avec l’option `base=\"aucune\"`, aucun service extérieur n’est contacté au démarrage."
+                "Trois couleurs suffisent : celle de la marque, celle du texte et celle du fond. Atlas choisit la famille de caractères la plus proche parmi celles du système, sans rien télécharger, et signale ce qui ne passe pas, par exemple un jaune trop pâle sur fond blanc. L’atelier montre le résultat et écrit le code au fur et à mesure : il se colle dans la page.",
+                "Rien ne s’affiche tant que la page n’a pas déclaré son adresse : une carte inconnue reste muette. Avec l’option `base=\"aucune\"`, aucun service extérieur n’est contacté au démarrage."
               ],
-              "pourquoi": "Vos visiteurs ne voient pas une carte étrangère collée dans la page, et vous ne montez aucun serveur de cartes.",
+              "pourquoi": "Les visiteurs ne voient pas une carte étrangère collée dans la page, et aucun serveur de cartes n’est à monter.",
               "liens": [
                 {
                   "libelle": "Le guide d’intégration complet",
@@ -848,7 +848,7 @@
                 }
               },
               "code": {
-                "titre": "HTML : à coller dans votre page",
+                "titre": "HTML : à coller dans la page",
                 "langage": "html",
                 "source": "<!-- 1. Le composant Atlas (une ligne) -->\n<script type=\"module\" src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js\"></script>\n\n<!-- 2. La carte : style, scène et données par adresse -->\n<atlas-bi src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/index.html\"\n          charte=\"/carte/charte.json\"\n          manifeste=\"/carte/scene.json\"\n          donnees=\"/carte/sites.geojson\"\n          fond=\"plan\" style=\"display:block; height:480px\"></atlas-bi>"
               }
@@ -858,8 +858,8 @@
               "titre": "Une application complète depuis une simple page GitHub",
               "inverse": true,
               "paragraphes": [
-                "Atlas est servi par GitHub Pages : votre page n’a qu’une balise à ajouter, sans serveur ni base de données. Celle de droite lit la circulation et les bus de Rennes en direct, et ne stocke rien.",
-                "Pour exploiter vos propres données, vous passez par Grist : saisie, formulaires et droits s’y règlent, et la même carte s’y ouvre aussi."
+                "Atlas est servi par GitHub Pages : la page n’a qu’une balise à ajouter, sans serveur ni base de données. Celle de droite lit la circulation et les bus de Rennes en direct, et ne stocke rien.",
+                "Pour exploiter ses propres données, le chemin passe par Grist : saisie, formulaires et droits s’y règlent, et la même carte s’y ouvre aussi."
               ],
               "pourquoi": "Une application qui marche le jour même, sans infrastructure.",
               "liens": [],
@@ -882,7 +882,7 @@
                   },
                   {
                     "titre": "D’où viennent les données",
-                    "texte": "Votre page doit pouvoir les lire depuis un navigateur : un portail de données ouvertes, un fichier hébergé qui en autorise la lecture, ou un document Grist partagé en lecture."
+                    "texte": "La page doit pouvoir les lire depuis un navigateur : un portail de données ouvertes, un fichier hébergé qui en autorise la lecture, ou un document Grist partagé en lecture."
                   }
                 ]
               }
@@ -930,17 +930,17 @@
         {
           "titre": "Services extérieurs contactés",
           "paragraphes": [
-            "Par défaut, le fond de carte vient d’OpenFreeMap et d’OpenStreetMap. Avec `base=\"aucune\"`, aucun service n’est contacté au démarrage. Les données de l’IGN ne sont contactées que si vous les importez."
+            "Par défaut, le fond de carte vient d’OpenFreeMap et d’OpenStreetMap. Avec `base=\"aucune\"`, aucun service n’est contacté au démarrage. Les données de l’IGN ne sont contactées qu’en cas d’import."
           ]
         },
         {
           "titre": "Limites",
           "liste": [
             "Carte à plat par défaut en intégration ; au-delà de 100 000 objets par couche, agréger avant d’envoyer.",
-            "Pas de rafraîchissement automatique : votre page renvoie ses données.",
+            "Pas de rafraîchissement automatique : la page renvoie ses données.",
             "Par adresse, le composant lit des fichiers JSON (style, scène) et du GeoJSON ; GPX, KML et CSV s’importent dans l’application, pas encore par adresse dans le composant.",
-            "Le serveur qui héberge vos fichiers doit en autoriser la lecture depuis votre page (CORS).",
-            "Le composant n’utilise que des polices du système : une police propre à votre site n’est pas chargée dans la carte.",
+            "Le serveur qui héberge les fichiers doit en autoriser la lecture depuis la page (CORS).",
+            "Le composant n’utilise que des polices du système : une police propre au site n’est pas chargée dans la carte.",
             "Pas de tuiles vectorielles ni de PMTiles."
           ]
         },
@@ -958,13 +958,13 @@
     "annexes": [
       {
         "id": "integrer",
-        "titre": "Mettre une carte Atlas dans votre page",
+        "titre": "Mettre une carte Atlas dans une page",
         "chapeau": "Trois étapes, sans serveur de cartes à monter. Ce guide dit l’essentiel ; le contrat complet (commandes, événements, limites mesurées) est dans la documentation du dépôt.",
         "blocs": [
           {
             "titre": "Étape 1 : charger le composant",
             "paragraphes": [
-              "Une ligne dans votre page. L’adresse publique suit toujours la dernière version ; pour une version figée, copiez le dossier d’Atlas chez vous et visez-le."
+              "Une ligne dans la page. L’adresse publique suit toujours la dernière version ; pour une version figée, copier le dossier d’Atlas sur son propre site et viser cette copie."
             ],
             "code": {
               "titre": "HTML",
@@ -975,8 +975,8 @@
           {
             "titre": "Étape 2 : poser la carte",
             "paragraphes": [
-              "La balise `<atlas-bi>` reçoit l’adresse d’Atlas, et ce qui décrit votre carte : une charte (couleurs, caractères), des données, éventuellement un manifeste. Chaque morceau s’écrit en bloc dans la page, ou par l’adresse d’un fichier JSON que votre page lit.",
-              "Sans manifeste, le composant déduit les couches, les identifiants, la clé métier et les couleurs de vos données, et dit ce qu’il a décidé (événement `atlas-bi-configure`)."
+              "La balise `<atlas-bi>` reçoit l’adresse d’Atlas, et ce qui décrit la carte : une charte (couleurs, caractères), des données, éventuellement un manifeste. Chaque morceau s’écrit en bloc dans la page, ou par l’adresse d’un fichier JSON que la page lit.",
+              "Sans manifeste, le composant déduit les couches, les identifiants, la clé métier et les couleurs des données, et dit ce qu’il a décidé (événement `atlas-bi-configure`)."
             ],
             "code": {
               "titre": "HTML",
@@ -987,8 +987,8 @@
           {
             "titre": "Étape 3 : servir la page",
             "paragraphes": [
-              "Votre page doit être servie en http ou https, depuis n’importe quel site statique, GitHub Pages compris. Un fichier ouvert directement depuis le disque (`file://`) n’est pas accepté : Atlas ne répond qu’à une page dont l’origine est déclarée.",
-              "L’élément déclare lui-même l’origine de votre page à Atlas (attribut `hote` pour la changer). Une page qui ne s’est pas déclarée ne reçoit rien : une carte inconnue reste muette."
+              "La page doit être servie en http ou https, depuis n’importe quel site statique, GitHub Pages compris. Un fichier ouvert directement depuis le disque (`file://`) n’est pas accepté : Atlas ne répond qu’à une page dont l’origine est déclarée.",
+              "L’élément déclare lui-même l’origine de la page à Atlas (attribut `hote` pour la changer). Une page qui ne s’est pas déclarée ne reçoit rien : une carte inconnue reste muette."
             ]
           },
           {
@@ -1006,11 +1006,11 @@
                 ],
                 [
                   "`donnees`, `manifeste`, `charte`",
-                  "L’adresse d’un fichier JSON que votre page lit (http ou https, 16 Mo au plus), ou un bloc `<script type=\"application/json\" data-atlas=\"…\">` : l’un ou l’autre, jamais les deux."
+                  "L’adresse d’un fichier JSON que la page lit (http ou https, 16 Mo au plus), ou un bloc `<script type=\"application/json\" data-atlas=\"…\">` : l’un ou l’autre, jamais les deux."
                 ],
                 [
                   "`charte=\"herite\"`",
-                  "La carte prend les couleurs et la famille de caractères de votre page."
+                  "La carte prend les couleurs et la famille de caractères de la page."
                 ],
                 [
                   "`fond`",
@@ -1022,7 +1022,7 @@
                 ],
                 [
                   "`cadrage=\"aucun\"`",
-                  "Garde la caméra par défaut au lieu de cadrer la carte sur vos données."
+                  "Garde la caméra par défaut au lieu de cadrer la carte sur les données."
                 ],
                 [
                   "`profil=\"complet\"`",
@@ -1030,7 +1030,7 @@
                 ],
                 [
                   "`evenements-api`",
-                  "Fait remonter aussi l’effet de vos propres commandes."
+                  "Fait remonter aussi l’effet des commandes de la page."
                 ],
                 [
                   "`ratio-max`",
@@ -1043,7 +1043,7 @@
             "titre": "Piloter la carte",
             "paragraphes": [
               "Chaque commande est une promesse : elle se résout par l’accusé de la carte, ou se rejette avec une erreur. `batch` envoie jusqu’à 100 ordres en un aller-retour. Les gestes de la personne reviennent comme des événements : `atlas-bi-select`, `atlas-bi-hover`, `atlas-bi-filter`, `atlas-bi-camera`, `atlas-bi-time`, `atlas-bi-erreur`.",
-              "C’est votre page qui détient l’état (filtres, sélection, temps) : la carte l’applique, le dessine et vous le dit."
+              "C’est la page qui détient l’état (filtres, sélection, temps) : la carte l’applique, le dessine et le signale."
             ],
             "code": {
               "titre": "JavaScript",
@@ -1092,9 +1092,9 @@
             "titre": "Ce qu’il faut savoir",
             "liste": [
               "Au-delà de 100 000 objets par couche, agrégez avant d’envoyer (hexagones, grille ou unités administratives).",
-              "Le composant n’utilise que des polices du système : une police propre à votre site est ramenée à la famille la plus proche.",
-              "La carte ne se rafraîchit pas seule : votre page renvoie ses données quand elles changent.",
-              "Les fichiers que votre page lit doivent en autoriser la lecture (CORS) s’ils sont hébergés ailleurs.",
+              "Le composant n’utilise que des polices du système : une police propre au site est ramenée à la famille la plus proche.",
+              "La carte ne se rafraîchit pas seule : la page renvoie ses données quand elles changent.",
+              "Les fichiers que la page lit doivent en autoriser la lecture (CORS) s’ils sont hébergés ailleurs.",
               "Ce qui n’est pas un contrat : l’adresse publique suit la dernière version. Les hôtes qui veulent une version figée copient le dossier."
             ]
           },
@@ -1187,7 +1187,7 @@
             "titre": "Suivre la dernière version, ou figer la sienne",
             "paragraphes": [
               "L’adresse publique suit toujours la dernière version : pratique pour essayer, risqué pour une application en production. Deux protections : le contrat de la carte (0.3) est additif, et une évolution qui changerait le sens d’une commande donnerait un 0.4, annoncé aux hôtes avant publication ; le client des hôtes, un seul fichier, se fige par son empreinte SHA-384.",
-              "Pour ne dépendre de personne, prenez le paquet web figé : à chaque version, une archive d’environ 9 Mo (MapLibre, three.js et les polices y sont : aucun CDN) est déposée dans les publications du dépôt, avec l’empreinte de chaque fichier. Servez-la depuis votre domaine ; l’hôte déclare son origine par `hote=`."
+              "Pour ne dépendre de personne, le paquet web figé existe : à chaque version, une archive d’environ 9 Mo (MapLibre, three.js et les polices y sont : aucun CDN) est déposée dans les publications du dépôt, avec l’empreinte de chaque fichier. Elle se sert depuis son propre domaine ; l’hôte déclare son origine par `hote=`."
             ],
             "liens": [
               {
@@ -1227,7 +1227,7 @@
                 "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/EXPLOITATION-EXTERNE-BI.md"
               },
               {
-                "libelle": "Mettre une carte dans votre page",
+                "libelle": "Mettre une carte dans une page",
                 "url": "../integrer/",
                 "bouton": true
               },

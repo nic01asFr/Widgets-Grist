@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-pack="maison">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -16,35 +16,41 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="qgis2grist — widget Grist">
 <meta name="twitter:description" content="Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée. La v2 affiche la carte avec le composant d&#39;Atlas (MapLibre en repli), reprend le thème du document Grist et produit un Scene Manifest — ce qu&#39;Atlas sait relire.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"qgis2grist","description":"Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée. La v2 affiche la carte avec le composant d'Atlas (MapLibre en repli), reprend le thème du document Grist et produit un Scene Manifest — ce qu'Atlas sait relire.","url":"https://nic01asfr.github.io/Widgets-Grist/w/qgis2grist/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/qgis2grist","dateModified":"2026-11-09"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"qgis2grist","description":"Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée. La v2 affiche la carte avec le composant d'Atlas (MapLibre en repli), reprend le thème du document Grist et produit un Scene Manifest — ce qu'Atlas sait relire.","url":"https://nic01asfr.github.io/Widgets-Grist/w/qgis2grist/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/qgis2grist","dateModified":"2026-12-05"}</script>
+<link rel="preload" href="../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../maison/maison.css">
+<link rel="stylesheet" href="../../maison/hote.css">
 <style>
-:root { --papier: #F8FAFC; --surface: #FFFFFF; --encre: #1E293B; --plume: #64748B; --filet: #E2E8F0; --accent: #3E5DE7; }
-
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--papier); color: var(--encre);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
 main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-h1, h2, h3 { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 500;
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
   line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
 h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 p { margin: 0 0 1rem; color: var(--plume); }
-.eyebrow { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
   color: var(--plume); margin-bottom: 1.4rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-.tag { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
   border: 1px solid var(--filet); color: var(--plume); }
 .faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
-  font-size: .88rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
 .faits b { color: var(--encre); font-weight: 600; }
 .vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #4E9A5B; margin-right: .4rem; vertical-align: middle; }
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
 .pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
-  border-top: 1px solid var(--filet); font-size: .85rem; color: var(--plume); }
-code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .85em;
-  background: var(--surface); border: 1px solid var(--filet); border-radius: 4px;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
   padding: .1rem .35rem; }
 
 .retour { display: inline-block; font-size: .88rem; color: var(--plume);
@@ -54,9 +60,9 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size:
   max-width: 40rem; margin: 1rem 0 0; }
 .accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
 .boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
-.bouton { display: inline-block; padding: .8rem 1.3rem; border-radius: 10px;
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
   font-size: .95rem; font-weight: 600; text-decoration: none;
-  background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
 .bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
   font-weight: 500; }
 .bouton.creux:hover { border-color: var(--accent); }
@@ -66,12 +72,12 @@ section { margin: 0 0 3rem; }
   background: var(--surface); border: 1px solid var(--filet); border-radius: 10px; }
 .vue b { font-weight: 600; min-width: 8.5rem; }
 .vue span { color: var(--plume); font-size: .9rem; flex: 1; }
-.vue a { font-size: .82rem; color: var(--accent); text-decoration: none;
+.vue a { font-size: .875rem; color: var(--accent); text-decoration: none;
   white-space: nowrap; }
 /* Une version precedente reste atteignable — son adresse vit dans des
    documents — mais elle ne se presente plus comme le chemin a prendre. */
 .vue.passee { opacity: .62; }
-.vue.passee em { font-style: normal; font-weight: 400; font-size: .78rem;
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
   color: var(--plume); }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
@@ -82,7 +88,7 @@ section { margin: 0 0 3rem; }
 .points li b { color: var(--encre); font-weight: 600; }
 .journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
 .journal div { margin-bottom: 1.1rem; }
-.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
 .journal p { margin: .2rem 0 0; font-size: .92rem; }
 .encart { background: var(--surface); border: 1px solid var(--filet);
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
@@ -95,19 +101,19 @@ section { margin: 0 0 3rem; }
 .cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
 /* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
    hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
-.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: #fff; display: flex; flex-direction: column;
-  box-shadow: 0 0 0 100vmax rgba(20, 16, 12, .62); }
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
 .cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
-.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid #ddd5c8;
-  background: #fff; color: #1f2933; font-size: .85rem; border-radius: 10px 10px 0 0; }
-.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid #1f2933; border-radius: 6px; background: #fff; color: #1f2933; font: inherit; font-size: .85rem; cursor: pointer; }
-.fermer:hover { background: #eef2f6; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
 .lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
   padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
-  font: inherit; font-weight: 600; color: #fff; background: var(--accent);
-  box-shadow: 0 6px 24px rgba(0,0,0,.28); }
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
 .lancer:hover { filter: brightness(1.08); }
-.mention { font-size: .85rem; margin-top: .7rem; }
+.mention { font-size: .875rem; margin-top: .7rem; }
 </style>
 </head>
 <body>
@@ -121,7 +127,7 @@ section { margin: 0 0 3rem; }
   <div class="faits">
     <span><b>2</b> widgets</span>
     <span>Accès <b>lecture et écriture</b></span>
-    <span>Mis à jour il y a 1 mois</span>
+    <span>Mis à jour il y a 14 j</span>
   </div>
   <div class="boutons">
     <a class="bouton" href="https://nic01asFr.github.io/Widgets-Grist/qgis2grist/v2/" target="_blank" rel="noopener">Ouvrir le widget</a>
@@ -134,7 +140,7 @@ section { margin: 0 0 3rem; }
       <img src="apercu.png" alt="Aperçu du widget qgis2grist" loading="lazy">
       <button type="button" class="lancer">Lancer l’aperçu</button>
     </div>
-    <p class="mention">L’aperçu s’exécute dans votre navigateur, sans document Grist : les données y sont fictives.</p>
+    <p class="mention">L’aperçu s’exécute dans le navigateur, sans document Grist : les données y sont fictives.</p>
   </section>
   <section>
     <h2>Ce qu’il fait</h2>
@@ -142,7 +148,7 @@ section { margin: 0 0 3rem; }
       <li><b>Plusieurs formats d&#39;entrée</b> — export qgis2web, projet QGZ, paquet QField, GeoPackage — le contenu est reconnu et déplié.</li>
       <li><b>Schéma déduit</b> — les tables et leurs colonnes sont créées d&#39;après les champs rencontrés, sans les décrire à la main.</li>
       <li><b>La symbologie suit</b> — les règles de couleur et de classification du projet QGIS sont converties, pas perdues à l&#39;import.</li>
-      <li><b>Une carte qui suit votre thème</b> — la v2 utilise la carte d&#39;Atlas, aux couleurs du thème du document ou de l&#39;instance Grist ; le style du projet QGIS garde la priorité.</li>
+      <li><b>Une carte qui suit le thème du document</b> — la v2 utilise la carte d&#39;Atlas, aux couleurs du thème du document ou de l&#39;instance Grist ; le style du projet QGIS garde la priorité.</li>
       <li><b>Vues enregistrées</b> — couches visibles, filtres et cadrage se retrouvent au rechargement.</li>
       <li><b>Saisie terrain</b> — un paquet QField devient des formulaires Grist, avec des listes liées lisibles ; « Publier le pack » crée les pages Carte, Terrain et saisie.</li>
       <li><b>Deux versions</b> — la v1 reste disponible en Leaflet ; la v2 ajoute le Scene Manifest et les contrôles — ce qu&#39;Atlas sait relire.</li>
@@ -210,9 +216,9 @@ section { margin: 0 0 3rem; }
   });
 </script>
 <footer class="pied">
-  <p>Dans Grist : <em>Ajouter un widget</em> → <em>Custom</em> → collez l’adresse
-     <code>https://nic01asFr.github.io/Widgets-Grist/qgis2grist/v2/</code>, et donnez l’accès
-     <b>lecture et écriture</b>.</p>
+  <p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
+     <em>Entrer une URL personnalisée</em> avec l’adresse <code>https://nic01asFr.github.io/Widgets-Grist/qgis2grist/v2/</code> ; le widget
+     demande <b>lecture et écriture</b> (<em>Accès complet au document</em>).</p>
 </footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>

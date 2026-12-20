@@ -1,50 +1,56 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-pack="maison">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Form Builder — widget Grist</title>
-<meta name="description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
+<meta name="description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
 <link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Widgets Grist">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/">
 <meta property="og:title" content="Form Builder — widget Grist">
-<meta property="og:description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
+<meta property="og:description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
 <meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/apercu.jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Form Builder — widget Grist">
-<meta name="twitter:description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Form Builder","description":"Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.","url":"https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/grist_forms","dateModified":"2026-11-13"}</script>
+<meta name="twitter:description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Form Builder","description":"Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.","url":"https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/grist_forms","dateModified":"2026-12-05"}</script>
+<link rel="preload" href="../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../maison/maison.css">
+<link rel="stylesheet" href="../../maison/hote.css">
 <style>
-:root { --papier: #F6F6F6; --surface: #FFFFFF; --encre: #161616; --plume: #666666; --filet: #DDDDDD; --accent: #000091; }
-
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--papier); color: var(--encre);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
 main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-h1, h2, h3 { font-family: Marianne, "Segoe UI", system-ui, sans-serif; font-weight: 500;
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
   line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
 h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 p { margin: 0 0 1rem; color: var(--plume); }
-.eyebrow { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
   color: var(--plume); margin-bottom: 1.4rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-.tag { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
   border: 1px solid var(--filet); color: var(--plume); }
 .faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
-  font-size: .88rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
 .faits b { color: var(--encre); font-weight: 600; }
 .vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #4E9A5B; margin-right: .4rem; vertical-align: middle; }
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
 .pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
-  border-top: 1px solid var(--filet); font-size: .85rem; color: var(--plume); }
-code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .85em;
-  background: var(--surface); border: 1px solid var(--filet); border-radius: 4px;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
   padding: .1rem .35rem; }
 
 .retour { display: inline-block; font-size: .88rem; color: var(--plume);
@@ -54,9 +60,9 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size:
   max-width: 40rem; margin: 1rem 0 0; }
 .accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
 .boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
-.bouton { display: inline-block; padding: .8rem 1.3rem; border-radius: 10px;
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
   font-size: .95rem; font-weight: 600; text-decoration: none;
-  background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
 .bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
   font-weight: 500; }
 .bouton.creux:hover { border-color: var(--accent); }
@@ -66,12 +72,12 @@ section { margin: 0 0 3rem; }
   background: var(--surface); border: 1px solid var(--filet); border-radius: 10px; }
 .vue b { font-weight: 600; min-width: 8.5rem; }
 .vue span { color: var(--plume); font-size: .9rem; flex: 1; }
-.vue a { font-size: .82rem; color: var(--accent); text-decoration: none;
+.vue a { font-size: .875rem; color: var(--accent); text-decoration: none;
   white-space: nowrap; }
 /* Une version precedente reste atteignable — son adresse vit dans des
    documents — mais elle ne se presente plus comme le chemin a prendre. */
 .vue.passee { opacity: .62; }
-.vue.passee em { font-style: normal; font-weight: 400; font-size: .78rem;
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
   color: var(--plume); }
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
@@ -82,7 +88,7 @@ section { margin: 0 0 3rem; }
 .points li b { color: var(--encre); font-weight: 600; }
 .journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
 .journal div { margin-bottom: 1.1rem; }
-.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
 .journal p { margin: .2rem 0 0; font-size: .92rem; }
 .encart { background: var(--surface); border: 1px solid var(--filet);
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
@@ -95,19 +101,19 @@ section { margin: 0 0 3rem; }
 .cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
 /* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
    hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
-.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: #fff; display: flex; flex-direction: column;
-  box-shadow: 0 0 0 100vmax rgba(20, 16, 12, .62); }
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
 .cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
-.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid #ddd5c8;
-  background: #fff; color: #1f2933; font-size: .85rem; border-radius: 10px 10px 0 0; }
-.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid #1f2933; border-radius: 6px; background: #fff; color: #1f2933; font: inherit; font-size: .85rem; cursor: pointer; }
-.fermer:hover { background: #eef2f6; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
 .lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
   padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
-  font: inherit; font-weight: 600; color: #fff; background: var(--accent);
-  box-shadow: 0 6px 24px rgba(0,0,0,.28); }
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
 .lancer:hover { filter: brightness(1.08); }
-.mention { font-size: .85rem; margin-top: .7rem; }
+.mention { font-size: .875rem; margin-top: .7rem; }
 
 .chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   padding: 1.6rem 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
@@ -119,11 +125,11 @@ section { margin: 0 0 3rem; }
 @media (min-width: 52rem) { .contexte { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem; } }
 .contexte h3 { font-size: 1.12rem; margin-bottom: .4rem; }
 .contexte p { font-size: .94rem; margin: 0 0 .7rem; }
-.contexte .role { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
-.contexte .exemple { font-size: .86rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
+.contexte .role { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+.contexte .exemple { font-size: .875rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
 .contexte .exemple b { color: var(--encre); font-weight: 600; margin-right: .3rem; }
 .contexte .utilise { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .9rem 0 0; }
-.contexte .utilise li { font-size: .74rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
+.contexte .utilise li { font-size: .875rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
 /* Ce que ce contexte apporte que les autres n'apportent pas : c'est la seule
    raison de montrer une capture de plus. */
 .contexte .pourquoi { font-size: .88rem; padding-left: .85rem;
@@ -131,13 +137,13 @@ section { margin: 0 0 3rem; }
 .contexte figure { margin: 0 0 1rem; }
 .contexte .large img { width: 100%; height: auto; display: block; border-radius: 12px;
   border: 1px solid var(--filet); }
-.contexte figcaption { font-size: .85rem; color: var(--plume); margin-top: .6rem; }
+.contexte figcaption { font-size: .875rem; color: var(--plume); margin-top: .6rem; }
 .telephones { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 /* Un cadre : sans lui, une capture verticale se lit comme une image mal recadree. */
 /* Un téléphone n'est pas plus large qu'un téléphone : seul dans sa colonne, il ne s'étire pas. */
 .telephone { max-width: 17rem; }
 .telephone .ecran { border: 8px solid var(--encre); border-radius: 26px; overflow: hidden;
-  background: var(--encre); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  background: var(--encre); box-shadow: var(--kit-ombre); }
 /* Le cadre suit l image, au lieu de lui imposer un rapport : une capture prise
    sur un autre appareil se trouvait rognee, et c est le haut de l ecran — la
    barre du produit — qui disparaissait. */
@@ -148,7 +154,7 @@ section { margin: 0 0 3rem; }
 .sequence li { counter-increment: pas; padding-top: 2.6rem; position: relative; }
 .sequence li::before { content: counter(pas); position: absolute; top: 0; left: 0;
   width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
-  font-size: .85rem; font-weight: 600; color: #fff; background: var(--accent); }
+  font-size: .875rem; font-weight: 600; color: var(--sur-accent); background: var(--accent); }
 .sequence li b { display: block; margin-bottom: .3rem; }
 .sequence li p { font-size: .93rem; margin: 0; }
 .facons .groupes { display: grid; gap: 2rem 2.6rem; grid-template-columns: minmax(0, 1fr); }
@@ -161,7 +167,7 @@ section { margin: 0 0 3rem; }
 .facons li p { font-size: .9rem; margin: .25rem 0 0; }
 .facons .porte { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
 /* Ou la porte tourne : c'est ce qui decide laquelle choisir. */
-.facons .ou { font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
+.facons .ou { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
   color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; }
 .contexte code, .sequence code, .facons code, .journal code, .mention code { font-size: .88em; padding: .05em .3em;
   border-radius: 4px; background: var(--filet); overflow-wrap: anywhere; }
@@ -172,9 +178,6 @@ section { margin: 0 0 3rem; }
 @media (prefers-reduced-motion: reduce) {
   .reveler { opacity: 1; transform: none; transition: none; }
 }
-
-.bouton:not(.creux), .lancer { color: var(--sur-accent, #fff); }
-.sequence li::before { color: var(--sur-accent, #fff); }
 
 .statut { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .88rem; color: var(--plume); margin: -1.6rem 0 2.4rem; }
 .statut b { color: var(--encre); font-weight: 600; }
@@ -189,41 +192,41 @@ section { margin: 0 0 3rem; }
 .comparaison { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--filet); font-size: .93rem; }
 .comparaison caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
 .comparaison th, .comparaison td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--filet); vertical-align: top; font-weight: 400; }
-.comparaison thead th { background: var(--papier); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
+.comparaison thead th { background: var(--papier); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
 .comparaison tbody th { color: var(--plume); } .comparaison td:last-child { color: var(--encre); font-weight: 500; }
 .preuves ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .preuves li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1rem 1.1rem; }
 .preuves b { display: block; font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
-.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .76rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
+.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .875rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
 .chap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.4rem; align-items: start; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
 .chap.haut { display: block; } .chap.inverse .dit { order: 2; } .chap > .detail, .chap > .pleine { grid-column: 1 / -1; }
 .chap > .pleine:empty { display: none; }
 .chap .dit { max-width: 46rem; } .chap .dit h3 { font-size: 1.45rem; margin-bottom: .7rem; }
-.chap .num { display: block; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
+.chap .num { display: block; font-size: .875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
 .chap .dit p { font-size: .97rem; }
 .chap .pourquoi { font-size: .93rem; padding-left: .9rem; border-left: 3px solid var(--accent); color: var(--encre); }
 .chap .liens { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
 .chap .lien { color: var(--accent); }
-.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .82rem; color: var(--plume); margin-top: .5rem; }
+.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .chap .montre figure.vivante .cadre { aspect-ratio: 1200 / 760; }
-.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .85rem; color: var(--plume); margin-top: .5rem; }
+.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .demo-parcours .cadre { aspect-ratio: 16 / 9; }
 .detail { background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; margin: 1rem 0 .6rem; }
 .detail > summary { cursor: pointer; padding: .9rem 1.1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
 .detail > summary::-webkit-details-marker { display: none; } .detail > summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; } .detail[open] > summary::after { content: "−"; }
-.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
+.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
 .detail p, .detail li { font-size: .93rem; } .detail .comparaison { margin-top: .4rem; }
 .liste-simple { margin: 0 0 .6rem; padding-left: 1.2rem; color: var(--plume); } .liste-simple li { margin-bottom: .35rem; }
 .flux { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
 .flux > li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1.1rem 1.2rem; } .flux h3 { font-size: 1.1rem; margin-bottom: .4rem; } .flux p { font-size: .92rem; margin: 0 0 .6rem; }
-.flux .d { display: block; font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
+.flux .d { display: block; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
 .titre-flux { font-size: 1.3rem; margin: 0 0 .4rem; }
 main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
-.bloc-code pre { scrollbar-color: #5b5446 #1C1A17; }
+.bloc-code pre { scrollbar-color: var(--kit-bord-champ) var(--kit-surface-2); }
 .annexe-bloc { margin: 0 0 2.4rem; max-width: 46rem; } .annexe-bloc h2 { font-size: 1.4rem; } .annexe-bloc .bloc-code, .annexe-bloc .comparaison { max-width: 100%; margin: .6rem 0 1rem; } .annexe-bloc .liens { display: flex; flex-wrap: wrap; gap: .6rem; } .annexe-bloc .lien { color: var(--accent); }
-.bloc-code { background: #1C1A17; color: #E7DFD0; border-radius: 14px; overflow: hidden; }
-.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid #3a352d; font-size: .85rem; color: #BDB3A1; }
-.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid #5b5446; background: transparent; color: #F2EDE3; font: inherit; font-size: .85rem; cursor: pointer; } .copier:hover { background: #2c2823; }
+.bloc-code { background: var(--kit-surface-2); color: var(--kit-texte); border-radius: 14px; overflow: hidden; }
+.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid var(--kit-bord); font-size: .875rem; color: var(--kit-texte-2); }
+.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid var(--kit-bord-champ); background: transparent; color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; } .copier:hover { background: var(--kit-surface); }
 .bloc-code pre { margin: 0; padding: 1.1rem 1.2rem; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
 .bloc-code code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
 .carrousel { margin-top: 1.6rem; position: relative; }
@@ -235,16 +238,16 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
 .diapo.actif img, .carrousel:not(.pret) .diapo img { opacity: 1; }
 .diapo.tel { grid-template-columns: 14rem 1fr; }
 .diapo figure { margin: 0; } .diapo img { border: 1px solid var(--filet); border-radius: 10px; width: 100%; height: auto; display: block; } .diapo.tel img { width: auto; max-height: 30rem; margin: 0 auto; }
-.diapo figcaption { font-size: .8rem; color: var(--plume); margin-top: .5rem; }
+.diapo figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
 .diapo h4 { font-family: var(--display-f, inherit); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
-.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .74rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
-.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .875rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
+.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--kit-ombre); }
 .prec { left: -1.2rem; } .suiv { right: -1.2rem; } .prec:hover:not(:disabled), .suiv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .prec:disabled, .suiv:disabled { opacity: 0; pointer-events: none; }
 .carrousel:not(.pret) .prec, .carrousel:not(.pret) .suiv { display: none; }
 .commandes { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; }
 .compteur { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--plume); min-width: 3.4rem; }
 .sommaire { display: flex; flex-wrap: nowrap; gap: .35rem; margin: 0; padding: .2rem 0; list-style: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; position: relative; }
-.sommaire button { white-space: nowrap; font: inherit; font-size: .78rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
+.sommaire button { white-space: nowrap; font: inherit; font-size: .875rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
 .sommaire button:hover { border-color: var(--encre); color: var(--encre); } .sommaire button[aria-current="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
 @media (prefers-reduced-motion: reduce) { .diapo img { transition: none; } }
 @media (max-width: 52rem) {
@@ -313,13 +316,13 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   <a class="retour" href="../../">← Tous les widgets</a>
   <p class="eyebrow">Widget Grist</p>
   <h1>Form Builder</h1>
-  <p class="chapeau">Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.</p>
+  <p class="chapeau">Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.</p>
   <p class="accroche">Composer, mettre en ligne, dépouiller : trois écrans du même outil, sur la même table. Rien ne transite ailleurs, et la synthèse ne demande aucun travail de remise en forme.</p>
   <div class="tags"><span class="tag">Formulaires</span><span class="tag">Collecte</span><span class="tag">Enquête</span><span class="tag">Terrain</span><span class="tag">Carte</span><span class="tag">Dessin</span><span class="tag">Synthèse</span><span class="tag">Thème</span><span class="tag">Design system</span></div>
   <div class="faits">
     <span><b>1</b> widget</span>
     <span>Accès <b>lecture et écriture</b></span>
-    <span>Mis à jour il y a 1 mois</span>
+    <span>Mis à jour il y a 14 j</span>
   </div>
   <div class="boutons">
     <a class="bouton" href="https://nic01asFr.github.io/Widgets-Grist/grist_forms/builder.html" target="_blank" rel="noopener">Ouvrir le widget</a>
@@ -335,7 +338,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     <p class="mention">L’aperçu est la démonstration elle-même : six formulaires à remplir, sans document Grist derrière. Les cartes se chargent vraiment, le dessin produit vraiment une image — seul l’envoi est simulé.</p>
   </section>
   <section class="chiffres reveler">
-    <div><b>0</b><span>service tiers entre la réponse et votre table</span></div>
+    <div><b>0</b><span>service tiers entre la réponse et la table</span></div>
     <div><b>0</b><span>recopie entre la collecte et le dépouillement</span></div>
     <div><b>29</b><span>types de question, du texte libre au tracé sur carte</span></div>
   </section>
@@ -473,12 +476,12 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   <section>
     <h2>Ce qu’il fait</h2>
     <ul class="points">
-      <li><b>Lié aux colonnes</b> — chaque question vise une colonne de votre table : il n&#39;y a pas de base intermédiaire, rien à recopier, rien à exporter.</li>
+      <li><b>Lié aux colonnes</b> — chaque question vise une colonne de la table : il n&#39;y a pas de base intermédiaire, rien à recopier, rien à exporter.</li>
       <li><b>Un parcours, pas une liste</b> — les questions se regroupent en étapes, une étape entière peut être épargnée à qui n&#39;est pas concerné, et l&#39;avancement reste sous les yeux.</li>
       <li><b>Une page d&#39;accueil</b> — qui publie, pourquoi, pour combien de temps, ce qu&#39;il advient des réponses : ce qu&#39;on lit pour décider de répondre.</li>
       <li><b>Toutes les formes de saisie</b> — listes plafonnées, « Autre : … » dans sa propre colonne, échelles en matrice, classement en grille, pièces jointes et photo prise sur place.</li>
       <li><b>Un lieu sur une carte</b> — un point se pose au doigt, un trajet ou un contour se trace sommet par sommet. Fonds IGN, et chaque sommet posé est enregistré.</li>
-      <li><b>Une adresse qui existe</b> — la personne choisit dans la liste de la Base adresse nationale : l’adresse complète, le code postal, la commune et les coordonnées s’écrivent dans vos colonnes. Un texte libre reste possible si le service ne répond pas.</li>
+      <li><b>Une adresse qui existe</b> — la personne choisit dans la liste de la Base adresse nationale : l’adresse complète, le code postal, la commune et les coordonnées s’écrivent dans les colonnes prévues. Un texte libre reste possible si le service ne répond pas.</li>
       <li><b>Un lieu qui se complète</b> — on touche la carte : l’adresse, la commune, le bâtiment et l’altitude se remplissent depuis les services publics, et le formulaire dit ce qui part et vers qui. On pose le point en touchant la carte, ou en choisissant une adresse : le résultat est le même.</li>
       <li><b>Un code scanné désigne l’équipement</b> — un QR code collé sur un lampadaire ouvre le formulaire avec l’équipement déjà désigné : la personne dit seulement ce qui ne va pas.</li>
       <li><b>Des formats contrôlés</b> — IBAN, SIRET, code postal, téléphone : un calcul, jamais un service tiers, refait côté Grist pour un envoi hors de Grist.</li>
@@ -517,8 +520,8 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   </section>
   <section>
       <div class="encart">
-        <h2>Tout reste dans votre document</h2>
-        <p>Aucun service tiers entre la réponse et votre table, aucun compte à créer. Le formulaire publié est une page Grist : vous la partagez comme vous partagez n&#39;importe quelle page, avec les droits que vous choisissez. Les conditions d&#39;affichage servent le confort de lecture — ce sont les droits Grist qui protègent, et eux seuls. Deux exceptions, dites sous le champ : un champ d’adresse envoie les caractères tapés à la Géoplateforme (service de l’État) pour proposer des adresses — à la validation, pas à la frappe, sauf réglage contraire ; un lieu qui se complète envoie la position choisie aux services publics concernés.</p>
+        <h2>Tout reste dans le document</h2>
+        <p>Aucun service tiers entre la réponse et la table, aucun compte à créer. Le formulaire publié est une page Grist : elle se partage comme n&#39;importe quelle page, avec les droits choisis. Les conditions d&#39;affichage servent le confort de lecture — ce sont les droits Grist qui protègent, et eux seuls. Deux exceptions, dites sous le champ : un champ d’adresse envoie les caractères tapés à la Géoplateforme (service de l’État) pour proposer des adresses — à la validation, pas à la frappe, sauf réglage contraire ; un lieu qui se complète envoie la position choisie aux services publics concernés.</p>
         
       </div>
     </section>
@@ -535,10 +538,10 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       <div><b>v1.5.1</b><p>Une question peut attendre une réponse précédente : le compositeur propose « est renseigné » et « n’est pas renseigné » pour tous les types de réponse, sans valeur à saisir. C’est ce qui permet de ne montrer le groupe qu’une fois le département choisi ; « différent de (vide) » laissait la question visible tant que rien n’était répondu.</p></div>
       <div><b>v1.5.0</b><p>Une inscription à des places limitées se compose de bout en bout. Le formulaire annonce les places qui restent, ferme ce qui est plein et le dit ; la table tranche par ordre d’arrivée (« Confirmé », « Liste d’attente ») et une seule réponse par personne est retenue, les suivantes étant marquées « Doublon ». Le maximum se règle dans la question elle-même, avec ses vrais choix, pour des places, des créneaux, des portions ou des salles. Qui répond se pose d’un geste : nom, prénom et courriel, seuls ou en groupe ; un nom se corrige sans jamais se refuser, et « McDonald » n’est pas touché. L’étape « Mettre en ligne » règle qui voit les réponses : les participants ajoutent sans rien lire, sans rien changer ni supprimer ; pour un document partagé avec le public, tout le reste du document est caché d’office. Mesuré sur un document d’essai : un visiteur sans compte ajoute une réponse, ne lit qu’une colonne sans nom ni courriel, et ne peut ni modifier, ni supprimer, ni toucher à la structure. Côté compositeur : un clic sur une question l’ouvre, un redessin ne déplace plus la fenêtre, et la mise en page remplit la hauteur du widget. Corrigé : une question sans colonne ne fait plus refuser toute la ligne, et la colonne « Place » n’est plus recréée à chaque enregistrement.</p></div>
       <div><b>v1.4.0</b><p>Un formulaire s’habille des couleurs de la page qui l’accueille : l’hôte pose un thème de 26 variables, sans thème rien ne change, et le contraste forcé ou renforcé demandé par la personne passe avant. Il se monte aussi dans une page qui n’est pas un widget Grist, et les conditions suivent désormais une grammaire commune, fermée : un opérateur inconnu est une faute, jamais « vrai ». La réponse peut noter la précision du GPS et le courriel de la personne connue de l’hôte ; le compositeur règle ces colonnes, propose tous les types de réponse et le clavier du téléphone, et aucun texte ne descend sous 14 px. Corrigé : une saisie suivie d’un envoi immédiat laissait le formulaire remplacer la confirmation, alors que la réponse était partie.</p></div>
-      <div><b>v1.3.0</b><p>Un formulaire peut être servi hors de Grist et écrire dans votre document par la clé d’un formulaire natif : l’étape « Mettre en ligne » prépare la table (colonnes de tri « Conforme » et « Motifs », table de traitement privée pour le statut et les notes), puis génère une page autonome. Ce mode ne protège rien — toute personne qui a la page peut envoyer — et ne sait pas envoyer de pièces jointes ; l’étape le dit. Autour de lui : une question peut recevoir sa valeur de l’adresse de la page (un code scanné désigne un équipement), exiger un format (IBAN, SIREN, SIRET, code postal, code INSEE, courriel, téléphone — la même règle en JavaScript et en Python), et un lieu posé sur la carte complète l’adresse, la commune, le bâtiment et l’altitude depuis les services publics. Un sixième cas de la démonstration montre l’ensemble. Côté saisies : des bornes appliquées dans le navigateur (elles ne l’étaient que dans Grist), un curseur qui n’écrit rien tant qu’on n’y a pas touché, un compteur, des étiquettes libres, des pastilles colorées, une heure seule, une fin qui ne peut pas précéder son début, et des valeurs de départ (la date du jour, maintenant, la dernière saisie). Le contrat d’une saisie est gardé par un essai : le schéma déclare tous les widgets et toutes les options que le moteur lit, et une question « Dessin » ou « Signature » se relit enfin comme telle dans le compositeur.</p></div>
+      <div><b>v1.3.0</b><p>Un formulaire peut être servi hors de Grist et écrire dans le document par la clé d’un formulaire natif : l’étape « Mettre en ligne » prépare la table (colonnes de tri « Conforme » et « Motifs », table de traitement privée pour le statut et les notes), puis génère une page autonome. Ce mode ne protège rien — toute personne qui a la page peut envoyer — et ne sait pas envoyer de pièces jointes ; l’étape le dit. Autour de lui : une question peut recevoir sa valeur de l’adresse de la page (un code scanné désigne un équipement), exiger un format (IBAN, SIREN, SIRET, code postal, code INSEE, courriel, téléphone — la même règle en JavaScript et en Python), et un lieu posé sur la carte complète l’adresse, la commune, le bâtiment et l’altitude depuis les services publics. Un sixième cas de la démonstration montre l’ensemble. Côté saisies : des bornes appliquées dans le navigateur (elles ne l’étaient que dans Grist), un curseur qui n’écrit rien tant qu’on n’y a pas touché, un compteur, des étiquettes libres, des pastilles colorées, une heure seule, une fin qui ne peut pas précéder son début, et des valeurs de départ (la date du jour, maintenant, la dernière saisie). Le contrat d’une saisie est gardé par un essai : le schéma déclare tous les widgets et toutes les options que le moteur lit, et une question « Dessin » ou « Signature » se relit enfin comme telle dans le compositeur.</p></div>
       <div><b>v1.2.2</b><p>Le champ d’adresse se choisit désormais aussi avec un lecteur d’écran et à l’activation d’une option : le choix d’une proposition se prenait au seul appui de la souris, qu’un lecteur d’écran n’émet pas. Il se prend maintenant au clic, une seule fois, et l’appui de la souris garde seulement le focus dans le champ.</p></div>
       <div><b>v1.2.1</b><p>Un cinquième cas dans la démonstration : le signalement d’un problème sur l’espace public. L’adresse se choisit dans la liste officielle, et son code INSEE et ses coordonnées partent avec la réponse : dans la table, une formule peut alors retrouver la commune et le service compétent, sans que la personne ait un compte ni connaisse la structure. Une note d’étude (docs/ENVOI-EXTERNE.md) rapporte ce qui a été mesuré sur un vrai document Grist pour un formulaire servi hors de Grist : ce que permet la clé d’un formulaire natif, et ce qu’elle interdit.</p></div>
-      <div><b>v1.2.0</b><p>Un champ d’adresse : la personne tape, valide, et choisit dans la liste de la Base adresse nationale. L’adresse complète s’écrit dans la colonne de la question, et le code postal, la commune, le code INSEE et les coordonnées dans des colonnes annexes que vous nommez — seulement pour une adresse réellement choisie. La recherche part à la validation par défaut, et une mention le dit sous le champ. Autres corrections : les conditions des quatre formulaires de démonstration n’agissaient pas (elles étaient écrites dans une forme que le moteur ignorait), et le mode « créer le schéma » crée maintenant les colonnes que le moteur écrit vraiment (rangs d’un classement, précision d’un « Autre », annexes d’une adresse).</p></div>
+      <div><b>v1.2.0</b><p>Un champ d’adresse : la personne tape, valide, et choisit dans la liste de la Base adresse nationale. L’adresse complète s’écrit dans la colonne de la question, et le code postal, la commune, le code INSEE et les coordonnées dans des colonnes annexes nommées au choix — seulement pour une adresse réellement choisie. La recherche part à la validation par défaut, et une mention le dit sous le champ. Autres corrections : les conditions des quatre formulaires de démonstration n’agissaient pas (elles étaient écrites dans une forme que le moteur ignorait), et le mode « créer le schéma » crée maintenant les colonnes que le moteur écrit vraiment (rangs d’un classement, précision d’un « Autre », annexes d’une adresse).</p></div>
       <div><b>v1.1.0</b><p>Un questionnaire ne commence plus par sa première question : une page d&#39;accueil annonce qui publie, pourquoi et pour combien de temps, et un bandeau reste à l&#39;écran du début à la fin. N&#39;importe quelle question peut porter une illustration — une image, une carte à repères, ou une page entière intégrée. Un lieu se saisit sur une carte : point au doigt, trajet et contour au tracé. Un canevas permet d&#39;annoter une photo, de croquer ou de signer, et part en pièce jointe avec son fond. Quatre saisies qui manquaient aux enquêtes réelles sont là : oui/non en deux mots, « Autre : … » dans sa propre colonne, cases plafonnées, classement en grille. Enfin une synthèse relit les réponses avec la définition qui les a produites — ce qui est demandé, ce qui va bien, ce qui est préféré, l&#39;effectif toujours écrit à côté du pourcentage.</p></div>
       <div><b>v1.0.0</b><p>Composer un formulaire branché sur les colonnes d&#39;une table, le prévisualiser, le mettre en ligne sur une page du document. Étapes, conditions par champ et par section, chemins selon les réponses, reconnaissance de la personne connectée et réserve de questions par audience.</p></div>
       </div>
@@ -624,8 +627,8 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     bouton.addEventListener('click', function () {
       var texte = b.querySelector('code').textContent;
       var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = 'Copier'; }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionnez le code'); });
-      else dit('Sélectionnez le code');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionner le code'); });
+      else dit('Sélectionner le code');
     });
   });
 </script>
@@ -645,9 +648,9 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
   })();
 </script>
 <footer class="pied">
-  <p>Dans Grist : <em>Ajouter un widget</em> → <em>Custom</em> → collez l’adresse
-     <code>https://nic01asFr.github.io/Widgets-Grist/grist_forms/builder.html</code>, et donnez l’accès
-     <b>lecture et écriture</b>.</p>
+  <p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
+     <em>Entrer une URL personnalisée</em> avec l’adresse <code>https://nic01asFr.github.io/Widgets-Grist/grist_forms/builder.html</code> ; le widget
+     demande <b>lecture et écriture</b> (<em>Accès complet au document</em>).</p>
 </footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>

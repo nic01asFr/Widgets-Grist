@@ -1,6 +1,6 @@
 {
   "nom": "TaskFlow",
-  "pitch": "Une suite de gestion de projet qui travaille sur vos propres tables : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. Changez de vue, pas de données.",
+  "pitch": "Une suite de gestion de projet qui travaille sur les tables du document : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. La vue change, pas les données.",
   "couleur": "#3E5DE7",
   "tags": [
     "Gestion de projet",
@@ -27,7 +27,7 @@
     },
     {
       "titre": "Statuts configurables",
-      "texte": "les colonnes du Kanban suivent les statuts de votre document, pas une liste figée."
+      "texte": "les colonnes du Kanban suivent les statuts du document, pas une liste figée."
     },
     {
       "titre": "Droits respectés",
@@ -45,7 +45,7 @@
     },
     {
       "version": "v1.4.0",
-      "texte": "Les huit vues peuvent désormais prendre la charte de votre document (table Theme_document) ou, à défaut, celle de votre instance Grist — couleurs, mode clair/sombre et police, sans rien configurer. Un réglage « sans thème » reste disponible par widget pour qui préfère l'apparence d'origine. Lieu de réunion géolocalisé et rattachement d'objets externes sur les tâches (Kanban, Gantt, Calendrier). Correction d'un bug au Gantt sur le panneau des tâches rattachées."
+      "texte": "Les huit vues peuvent désormais prendre la charte du document (table Theme_document) ou, à défaut, celle de l’instance Grist — couleurs, mode clair/sombre et police, sans rien configurer. Un réglage « sans thème » reste disponible par widget pour qui préfère l'apparence d'origine. Lieu de réunion géolocalisé et rattachement d'objets externes sur les tâches (Kanban, Gantt, Calendrier). Correction d'un bug au Gantt sur le panneau des tâches rattachées."
     },
     {
       "version": "v1.3.1",

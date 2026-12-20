@@ -61,6 +61,14 @@ est la source de deux choses, jamais recopiées à la main :
 | `node scripts/generate-post.js <widget>` | `.forum/<widget>.md`, le message d'annonce | **non** |
 | `node scripts/publish-post.js <widget>` | réécrit le message sur le forum | — |
 
+**Apparence** : les pages de la vitrine suivent le design system maison, avec Grist en couleur
+principale (les widgets vivent dans Grist). `published/maison/` est une copie à l'identique du dossier
+`ds/` du hub nic01asfr.github.io (thème, polices, vérificateur) ; `published/maison/hote.css` se
+régénère par `node scripts/theme-hote.mjs`. Dans `generate-vitrine.js`, une couleur ne s'écrit qu'en
+`var(--kit-*)` et aucun texte ne descend sous 14 px ; le test « les pages générées passent le
+vérificateur du design system » le contrôle, et un autre refuse « vous » et « tu » dans les fiches
+(ton impersonnel). Le champ `peau` d'une fiche n'a plus d'effet.
+
 Trois règles :
 
 1. **Ne jamais éditer un fichier généré** — corriger `vitrine.json` (ou

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-pack="maison">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,55 +13,65 @@
 <meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/">
 <meta property="og:title" content="Des documents Grist qui deviennent des applications métier, sur mesure">
 <meta property="og:description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Des documents Grist qui deviennent des applications métier, sur mesure">
 <meta name="twitter:description" content="Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Des documents Grist qui deviennent des applications métier, sur mesure","description":"Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.","url":"https://nic01asfr.github.io/Widgets-Grist/","inLanguage":"fr","hasPart":[{"@type":"SoftwareApplication","name":"Artefactory","url":"https://nic01asfr.github.io/Widgets-Grist/w/artefactory/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"Atlas","url":"https://nic01asfr.github.io/Widgets-Grist/w/atlas/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"Form Builder","url":"https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"qgis2grist","url":"https://nic01asfr.github.io/Widgets-Grist/w/qgis2grist/","applicationCategory":"BusinessApplication","operatingSystem":"Web"},{"@type":"SoftwareApplication","name":"TaskFlow","url":"https://nic01asfr.github.io/Widgets-Grist/w/taskflow/","applicationCategory":"BusinessApplication","operatingSystem":"Web"}]}</script>
+<link rel="preload" href="./maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./maison/maison.css">
+<link rel="stylesheet" href="./maison/hote.css">
 <style>
-:root { --papier: #FAF7F0; --surface: #FFFFFF; --encre: #1A1814; --plume: #6B6355; --filet: #E6DFD1; --accent: #8B5E3C; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --papier: #14120F; --surface: #1D1A16; --encre: #F2EDE3; --plume: #9A9184; --filet: #2E2A23; }
-}
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--papier); color: var(--encre);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
 main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
-h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500;
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
   line-height: 1.15; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
 h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 p { margin: 0 0 1rem; color: var(--plume); }
-.eyebrow { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
   color: var(--plume); margin-bottom: 1.4rem; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-.tag { font-size: .78rem; padding: .2rem .6rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
   border: 1px solid var(--filet); color: var(--plume); }
 .faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
-  font-size: .88rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
 .faits b { color: var(--encre); font-weight: 600; }
 .vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: #4E9A5B; margin-right: .4rem; vertical-align: middle; }
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
 .pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
-  border-top: 1px solid var(--filet); font-size: .85rem; color: var(--plume); }
-code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .85em;
-  background: var(--surface); border: 1px solid var(--filet); border-radius: 4px;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
   padding: .1rem .35rem; }
 
-:root {
-  --papier: #ffffff; --surface: #f6f8fa; --encre: #1f2328; --plume: #59636e;
-  --filet: #d1d9e0; --accent: #0969da; --vert: #1a7f37;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --papier: #0d1117; --surface: #151b23; --encre: #e6edf3; --plume: #9198a1;
-    --filet: #3d444d; --accent: #4493f8; --vert: #3fb950;
-  }
-}
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
-  Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; }
-h1, h2, h3 { font-family: inherit; font-weight: 600; letter-spacing: -.01em; }
+body { line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0 0; }
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
+  font-size: 1rem; font-weight: 600; text-decoration: none;
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
+.bouton:hover { text-decoration: none; }
+.bouton.creux { background: none; color: var(--encre); border-color: var(--kit-bord-champ); font-weight: 500; }
+.bouton.creux:hover { border-color: var(--accent); }
+.etapes-demarrer { list-style: none; counter-reset: e; padding: 0; margin: 1.2rem 0 0;
+  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.etapes-demarrer li { counter-increment: e; background: var(--surface); border: 1px solid var(--filet);
+  border-radius: var(--rayon-moyen); padding: 1rem 1.1rem; }
+.etapes-demarrer li h3::before { content: counter(e) ". "; color: var(--accent); }
+.etapes-demarrer li p { margin: .4rem 0 0; }
+.savoir-titre { margin: 1.6rem 0 .4rem; }
+.savoir { margin: 0; padding-left: 1.2rem; color: var(--plume); }
+.savoir li { margin: .3rem 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
 h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.25; }
 h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
 h3 { font-size: 1rem; margin: 0 0 .3rem; }
@@ -73,7 +83,7 @@ a:hover { text-decoration: underline; }
 .manifeste .chapeau { font-size: 1.08rem; color: var(--plume); margin-top: 1rem; }
 .section { padding-top: 2.6rem; margin-top: 2.6rem; border-top: 1px solid var(--filet); }
 .section > p { max-width: 46rem; }
-.soustitre { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase;
+.soustitre { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase;
   color: var(--plume); font-weight: 600; margin-bottom: .8rem; }
 
 /* Les cartes : la densite d'une liste de depots, sans son habillage. */
@@ -93,31 +103,31 @@ a:hover { text-decoration: underline; }
   flex: 1; }
 .carte h2 { color: var(--accent); font-size: 1.05rem; }
 .carte p { font-size: .88rem; color: var(--plume); margin: .35rem 0 .8rem; flex: 1; }
-.carte .bas { display: flex; align-items: center; gap: 1rem; font-size: .75rem;
+.carte .bas { display: flex; align-items: center; gap: 1rem; font-size: .875rem;
   color: var(--plume); }
 .pastille { display: inline-flex; align-items: center; gap: .35rem; }
 .pastille::before { content: ''; width: .62rem; height: .62rem; border-radius: 50%;
   background: var(--teinte, var(--accent)); }
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
-.tag { font-size: .72rem; padding: .1rem .55rem; border-radius: 999px;
+.tag { font-size: .875rem; padding: .1rem .55rem; border-radius: 999px;
   border: 1px solid var(--filet); color: var(--plume); }
 
 /* Principes et outils : deux colonnes de texte, rien de plus. */
 .paves { display: grid; gap: 1.6rem 2rem; margin-top: 1.4rem;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .pave p { font-size: .92rem; color: var(--plume); margin: 0; }
-.pave .role { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase;
+.pave .role { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
   color: var(--plume); margin-bottom: .15rem; }
 
 /* Les declinaisons : un tableau, parce que ce sont trois fois les memes champs. */
 .decl { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: .92rem; }
-.decl th { text-align: left; font-size: .74rem; letter-spacing: .06em;
+.decl th { text-align: left; font-size: .875rem; letter-spacing: .06em;
   text-transform: uppercase; color: var(--plume); font-weight: 600;
   padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--filet); }
 .decl td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--filet);
   vertical-align: top; color: var(--plume); }
 .decl td:first-child { color: var(--encre); font-weight: 600; white-space: nowrap; }
-.decl td:last-child { font-size: .85rem; }
+.decl td:last-child { font-size: .875rem; }
 
 /* La chaine : l'ordre porte l'information, donc on le montre. */
 .chaine { display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch;
@@ -125,7 +135,7 @@ a:hover { text-decoration: underline; }
 .maillon { flex: 1 1 9rem; background: var(--surface); border: 1px solid var(--filet);
   border-radius: 6px; padding: .8rem .9rem; }
 .maillon b { display: block; font-size: .9rem; margin-bottom: .2rem; }
-.maillon span { font-size: .8rem; color: var(--plume); line-height: 1.45; }
+.maillon span { font-size: .875rem; color: var(--plume); line-height: 1.45; }
 
 .liens { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem;
   font-size: .9rem; }
@@ -137,6 +147,10 @@ a:hover { text-decoration: underline; }
   <div class="manifeste">
     <h1>Des documents Grist qui deviennent des applications métier, sur mesure</h1>
     <p class="chapeau">Un tableur collaboratif porte déjà les données, les droits et l&#39;historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.</p>
+    <div class="actions">
+      <a class="bouton" href="#demarrer">Ajouter un widget à Grist</a>
+      <a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist">Code source</a>
+    </div>
   </div>
 
   <section class="section">
@@ -151,8 +165,9 @@ a:hover { text-decoration: underline; }
       <span><a href="https://forum.grist.libre.sh">forum.grist.libre.sh</a> — le forum francophone — c’est là que ces widgets sont annoncés, discutés et corrigés</span>
     </div>
   </section>
-  <section class="section">
+  <section class="section" id="widgets">
     <h2>Les widgets</h2>
+    <p>Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande.</p>
     <div class="grille">
       <a class="carte" href="w/artefactory/">
         <img class="vignette" src="w/artefactory/apercu.png" alt="" loading="lazy" width="1200" height="630">
@@ -162,7 +177,7 @@ a:hover { text-decoration: underline; }
           <div class="tags"><span class="tag">Atelier</span><span class="tag">No-code</span><span class="tag">Composition</span></div>
           <div class="bas">
             <span class="pastille" style="--teinte:#3B82F6">1 widget</span>
-            <span>il y a 7 mois</span>
+            <span>il y a 14 j</span>
           </div>
         </div>
       </a>
@@ -170,11 +185,11 @@ a:hover { text-decoration: underline; }
         <img class="vignette" src="w/atlas/apercu.jpg" alt="" loading="lazy" width="1200" height="630">
         <div class="dedans">
           <h2>Atlas</h2>
-          <p>Atlas affiche vos tableaux sur une carte : dans Grist, sur un téléphone ou dans votre propre site, à vos couleurs. La carte reste à jour sans rien exporter, et vos données restent chez vous.</p>
+          <p>Atlas affiche des tableaux Grist sur une carte : dans Grist, sur un téléphone ou dans un site, aux couleurs de son propriétaire. La carte reste à jour sans rien exporter, et les données restent sur leur instance.</p>
           <div class="tags"><span class="tag">Cartographie</span><span class="tag">Édition</span><span class="tag">3D</span></div>
           <div class="bas">
             <span class="pastille" style="--teinte:#3E5DE7">1 widget</span>
-            <span>il y a 2 j</span>
+            <span>il y a 3 j</span>
           </div>
         </div>
       </a>
@@ -182,11 +197,11 @@ a:hover { text-decoration: underline; }
         <img class="vignette" src="w/grist_forms/apercu.jpeg" alt="" loading="lazy" width="1200" height="630">
         <div class="dedans">
           <h2>Form Builder</h2>
-          <p>Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans vos colonnes, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.</p>
+          <p>Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.</p>
           <div class="tags"><span class="tag">Formulaires</span><span class="tag">Collecte</span><span class="tag">Enquête</span></div>
           <div class="bas">
             <span class="pastille" style="--teinte:#000091">1 widget</span>
-            <span>il y a 1 mois</span>
+            <span>il y a 14 j</span>
           </div>
         </div>
       </a>
@@ -198,7 +213,7 @@ a:hover { text-decoration: underline; }
           <div class="tags"><span class="tag">Import</span><span class="tag">QGIS</span><span class="tag">Géomatique</span></div>
           <div class="bas">
             <span class="pastille" style="--teinte:#3E5DE7">2 widgets</span>
-            <span>il y a 1 mois</span>
+            <span>il y a 14 j</span>
           </div>
         </div>
       </a>
@@ -206,23 +221,38 @@ a:hover { text-decoration: underline; }
         <img class="vignette" src="w/taskflow/apercu.png" alt="" loading="lazy" width="1200" height="630">
         <div class="dedans">
           <h2>TaskFlow</h2>
-          <p>Une suite de gestion de projet qui travaille sur vos propres tables : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. Changez de vue, pas de données.</p>
+          <p>Une suite de gestion de projet qui travaille sur les tables du document : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne. La vue change, pas les données.</p>
           <div class="tags"><span class="tag">Gestion de projet</span><span class="tag">Planification</span><span class="tag">Temps</span></div>
           <div class="bas">
             <span class="pastille" style="--teinte:#3E5DE7">8 widgets</span>
-            <span>il y a 1 mois</span>
+            <span>il y a 14 j</span>
           </div>
         </div>
       </a>
     </div>
   </section>
 
+  <section class="section" id="demarrer">
+    <h2>Démarrer</h2>
+    <p>Un widget s’ajoute à un document comme une vue de plus, sans rien installer sur l’instance.</p>
+    <ol class="etapes-demarrer">
+      <li><h3>Copier l’adresse</h3><p>Chaque page de widget donne son adresse, en bas de page : c’est elle que Grist charge.</p></li>
+      <li><h3>Ajouter une vue personnalisée</h3><p>Dans le document : « Nouveau », puis « Ajouter une vue à la page », vue « Personnalisée ». Dans le panneau de droite, « Entrer une URL personnalisée » et coller l’adresse.</p></li>
+      <li><h3>Choisir la table et l’accès</h3><p>Choisir la table que la vue lit, puis accepter le niveau d’accès demandé (« Accès complet au document » pour un widget qui écrit).</p></li>
+    </ol>
+    <h3 class="savoir-titre">À savoir</h3>
+    <ul class="savoir">
+      <li>Un widget n’a que les droits accordés dans Grist : ceux du document s’appliquent toujours.</li>
+      <li>Le navigateur charge le widget depuis GitHub Pages. Un réseau qui bloque cette adresse demande d’héberger soi-même une copie du code, libre sous licence MIT.</li>
+      <li>Sur une instance auto-hébergée, <code>GRIST_WIDGET_LIST_URL</code> pointée vers <code>manifest.json</code> fait apparaître ces widgets dans la galerie de Grist.</li>
+    </ul>
+  </section>
   <section class="section">
     <p class="soustitre">Ce qui les rend différents</p>
     <div class="paves">
       <div class="pave"><h3>La donnée ne bouge pas</h3><p>Un widget est une vue, pas un export. Il lit la table avec ses formules et ses liens ; quand elle change, la vue a déjà changé. Rien à réexporter, rien à resynchroniser.</p></div>
       <div class="pave"><h3>Les droits sont ceux du document</h3><p>Aucun système d&#39;accès en plus de celui de Grist. On partage un document, les vues suivent : un lecteur consulte, il ne modifie pas.</p></div>
-      <div class="pave"><h3>Chez vous, pas chez un tiers</h3><p>Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n&#39;importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s&#39;intercale entre vous et vos données.</p></div>
+      <div class="pave"><h3>Sur son instance, pas chez un tiers</h3><p>Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n&#39;importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s&#39;intercale entre les personnes et leurs données.</p></div>
       <div class="pave"><h3>Sans dépendance de build</h3><p>HTML, CSS et JavaScript autonomes. Pas de chaîne de compilation à maintenir, pas de paquet à mettre à jour pour qu&#39;un widget continue de s&#39;ouvrir dans trois ans.</p></div>
     </div>
   </section>
@@ -250,7 +280,7 @@ a:hover { text-decoration: underline; }
   </section>
   <section class="section">
     <h2>Outiller les agents plutôt que les remplacer</h2>
-    <p>Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans vos outils, avec vos droits, sur vos données.</p>
+    <p>Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans les outils de l’équipe, avec ses droits, sur ses données.</p>
     <div class="paves">
       <div class="pave">
         <p class="role">Construire dans le document</p>
@@ -287,9 +317,9 @@ a:hover { text-decoration: underline; }
   </section>
 </main>
 <footer class="pied">
-  <p>Pour ajouter ces widgets à une instance auto-hébergée, pointez
-     <code>GRIST_WIDGET_LIST_URL</code> vers <a href="manifest.json">manifest.json</a>.
-     Le code est sur <a href="https://github.com/nic01asFr/Widgets-Grist">GitHub</a>.</p>
+  <p>Sur une instance auto-hébergée, la variable <code>GRIST_WIDGET_LIST_URL</code> pointée vers
+     <a href="manifest.json">manifest.json</a> fait apparaître ces widgets dans la galerie de Grist.
+     Le code est sur <a href="https://github.com/nic01asFr/Widgets-Grist">GitHub</a>, sous licence MIT.</p>
   <p>Publiés en open source sous licence MIT. Cette page est personnelle : elle n’exprime la position d’aucune organisation.</p>
 </footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>

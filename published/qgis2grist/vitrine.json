@@ -22,7 +22,7 @@
       "texte": "les règles de couleur et de classification du projet QGIS sont converties, pas perdues à l'import."
     },
     {
-      "titre": "Une carte qui suit votre thème",
+      "titre": "Une carte qui suit le thème du document",
       "texte": "la v2 utilise la carte d'Atlas, aux couleurs du thème du document ou de l'instance Grist ; le style du projet QGIS garde la priorité."
     },
     {

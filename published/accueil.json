@@ -2,6 +2,41 @@
   "titre": "Des documents Grist qui deviennent des applications métier, sur mesure",
   "description": "Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.",
   "chapeau": "Un tableur collaboratif porte déjà les données, les droits et l'historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.",
+  "actions": [
+    {
+      "libelle": "Ajouter un widget à Grist",
+      "url": "#demarrer"
+    },
+    {
+      "libelle": "Code source",
+      "url": "https://github.com/nic01asFr/Widgets-Grist"
+    }
+  ],
+  "widgetsTitre": "Les widgets",
+  "widgetsTexte": "Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande.",
+  "demarrer": {
+    "titre": "Démarrer",
+    "texte": "Un widget s’ajoute à un document comme une vue de plus, sans rien installer sur l’instance.",
+    "etapes": [
+      {
+        "titre": "Copier l’adresse",
+        "texte": "Chaque page de widget donne son adresse, en bas de page : c’est elle que Grist charge."
+      },
+      {
+        "titre": "Ajouter une vue personnalisée",
+        "texte": "Dans le document : « Nouveau », puis « Ajouter une vue à la page », vue « Personnalisée ». Dans le panneau de droite, « Entrer une URL personnalisée » et coller l’adresse."
+      },
+      {
+        "titre": "Choisir la table et l’accès",
+        "texte": "Choisir la table que la vue lit, puis accepter le niveau d’accès demandé (« Accès complet au document » pour un widget qui écrit)."
+      }
+    ],
+    "savoir": [
+      "Un widget n’a que les droits accordés dans Grist : ceux du document s’appliquent toujours.",
+      "Le navigateur charge le widget depuis GitHub Pages. Un réseau qui bloque cette adresse demande d’héberger soi-même une copie du code, libre sous licence MIT.",
+      "Sur une instance auto-hébergée, `GRIST_WIDGET_LIST_URL` pointée vers `manifest.json` fait apparaître ces widgets dans la galerie de Grist."
+    ]
+  },
   "principes": [
     {
       "titre": "La donnée ne bouge pas",
@@ -12,8 +47,8 @@
       "texte": "Aucun système d'accès en plus de celui de Grist. On partage un document, les vues suivent : un lecteur consulte, il ne modifie pas."
     },
     {
-      "titre": "Chez vous, pas chez un tiers",
-      "texte": "Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n'importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s'intercale entre vous et vos données."
+      "titre": "Sur son instance, pas chez un tiers",
+      "texte": "Ces widgets sont des fichiers statiques servis depuis GitHub Pages, et ils fonctionnent sur n'importe quelle instance Grist, y compris auto-hébergée. Aucun service tiers ne s'intercale entre les personnes et leurs données."
     },
     {
       "titre": "Sans dépendance de build",
@@ -40,7 +75,7 @@
     }
   ],
   "fabriqueTitre": "Outiller les agents plutôt que les remplacer",
-  "fabriqueTexte": "Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans vos outils, avec vos droits, sur vos données.",
+  "fabriqueTexte": "Construire une application métier demande d’aller chercher la donnée, de la mettre en forme, d’écrire un widget, de le déployer. Plutôt que d’automatiser ces gestes un par un, on donne à un assistant les outils pour les faire — via le protocole MCP, qui expose un logiciel comme un jeu d’actions qu’un modèle peut appeler. L’assistant travaille alors dans les outils de l’équipe, avec ses droits, sur ses données.",
   "fabrique": [
     {
       "nom": "GristCoder",
