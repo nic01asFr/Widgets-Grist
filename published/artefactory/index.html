@@ -1079,6 +1079,8 @@ function installerDemo() {
         getTable: () => ({ create: async () => {}, update: async () => {} })
     };
     document.getElementById('demoBadge').hidden = false;
+    // L'assistant demande un webhook que la démonstration n'a pas : panneau fermé, l'artefact a la place.
+    state.showAIPanel = false;
 }
 
 // ============ INITIALIZATION ============

@@ -17,7 +17,7 @@ function contexte(url = 'https://exemple.org/artefactory/?vitrine=1') {
     Object.defineProperty(vrai, k, { get: () => () => { throw new Error('hors Grist'); }, enumerable: true, configurable: false });
   }
   const badge = { hidden: true };
-  const ctx = { location: new URL(url), document: { getElementById: () => badge }, console };
+  const ctx = { location: new URL(url), document: { getElementById: () => badge }, console, state: { showAIPanel: true } };
   ctx.window = ctx; ctx.grist = vrai; ctx.badge = badge;
   ctx.self = ctx; ctx.top = ctx;
   vm.createContext(ctx);
@@ -30,6 +30,7 @@ test('hors Grist, la démonstration remplace un grist-plugin-api en lecture seul
   assert.equal(vm.runInContext('estDemo()', ctx), true);
   vm.runInContext('installerDemo()', ctx);
   assert.equal(ctx.badge.hidden, false, 'la barre d’état dit que rien n’est enregistré');
+  assert.equal(ctx.state.showAIPanel, false, 'sans webhook, l’assistant reste fermé');
   const tables = await vm.runInContext('grist.docApi.listTables()', ctx);
   assert.ok(tables.includes('Artefacts') && tables.includes('Projets'));
   const a = await vm.runInContext("grist.docApi.fetchTable('Artefacts')", ctx);
