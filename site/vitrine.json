@@ -390,8 +390,8 @@
         "cartes": [
           {
             "titre": "Atlas",
-            "href": "w/atlas/",
-            "texte": "Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance. (page in French)",
+            "href": "en/w/atlas/",
+            "texte": "Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.",
             "image": {
               "src": "w/atlas/apercu.jpg",
               "alt": "Atlas 3D map of Toulouse"
@@ -399,8 +399,8 @@
           },
           {
             "titre": "TaskFlow",
-            "href": "w/taskflow/",
-            "texte": "A project management suite that works on the document’s own tables: the same tasks as a board, a schedule, a calendar, a workload per person. The view changes, not the data. (page in French)",
+            "href": "en/w/taskflow/",
+            "texte": "A project management suite that works on the document’s own tables: the same tasks as a board, a schedule, a calendar, a workload per person. The view changes, not the data.",
             "image": {
               "src": "w/taskflow/apercu.png",
               "alt": "TaskFlow Kanban board"
@@ -408,8 +408,8 @@
           },
           {
             "titre": "Form Builder",
-            "href": "w/grist_forms/",
-            "texte": "Form answers land in the document’s columns as they are sent. Designing, publishing and reviewing happen in the same document, and the summary reads answers with the definition that produced them. (page in French)",
+            "href": "en/w/grist_forms/",
+            "texte": "Form answers land in the document’s columns as they are sent. Designing, publishing and reviewing happen in the same document, and the summary reads answers with the definition that produced them.",
             "image": {
               "src": "w/grist_forms/apercu.jpeg",
               "alt": "Form published with Form Builder"
@@ -417,8 +417,8 @@
           },
           {
             "titre": "qgis2grist",
-            "href": "w/qgis2grist/",
-            "texte": "A QGIS project becomes a Grist document: layers, attributes and symbology are imported, and the table schema is inferred from the data. Version 2 shows the map with the Atlas component and writes a Scene Manifest that Atlas can read. (page in French)",
+            "href": "en/w/qgis2grist/",
+            "texte": "A QGIS project becomes a Grist document: layers, attributes and symbology are imported, and the table schema is inferred from the data. Version 2 shows the map with the Atlas component and writes a Scene Manifest that Atlas can read.",
             "image": {
               "src": "w/qgis2grist/apercu.png",
               "alt": "qgis2grist import screen"
@@ -426,8 +426,8 @@
           },
           {
             "titre": "Artefactory",
-            "href": "w/artefactory/",
-            "texte": "A workshop to write custom widgets without leaving Grist: compose, preview, save. The artefact lives in the document. (page in French)",
+            "href": "en/w/artefactory/",
+            "texte": "A workshop to write custom widgets without leaving Grist: compose, preview, save. The artefact lives in the document.",
             "image": {
               "src": "w/artefactory/apercu.png",
               "alt": "Artefactory editor"

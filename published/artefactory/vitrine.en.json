@@ -1,0 +1,30 @@
+{
+  "nom": "Artefactory",
+  "pitch": "A workshop for writing custom widgets without leaving Grist: compose, preview, save. The artefact lives in the document.",
+  "couleur": "#3B82F6",
+  "tags": [
+    "Workshop",
+    "No-code",
+    "Composition"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/widget_app",
+  "points": [
+    {
+      "titre": "Several ways of writing",
+      "texte": "React, HTML, SVG, Mermaid or Markdown, depending on what needs showing."
+    },
+    {
+      "titre": "Composition",
+      "texte": "an artefact can include another one: building blocks are reused instead of copied."
+    },
+    {
+      "titre": "Optional assistant",
+      "texte": "writing help is available, but nothing requires using it."
+    }
+  ],
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/artefactory-un-mini-ide-pour-creer-ses-widgets-grist-depuis-un-doc-grist/3712",
+    "titre": "Artefactory: a mini IDE for building Grist widgets from a Grist doc",
+    "postId": 7745
+  }
+}

@@ -67,7 +67,7 @@ test('la vitrine n’ecrit jamais par-dessus un widget', () => {
   const { faits } = V.generer();
   const permis = new Set(['index.html', 'sitemap.xml', 'llms.txt']);
   for (const f of faits) {
-    assert.ok(permis.has(f) || f.startsWith('w/'), `${f} sort de la vitrine`);
+    assert.ok(permis.has(f) || f.startsWith('w/') || f.startsWith('en/w/'), `${f} sort de la vitrine`);
   }
 });
 
@@ -160,7 +160,10 @@ test('le plan du site liste l’accueil et chaque projet, une seule fois', () =>
   const { projets, base } = V.generer();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const annexes = projets.flatMap((p) => V.annexesDe(p).map((a) => `${base}w/${p.id}/${a.id}/`));
-  assert.equal(locs.length, projets.length + 2 + annexes.length, 'accueil fr et en, chaque projet, chaque annexe');
+  // Les pages anglaises : chaque widget qui a sa fiche anglaise, et ses annexes sauf « Pour un agent ».
+  const anglais = projets.filter((p) => V.presentation(p, 'en'));
+  const annexesEn = anglais.flatMap((p) => V.annexesDe(p).filter((a) => a.id !== 'agents'));
+  assert.equal(locs.length, projets.length + 2 + annexes.length + anglais.length + annexesEn.length, 'accueil fr et en, chaque projet, chaque annexe, en deux langues');
   assert.equal(new Set(locs).size, locs.length, 'une URL apparait deux fois');
   assert.ok(locs.includes(base));
   assert.ok(locs.includes(`${base}en/`));
@@ -644,4 +647,94 @@ test('le texte des boutons suit --sur-accent, que le thème du visiteur pose ave
     assert.match(html, /\.bouton \{[^}]*color: var\(--sur-accent\)/);
     assert.doesNotMatch(html, /color: #fff/i);
   }
+});
+
+/* ---------- la version anglaise ---------- */
+
+// Les cles dont la valeur ne se traduit pas : une adresse, une image, un identifiant, une couleur, une version.
+const CLES_FIXES = new Set(['version', 'image', 'url', 'postId', 'nom', 'couleur', 'depot', 'display', 'id', 'langage', 'bouton',
+  'accentSombre', 'ancre', 'principal', 'archives', 'widget', 'inverse', 'journalRecent', 'themeVisiteur', 'format', 'carrousel', 'peau']);
+// Champs que seul le message du forum lit : ils restent en francais.
+const CHAMPS_FORUM = new Set(['statut', 'constat', 'usages']);
+const fichesBilingues = () => fs.readdirSync(path.join(__dirname, '..', 'published'))
+  .filter((d) => fs.existsSync(path.join(__dirname, '..', 'published', d, 'vitrine.json')));
+
+test('chaque fiche de widget a sa fiche anglaise, qui couvre tout ce que la page lit', () => {
+  const manques = [];
+  for (const id of fichesBilingues()) {
+    const dossier = path.join(__dirname, '..', 'published', id);
+    const fr = JSON.parse(fs.readFileSync(path.join(dossier, 'vitrine.json'), 'utf8'));
+    const chEn = path.join(dossier, 'vitrine.en.json');
+    if (!fs.existsSync(chEn)) { manques.push(`${id} : vitrine.en.json absent`); continue; }
+    const en = JSON.parse(fs.readFileSync(chEn, 'utf8'));
+    const parcourir = (a, b, ou, fixe) => {
+      if (typeof a === 'string') {
+        if (fixe) { if (b !== undefined && b !== a) manques.push(`${id} ${ou} : valeur fixe changée`); return; }
+        if (/\p{L}/u.test(a) && typeof b !== 'string') manques.push(`${id} ${ou} : pas de traduction`);
+        return;
+      }
+      if (Array.isArray(a)) { if (!Array.isArray(b) || b.length !== a.length) { manques.push(`${id} ${ou} : liste de longueur différente`); return; }
+        a.forEach((x, i) => parcourir(x, b[i], `${ou}[${i}]`, fixe)); return; }
+      if (a && typeof a === 'object') for (const k of Object.keys(a)) {
+        if (ou === '' && CHAMPS_FORUM.has(k)) continue;
+        if (ou === '.forum' && (k === 'titreSujet' || k === 'aFaire')) continue;
+        if (!fixe && !CLES_FIXES.has(k) && (b === undefined || b === null || !(k in b))) { if (JSON.stringify(a[k]).match(/\p{L}/u)) manques.push(`${id} ${ou}.${k} : absent`); continue; }
+        parcourir(a[k], b ? b[k] : undefined, `${ou}.${k}`, fixe || CLES_FIXES.has(k));
+      }
+    };
+    parcourir(fr, en, '', false);
+  }
+  assert.deepEqual(manques, []);
+});
+
+test('les fiches anglaises ne s’adressent pas au lecteur, hors citations et code', () => {
+  const PERSONNEL = /\b(you|your|yours|yourself|we|our|ours|us)\b/i;
+  const ecarts = [];
+  for (const id of fichesBilingues()) {
+    const lire = (o, k) => {
+      if (typeof o === 'string') { if (k !== 'source' && PERSONNEL.test(o.replace(/“[^”]*”|"[^"]*"/g, ''))) ecarts.push(`${id} : « ${o.slice(0, 70)} »`); }
+      else if (Array.isArray(o)) o.forEach((x) => lire(x, k));
+      else if (o && typeof o === 'object') for (const [kk, x] of Object.entries(o)) lire(x, kk);
+    };
+    lire(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'published', id, 'vitrine.en.json'), 'utf8')), '');
+  }
+  assert.deepEqual(ecarts, []);
+});
+
+test('une page anglaise garde ses images et ses démonstrations, et mène aux pages anglaises', () => {
+  const base = 'https://s.io/r/';
+  const html = '<img src="cas.jpg"><a href="integrer/">g</a><a href="agents/">a</a><a href="../../#s-apercu-1">x</a>'
+    + '<div data-widget="../../atlas/demos/d/index.html"></div><link href="../../maison/maison.css"><a href="#t">t</a><a href="https://e.org/">e</a>';
+  const r = V.relocaliser(html, `${base}w/atlas/`, `${base}en/w/atlas/`, base, new Set(['', 'w/atlas/', 'w/atlas/integrer/']));
+  assert.ok(r.includes('src="../../../w/atlas/cas.jpg"'), 'image de la version française');
+  assert.ok(r.includes('href="integrer/"'), 'annexe anglaise');
+  assert.ok(r.includes('href="../../../w/atlas/agents/"'), 'page sans version anglaise : la française');
+  assert.ok(r.includes('href="../../#s-apercu-1"'), 'accueil anglais');
+  assert.ok(r.includes('data-widget="../../../atlas/demos/d/index.html"'));
+  assert.ok(r.includes('href="../../../maison/maison.css"'));
+  assert.ok(r.includes('href="#t"') && r.includes('href="https://e.org/"'));
+});
+
+test('les pages anglaises existent, sont en anglais, passent le vérificateur et n’ont aucun lien mort', async () => {
+  const { verifierTexte } = await import('../published/maison/verifier.mjs');
+  const racine = path.join(__dirname, '..', 'published');
+  const pages = [];
+  const parcourir = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+    const c = path.join(d, f.name); if (f.isDirectory()) parcourir(c); else if (f.name === 'index.html') pages.push(c); } };
+  parcourir(path.join(racine, 'en', 'w'));
+  assert.ok(pages.length >= fichesBilingues().length, 'une page anglaise par widget au moins');
+  const morts = [];
+  for (const f of pages) {
+    const html = fs.readFileSync(f, 'utf8');
+    assert.match(html, /<html lang="en"/, path.relative(racine, f));
+    assert.deepEqual(verifierTexte(html, f).map((e) => `${e.n} ${e.regle} ${e.detail}`), [], path.relative(racine, f));
+    for (const [, v] of html.matchAll(/\b(?:src|href|data-widget)="([^"]*)"/g)) {
+      if (!v || /^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(v)) continue;
+      const p = v.replace(/&amp;/g, '&').split(/[?#]/)[0];
+      let cible = path.resolve(path.dirname(f), p);
+      if (p.endsWith('/') || p === '') cible = path.join(cible, 'index.html');
+      if (!fs.existsSync(cible)) morts.push(`${path.relative(racine, f)} → ${v}`);
+    }
+  }
+  assert.deepEqual(morts, []);
 });

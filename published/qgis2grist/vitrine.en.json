@@ -1,0 +1,58 @@
+{
+  "nom": "qgis2grist",
+  "pitch": "A QGIS project becomes a Grist document: layers, their attributes and their symbology are imported, and the table schema is inferred from the data. Version 2 shows the map with the Atlas component (MapLibre as a fallback), follows the Grist document’s theme and writes a Scene Manifest, which Atlas can read back.",
+  "couleur": "#3E5DE7",
+  "tags": [
+    "Import",
+    "QGIS",
+    "Geomatics"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/qgis2grist",
+  "points": [
+    {
+      "titre": "Several input formats",
+      "texte": "qgis2web export, QGZ project, QField package, GeoPackage: the content is recognised and unpacked."
+    },
+    {
+      "titre": "Inferred schema",
+      "texte": "tables and their columns are created from the fields found, with no need to describe them by hand."
+    },
+    {
+      "titre": "The symbology follows",
+      "texte": "the QGIS project’s colour and classification rules are converted, not lost on import."
+    },
+    {
+      "titre": "A map that follows the document’s theme",
+      "texte": "v2 uses the Atlas map, in the colours of the document’s or the Grist instance’s theme; the QGIS project’s style keeps priority."
+    },
+    {
+      "titre": "Saved views",
+      "texte": "visible layers, filters and framing come back on reload."
+    },
+    {
+      "titre": "Field data collection",
+      "texte": "a QField package becomes Grist forms, with readable linked lists; “Publish the pack” creates the Map, Field and entry pages."
+    },
+    {
+      "titre": "Two versions",
+      "texte": "v1 remains available with Leaflet; v2 adds the Scene Manifest and the controls, which Atlas can read back."
+    }
+  ],
+  "principal": "qgis2grist-v2",
+  "archives": [
+    "qgis2grist"
+  ],
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/de-qgis-a-grist-en-2-clics/3065",
+    "titre": "From QGIS to Grist in 2 clicks",
+    "postId": 6416
+  },
+  "vues": {
+    "qgis2grist": {
+      "description": "v1 Leaflet: import qgis2web / QGZ / QField / GPKG into Grist (automatic schema)"
+    },
+    "qgis2grist-v2": {
+      "description": "v2 MapLibre + Scene Manifest + controls + field pack (Atlas interop)"
+    }
+  }
+}

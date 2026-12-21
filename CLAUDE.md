@@ -52,19 +52,29 @@ projects/mon-widget/     ──promote──►  published/mon-widget/
 
 ### La vitrine et le forum
 
-Chaque widget publié a une **fiche unique**, `published/<widget>/vitrine.json`. Elle
-est la source de deux choses, jamais recopiées à la main :
+Chaque widget publié a une **fiche**, `published/<widget>/vitrine.json`, et sa **fiche
+anglaise**, `published/<widget>/vitrine.en.json` (même structure ; elle ne porte que ce qui
+se lit sur la page, le reste est repris de la fiche française). La fiche est la source de
+deux choses, jamais recopiées à la main :
 
 | Commande | Produit | Versionné |
 |----------|---------|-----------|
-| `node site/generate.mjs` | l'accueil `published/index.html` et `published/en/`, depuis `site/vitrine.json` (moteur commun des vitrines) | oui, c'est le site |
-| `node scripts/generate-vitrine.js` | `published/w/<widget>/`, puis `llms.txt` et `sitemap.xml` (à lancer après le précédent) | oui, c'est le site |
+| `node site/generate.mjs` | tout le site : les pages des widgets (`published/w/` et `published/en/w/`), l'accueil (`published/index.html` et `published/en/`, depuis `site/vitrine.json`), `llms.txt` et `sitemap.xml` | oui, c'est le site |
+| `node scripts/generate-vitrine.js` | les pages des widgets seules, en français et en anglais, avec les plans | oui, c'est le site |
 | `node scripts/generate-post.js <widget>` | `.forum/<widget>.md`, le message d'annonce | **non** |
 | `node scripts/publish-post.js <widget>` | réécrit le message sur le forum | — |
 
 **Accueil** : construit par le moteur commun des vitrines du hub (`site/maison/`, copie à l'identique du
 dossier `ds/` du hub : même en-tête, même ordre de lecture, version anglaise, contrôles de ton et de liens).
 Son contenu est dans `site/vitrine.json`, en français et en anglais avec la même structure.
+
+**Anglais** : une modification d'une fiche française se reporte dans sa fiche anglaise, au même
+endroit ; un test refuse une fiche anglaise qui ne couvre pas tout ce que la page lit, ou qui
+s'adresse au lecteur (« you », « we »). Les libellés écrits par `generate-vitrine.js` passent par
+`tr()`, qui refuse un libellé sans traduction. Les pages anglaises sont rendues comme les
+françaises puis déplacées sous `en/w/` : images et démonstrations restent celles de `w/`, les
+liens vers une page qui existe en anglais mènent à l'anglaise. La page « Pour un agent » n'a pas
+de version anglaise (elle est déduite de fichiers écrits en français).
 
 **Apparence** : les pages de la vitrine suivent le design system maison, avec Grist en couleur
 principale (les widgets vivent dans Grist). `published/maison/` est une copie à l'identique du dossier

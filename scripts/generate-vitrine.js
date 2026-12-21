@@ -61,14 +61,67 @@ function grouper(widgets) {
  * pour presenter. Le reste (pitch, ce que ca fait, journal, couleur) vit dans
  * un `vitrine.json` a cote du widget, ecrit une fois.
  */
-function presentation(projet) {
+function presentation(projet, langue = 'fr') {
   const f = path.join(PUBLIE, projet.id, 'vitrine.json');
   if (!fs.existsSync(f)) return {};
-  try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {
+  let fr;
+  try { fr = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {
     console.warn(`  ! ${projet.id}/vitrine.json illisible : ${e.message}`);
     return {};
   }
+  if (langue === 'fr') return fr;
+  const en = ficheAnglaise(projet.id);
+  return en ? fusionner(fr, en) : null;
 }
+
+/**
+ * La fiche anglaise d'un widget : `vitrine.en.json`, a cote de `vitrine.json`, de meme structure. Elle ne porte que ce qui
+ * se lit sur la page ; ce qui n'y est pas (adresses, couleurs, versions, champs du forum) est repris de la fiche francaise.
+ */
+function ficheAnglaise(id) {
+  const f = path.join(PUBLIE, id, 'vitrine.en.json');
+  if (!fs.existsSync(f)) return null;
+  return JSON.parse(fs.readFileSync(f, 'utf8'));
+}
+
+/** La fiche anglaise posee sur la francaise : meme forme, l'anglais l'emporte la ou il existe. */
+function fusionner(fr, en) {
+  if (Array.isArray(fr)) return fr.map((x, i) => (Array.isArray(en) && i < en.length ? fusionner(x, en[i]) : x));
+  if (fr && typeof fr === 'object') {
+    const o = { ...fr };
+    if (en && typeof en === 'object' && !Array.isArray(en)) for (const k of Object.keys(en)) o[k] = k in fr ? fusionner(fr[k], en[k]) : en[k];
+    return o;
+  }
+  return en === undefined ? fr : en;
+}
+
+/**
+ * La langue de la page en cours de rendu. Le rendu est synchrone et fait une langue apres l'autre ; `generer` la pose et la
+ * remet a « fr ». Les libelles de l'interface passent par `tr()`, qui refuse un libelle sans traduction plutot que de
+ * laisser du francais dans une page anglaise.
+ */
+let LANGUE = 'fr';
+const EN = {
+  'Tous les projets': 'All projects', 'Tous les widgets': 'All widgets', 'Démarrer': 'Get started',
+  'Essayer la démonstration': 'Try the demo', 'Dans l’exemple': 'In the example', 'Où ça tourne': 'Where it runs',
+  'Comment on s’en sert': 'How it is used', 'Les façons de faire': 'Ways of doing it', 'Ce qu’il fait': 'What it does',
+  'diapositive': 'slide', 'flèches gauche et droite pour parcourir': 'left and right arrows to browse',
+  'Diapositive précédente': 'Previous slide', 'Diapositive suivante': 'Next slide', 'Aller à une diapositive': 'Go to a slide',
+  'Code à copier': 'Code to copy', 'Code': 'Code', 'Copier': 'Copy', 'Comparaison': 'Comparison', 'En chiffres': 'In figures',
+  'À savoir avant d’adopter': 'Good to know before adopting', 'Nouveautés': 'What’s new', 'À savoir': 'Good to know',
+  'Dans cette page': 'On this page', 'Vient de': 'Comes from', 'Lancer l’aperçu': 'Launch the preview',
+  'L’aperçu s’exécute dans le navigateur, sans document Grist : les données y sont fictives.': 'The preview runs in the browser, with no Grist document: its data is fictitious.',
+  'La démonstration': 'The demo', 'Ouvrir la démonstration': 'Open the demo', 'Les vues': 'The views', 'version précédente': 'previous version',
+  'ouvrir': 'open', 'Ouvrir le widget': 'Open the widget', 'Journal': 'Changelog', 'Le code': 'The code', 'En discuter': 'Discuss it',
+  'Pour un agent': 'For an agent (in French)', 'Widget Grist': 'Grist widget',
+  'lecture et écriture': 'read and write', 'lecture seule': 'read only', 'aucun accès aux données': 'no data access',
+  'Accès complet au document': 'Full document access', 'Lire les données source sélectionnées': 'Read selected source data', 'Pas d’accès au document': 'No document access',
+};
+const tr = (fr) => {
+  if (LANGUE === 'fr') return fr;
+  if (!(fr in EN)) throw new Error(`Libellé sans traduction anglaise : « ${fr} »`);
+  return EN[fr];
+};
 
 /* ------------------------------------------------------------------ */
 /* Presentation                                                        */
@@ -95,13 +148,14 @@ function depuis(iso, maintenant = Date.now()) {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const j = Math.floor((maintenant - t) / 86400000);
-  if (j <= 0) return "aujourd'hui";
-  if (j === 1) return 'hier';
-  if (j < 31) return `il y a ${j} j`;
+  const en = LANGUE === 'en';
+  if (j <= 0) return en ? 'today' : "aujourd'hui";
+  if (j === 1) return en ? 'yesterday' : 'hier';
+  if (j < 31) return en ? `${j} days ago` : `il y a ${j} j`;
   const mo = Math.floor(j / 30);
-  if (mo < 12) return `il y a ${mo} mois`;
+  if (mo < 12) return en ? `${mo} month${mo > 1 ? 's' : ''} ago` : `il y a ${mo} mois`;
   const an = Math.floor(mo / 12);
-  return `il y a ${an} an${an > 1 ? 's' : ''}`;
+  return en ? `${an} year${an > 1 ? 's' : ''} ago` : `il y a ${an} an${an > 1 ? 's' : ''}`;
 }
 
 /**
@@ -168,13 +222,15 @@ function baseDe(widgets) {
  * Le lien canonique evite qu'une meme page soit comptee deux fois — atteinte
  * avec ou sans barre finale, ou suivie d'un parametre de campagne.
  */
-function entete({ url, titre, description, image }) {
+function entete({ url, titre, description, image, langues = null }) {
   const abs = image && url ? new URL(image, url).href : '';
   const lignes = [
     `<link rel="canonical" href="${echapper(url)}">`,
+    ...(langues ? [`<link rel="alternate" hreflang="fr" href="${echapper(langues.fr)}">`, `<link rel="alternate" hreflang="en" href="${echapper(langues.en)}">`,
+      `<link rel="alternate" hreflang="x-default" href="${echapper(langues.fr)}">`] : []),
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Widgets Grist">',
-    '<meta property="og:locale" content="fr_FR">',
+    `<meta property="og:locale" content="${LANGUE === 'en' ? 'en_GB' : 'fr_FR'}">`,
     `<meta property="og:url" content="${echapper(url)}">`,
     `<meta property="og:title" content="${echapper(titre)}">`,
     `<meta property="og:description" content="${echapper(description)}">`,
@@ -270,13 +326,16 @@ function logoGrist() {
     return `<svg viewBox="${t.vb}" width="16" height="16" aria-hidden="true">${t.svg}</svg>`;
   } catch (_) { return ''; }
 }
-function enteteCommun(racine) {
-  return `<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/" title="Tous les projets">${MARQUE}<span>nic01asFr</span></a><a class="v-nom" href="${racine}" title="Grist">Widgets-Grist ${logoGrist()}</a>
-<nav class="v-menu" aria-label="Navigation"><a href="${racine}#s-apercu-1">Tous les widgets</a><a href="${racine}#s-demarrer-6">Démarrer</a></nav></div></header>`;
+function enteteCommun(racine, autre) {
+  const hub = `https://nic01asfr.github.io/${LANGUE === 'en' ? 'en/' : ''}`;
+  const langue = autre ? `<a class="v-langue" href="${echapper(autre)}" hreflang="${LANGUE === 'en' ? 'fr' : 'en'}">${LANGUE === 'en' ? 'Français' : 'English'}</a>` : '';
+  return `<header class="v-entete"><div class="v-l"><a class="v-marque" href="${hub}" title="${tr('Tous les projets')}">${MARQUE}<span>nic01asFr</span></a><a class="v-nom" href="${racine}" title="Grist">Widgets-Grist ${logoGrist()}</a>
+<nav class="v-menu" aria-label="Navigation"><a href="${racine}#s-apercu-1">${tr('Tous les widgets')}</a><a href="${racine}#s-demarrer-6">${tr('Démarrer')}</a>${langue}</nav></div></header>`;
 }
 const CSS_ENTETE = `
 :root { --marque-principale: #3E5DE7; }
-.v-entete { position: sticky; top: 0; z-index: 5; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
 .v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
 .v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
 .v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
@@ -284,13 +343,14 @@ const CSS_ENTETE = `
 .v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
 .v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
 .v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
 @media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
 `;
 
-function page({ titre, description, racine = './', corps, css = '', meta = '', ld = '', scriptEntete = '' }) {
+function page({ titre, description, racine = './', corps, css = '', meta = '', ld = '', scriptEntete = '', autre = '' }) {
   const m = `${racine}maison/`;
   return `<!doctype html>
-<html lang="fr" data-pack="maison">
+<html lang="${LANGUE}" data-pack="maison">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -303,7 +363,7 @@ function page({ titre, description, racine = './', corps, css = '', meta = '', l
 <style>${socle()}${CSS_ENTETE}${css}</style>${scriptEntete}
 </head>
 <body>
-${enteteCommun(racine)}
+${enteteCommun(racine, autre)}
 ${corps}
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>
@@ -379,7 +439,7 @@ function blocContextes(produit, base) {
   const demoValide = (d) => demoLocaleValide(d, base);
   const figure = (i, mobile) => (demoValide(i.demo)
     ? `        <figure class="large vivante">
-${cadre({ url: i.demo.url, image: i.image, alt: i.legende, libelle: i.demo.libelle || 'Essayer la démonstration', titre: i.demo.titre || '' })}
+${cadre({ url: i.demo.url, image: i.image, alt: i.legende, libelle: i.demo.libelle || tr('Essayer la démonstration'), titre: i.demo.titre || '' })}
           <figcaption>${enLigne(i.legende)}</figcaption>
         </figure>`
     : mobile
@@ -408,7 +468,7 @@ ${cadre({ url: i.demo.url, image: i.image, alt: i.legende, libelle: i.demo.libel
         <h3>${echapper(c.titre)}</h3>
         <p>${enLigne(c.texte)}</p>
         ${c.pourquoi ? `<p class="pourquoi">${enLigne(c.pourquoi)}</p>` : ''}
-        ${c.exemple ? `<p class="exemple"><b>Dans l’exemple</b> ${enLigne(c.exemple)}</p>` : ''}
+        ${c.exemple ? `<p class="exemple"><b>${tr('Dans l’exemple')}</b> ${enLigne(c.exemple)}</p>` : ''}
         ${(c.utilise || []).length ? `<ul class="utilise">${c.utilise.map((u) => `<li>${echapper(u)}</li>`).join('')}</ul>` : ''}
       </div>
       <div class="montre${c.format === 'mobile' ? ' telephones' : ''}">
@@ -417,7 +477,7 @@ ${carrousel || (c.images || []).map((i) => figure(i, c.format === 'mobile')).joi
     </article>`;
   };
   return `  <section class="contextes reveler">
-    <h2>${echapper(produit.titreContextes || 'Où ça tourne')}</h2>
+    <h2>${echapper(produit.titreContextes || tr('Où ça tourne'))}</h2>
 ${l.map(article).join('\n')}
   </section>`;
 }
@@ -432,7 +492,7 @@ function blocSequence(produit) {
   const l = produit.sequence || [];
   if (!l.length) return '';
   return `  <section class="sequence reveler">
-    <h2>${echapper(produit.titreSequence || 'Comment on s’en sert')}</h2>
+    <h2>${echapper(produit.titreSequence || tr('Comment on s’en sert'))}</h2>
     <ol>
 ${l.map((e) => `      <li>
         <b>${echapper(e.titre)}</b>
@@ -466,7 +526,7 @@ ${g.items.map(item).join('\n')}
       </ul>
     </div>`;
   return `  <section class="facons reveler">
-    <h2>${echapper(produit.titreFacons || 'Les façons de faire')}</h2>
+    <h2>${echapper(produit.titreFacons || tr('Les façons de faire'))}</h2>
     <div class="groupes">
 ${groupes.map(groupe).join('\n')}
     </div>
@@ -487,7 +547,7 @@ ${l.map(li).join('\n')}
   const noms = [...new Set(points.map((p) => p.groupe).filter(Boolean))];
   const sans = points.filter((p) => !p.groupe);
   return `  <section>
-    <h2>Ce qu’il fait</h2>
+    <h2>${tr('Ce qu’il fait')}</h2>
 ${sans.length ? `${liste(sans)}\n` : ''}${noms.map((n) => `    <h3 class="groupe-points">${echapper(n)}</h3>\n${liste(points.filter((p) => p.groupe === n))}`).join('\n')}
   </section>`;
 }
@@ -547,7 +607,7 @@ function figureParcours(f, ctx) {
   const legende = f.legende ? `<figcaption>${enLigne(f.legende)}</figcaption>` : '';
   if (demoLocaleValide(f.demo, ctx.racine)) {
     return `<figure class="vivante">
-${cadre({ url: f.demo.url, image: f.image, alt: f.alt, libelle: f.demo.libelle || 'Essayer la démonstration', titre: f.demo.titre || '' })}
+${cadre({ url: f.demo.url, image: f.image, alt: f.alt, libelle: f.demo.libelle || tr('Essayer la démonstration'), titre: f.demo.titre || '' })}
       ${legende}
     </figure>`;
   }
@@ -565,27 +625,27 @@ function carrouselParcours(id, libelle, diapos, ctx) {
   const n = valides.length;
   const pistes = valides.map((d, k) => {
     const img = imageParcours(ctx.racine, d.image, d.alt, { differee: k > 0 });
-    return `<div class="diapo${img.vertical ? ' tel' : ''}${ctx.pano && img.panoramique ? ' pano' : ''}" role="group" aria-roledescription="diapositive" aria-label="${k + 1} sur ${n}">
+    return `<div class="diapo${img.vertical ? ' tel' : ''}${ctx.pano && img.panoramique ? ' pano' : ''}" role="group" aria-roledescription="${tr('diapositive')}" aria-label="${k + 1} ${LANGUE === 'en' ? 'of' : 'sur'} ${n}">
         <figure>${img.html}${d.legende ? `<figcaption>${enLigne(d.legende)}</figcaption>` : ''}</figure>
         <div class="texte"><h4>${echapper(d.titre)}</h4>${d.texte ? `<p>${enLigne(d.texte)}</p>` : ''}${(d.etiquettes || []).length ? `<ul class="etiquettes">${d.etiquettes.map((t) => `<li>${echapper(t)}</li>`).join('')}</ul>` : ''}</div>
       </div>`;
   });
   const titres = valides.map((d, k) => `<li><button type="button" data-n="${k}"${k === 0 ? ' aria-current="true"' : ''}>${echapper(d.titre)}</button></li>`);
-  return `<section class="carrousel" aria-roledescription="carrousel" aria-label="${echapper(libelle)}" id="${echapper(id)}">
-      <div class="pistes" tabindex="0" aria-label="${echapper(libelle)} : flèches gauche et droite pour parcourir">
+  return `<section class="carrousel" aria-roledescription="${LANGUE === 'en' ? 'carousel' : 'carrousel'}" aria-label="${echapper(libelle)}" id="${echapper(id)}">
+      <div class="pistes" tabindex="0" aria-label="${echapper(libelle)} : ${tr('flèches gauche et droite pour parcourir')}">
       ${pistes.join('\n      ')}
       </div>
-      <button type="button" class="prec" aria-label="Diapositive précédente" disabled>←</button>
-      <button type="button" class="suiv" aria-label="Diapositive suivante"${n < 2 ? ' disabled' : ''}>→</button>
-      <div class="commandes"><span class="compteur" aria-live="polite">1 / ${n}</span><ul class="sommaire" aria-label="Aller à une diapositive">${titres.join('')}</ul></div>
+      <button type="button" class="prec" aria-label="${tr('Diapositive précédente')}" disabled>←</button>
+      <button type="button" class="suiv" aria-label="${tr('Diapositive suivante')}"${n < 2 ? ' disabled' : ''}>→</button>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / ${n}</span><ul class="sommaire" aria-label="${tr('Aller à une diapositive')}">${titres.join('')}</ul></div>
     </section>`;
 }
 
 /** Un bloc de code a copier : le code reste lisible sans script, le bouton « Copier » n'apparait que s'il peut servir. */
 function blocCode(c) {
   if (!c || !c.source) return '';
-  return `<div class="bloc-code" role="group" aria-label="${echapper(c.titre || 'Code à copier')}">
-      <div class="entete-code"><span>${echapper(c.titre || 'Code')}</span><button type="button" class="copier" hidden>Copier</button></div>
+  return `<div class="bloc-code" role="group" aria-label="${echapper(c.titre || tr('Code à copier'))}">
+      <div class="entete-code"><span>${echapper(c.titre || tr('Code'))}</span><button type="button" class="copier" hidden>${tr('Copier')}</button></div>
       <pre><code${c.langage ? ` class="langage-${echapper(c.langage)}"` : ''}>${echapper(c.source)}</code></pre>
     </div>`;
 }
@@ -634,7 +694,7 @@ function chapitreParcours(c, ctx, id) {
 function fluxParcours(flux) {
   if (!(flux || []).length) return '';
   return `    <ul class="flux">
-${flux.map((f) => `      <li><h3>${echapper(f.titre)}</h3><p>${enLigne(f.texte)}</p>${(f.vientDe || []).length ? `<span class="d">Vient de</span><ul>${f.vientDe.map((v) => `<li>${enLigne(v)}</li>`).join('')}</ul>` : ''}</li>`).join('\n')}
+${flux.map((f) => `      <li><h3>${echapper(f.titre)}</h3><p>${enLigne(f.texte)}</p>${(f.vientDe || []).length ? `<span class="d">${tr('Vient de')}</span><ul>${f.vientDe.map((v) => `<li>${enLigne(v)}</li>`).join('')}</ul>` : ''}</li>`).join('\n')}
     </ul>`;
 }
 
@@ -648,11 +708,11 @@ function blocParcours(produit, ctx) {
     return false;
   });
   const haut = [];
-  if (pc.comparaison) haut.push(`  <section class="avant-apres" aria-label="${echapper(pc.comparaison.titre || 'Comparaison')}">
+  if (pc.comparaison) haut.push(`  <section class="avant-apres" aria-label="${echapper(pc.comparaison.titre || tr('Comparaison'))}">
     ${pc.comparaison.titre ? `<h2>${echapper(pc.comparaison.titre)}</h2>` : ''}
     ${tableauParcours({ colonnes: pc.comparaison.colonnes, lignes: pc.comparaison.lignes })}
   </section>`);
-  if (preuves.length) haut.push(`  <section class="preuves" aria-label="En chiffres"><ul>
+  if (preuves.length) haut.push(`  <section class="preuves" aria-label="${tr('En chiffres')}"><ul>
 ${preuves.map((x) => `    <li><b>${echapper(x.valeur)}</b><span>${enLigne(x.libelle)}</span><em>${enLigne(x.preuve)}</em></li>`).join('\n')}
   </ul></section>`);
 
@@ -667,7 +727,7 @@ ${(s.chapitres || []).map((c, k) => chapitreParcours(c, ctx, `${s.id}-${k + 1}`)
   });
 
   const savoir = (pc.savoir || []).length ? `  <section class="partie" id="savoir" aria-labelledby="t-savoir">
-    <header class="entete"><h2 id="t-savoir">${echapper(pc.savoirTitre || 'À savoir avant d’adopter')}</h2>${pc.savoirIntro ? `<p>${enLigne(pc.savoirIntro)}</p>` : ''}</header>
+    <header class="entete"><h2 id="t-savoir">${echapper(pc.savoirTitre || tr('À savoir avant d’adopter'))}</h2>${pc.savoirIntro ? `<p>${enLigne(pc.savoirIntro)}</p>` : ''}</header>
 ${pc.savoir.map((s) => `    <details class="detail"><summary>${echapper(s.titre)}</summary><div>${(s.paragraphes || []).map((t) => `<p>${enLigne(t)}</p>`).join('')}${(s.liste || []).length ? `<ul class="liste-simple">${s.liste.map((t) => `<li>${enLigne(t)}</li>`).join('')}</ul>` : ''}</div></details>`).join('\n')}
   </section>` : '';
 
@@ -675,20 +735,20 @@ ${pc.savoir.map((s) => `    <details class="detail"><summary>${echapper(s.titre)
   const recent = Math.max(1, pc.journalRecent || 5);
   const entree = (e) => `      <div><b>${echapper(e.version)}</b><p>${enLigne(e.texte)}</p></div>`;
   const nouveautes = journal.length ? `  <section class="partie" id="nouveautes" aria-labelledby="t-nouveautes">
-    <header class="entete"><h2 id="t-nouveautes">Nouveautés</h2></header>
+    <header class="entete"><h2 id="t-nouveautes">${tr('Nouveautés')}</h2></header>
     <div class="journal">
 ${journal.slice(0, recent).map(entree).join('\n')}
     </div>
-${journal.length > recent ? `    <details class="detail"><summary>Toutes les versions (${journal.length})</summary><div class="journal">
+${journal.length > recent ? `    <details class="detail"><summary>${LANGUE === 'en' ? 'All versions' : 'Toutes les versions'} (${journal.length})</summary><div class="journal">
 ${journal.slice(recent).map(entree).join('\n')}
     </div></details>\n` : ''}  </section>` : '';
 
   const ancres = [
     ...sections.map((s) => ({ id: s.id, libelle: s.court || s.titre })),
-    ...(savoir ? [{ id: 'savoir', libelle: 'À savoir' }] : []),
-    ...(nouveautes ? [{ id: 'nouveautes', libelle: 'Nouveautés' }] : []),
+    ...(savoir ? [{ id: 'savoir', libelle: tr('À savoir') }] : []),
+    ...(nouveautes ? [{ id: 'nouveautes', libelle: tr('Nouveautés') }] : []),
   ];
-  const nav = ancres.length ? `  <nav class="ancres" aria-label="Dans cette page">${ancres.map((a) => `<a href="#${echapper(a.id)}">${echapper(a.libelle)}</a>`).join('')}</nav>` : '';
+  const nav = ancres.length ? `  <nav class="ancres" aria-label="${tr('Dans cette page')}">${ancres.map((a) => `<a href="#${echapper(a.id)}">${echapper(a.libelle)}</a>`).join('')}</nav>` : '';
   const toutes = [...haut, ...rendues, savoir, nouveautes].filter(Boolean);
   const html = toutes.join('\n');
   return { nav, sections: toutes, html };
@@ -878,9 +938,10 @@ const JS_PARCOURS = `
     bouton.hidden = false;
     bouton.addEventListener('click', function () {
       var texte = b.querySelector('code').textContent;
-      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = 'Copier'; }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionner le code'); });
-      else dit('Sélectionner le code');
+      var EN = document.documentElement.lang === 'en';
+      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = EN ? 'Copy' : 'Copier'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit(EN ? 'Copied' : 'Copié'); }, function () { dit(EN ? 'Select the code' : 'Sélectionner le code'); });
+      else dit(EN ? 'Select the code' : 'Sélectionner le code');
     });
   });
 </` + `script>`;
@@ -905,30 +966,44 @@ function blocAnnexe(b) {
   </section>`;
 }
 
+/**
+ * Les adresses d'une page de widget : la sienne, et celle de l'autre langue quand le widget a une fiche anglaise.
+ * `sous` est le chemin de l'annexe sous la page du widget ('' pour la page elle-meme) ; `null` pour une page sans version
+ * anglaise (l'annexe « Pour un agent », deduite de fichiers ecrits en francais).
+ */
+function adresses(p, base, sous) {
+  if (!base) return { url: '', langues: null, autre: '' };
+  const fr = `${base}w/${p.id}/${sous || ''}`;
+  if (sous === null || !ficheAnglaise(p.id)) return { url: fr, langues: null, autre: '' };
+  const en = `${base}en/w/${p.id}/${sous}`;
+  return { url: LANGUE === 'en' ? en : fr, langues: { fr, en }, autre: LANGUE === 'en' ? fr : en };
+}
+
 function rendreAnnexe(p, annexe, base = '') {
   const v = p.presentation;
   const nom = v.nom || p.widgets[0].name || p.id;
   const titre = `${annexe.titre} — ${nom}`;
   const description = annexe.chapeau || v.pitch || '';
-  const url = base ? `${base}w/${p.id}/${annexe.id}/` : '';
   const corps = (annexe.blocs || []).map(blocAnnexe).join('\n');
   const ag = annexe.id === 'agents' ? p.agents : null;
+  const { url, langues, autre } = adresses(p, base, ag ? null : `${annexe.id}/`);
   return page({
     titre,
     description,
     racine: '../../../',
-    meta: (url ? entete({ url, titre, description, image: '' }) : '') + (ag && ag.llms ? `\n<link rel="alternate" type="text/plain" href="../../../${echapper(p.id)}/llms.txt" title="llms.txt">` : ''),
+    autre,
+    meta: (url ? entete({ url, titre, description, image: '', langues }) : '') + (ag && ag.llms ? `\n<link rel="alternate" type="text/plain" href="../../../${echapper(p.id)}/llms.txt" title="llms.txt">` : ''),
     ld: ag && url ? donneesStructurees({ '@context': 'https://schema.org', '@type': 'WebPage', name: titre, description, url, about: { '@type': 'SoftwareApplication', name: nom, applicationCategory: 'BusinessApplication', softwareVersion: ag.fiche.version } }) : '',
     css: CSS_PROJET + CSS_PRODUIT + CSS_PARCOURS,
     corps: `<main>
-  <a class="retour" href="../">Retour à ${echapper(nom)}</a>
+  <a class="retour" href="../">${LANGUE === 'en' ? 'Back to' : 'Retour à'} ${echapper(nom)}</a>
   <p class="eyebrow">${echapper(nom)}</p>
   <h1>${echapper(annexe.titre)}</h1>
   ${annexe.chapeau ? `<p class="chapeau">${enLigne(annexe.chapeau)}</p>` : ''}
 ${corps}
 </main>${corps.includes('class="bloc-code"') ? JS_PARCOURS : ''}${ag && ag.entree ? scriptWebmcp(p.id, ag.entree) : ''}
 <footer class="pied">
-  <p><a href="../">← Retour à la page d’${echapper(nom)}</a></p>
+  <p><a href="../">${LANGUE === 'en' ? `Back to the ${echapper(nom)} page` : `Retour à la page d’${echapper(nom)}`}</a></p>
 </footer>`,
   });
 }
@@ -1249,7 +1324,7 @@ function apercuDe(id) {
  * payer pour rien. L'image tient lieu d'apercu, le clic lance, a cet instant
  * seulement.
  */
-function cadre({ url, image, alt, libelle = 'Lancer l’aperçu', titre = '' }) {
+function cadre({ url, image, alt, libelle = tr('Lancer l’aperçu'), titre = '' }) {
   return `    <div class="cadre" data-widget="${echapper(url)}"${titre ? ` data-titre="${echapper(titre)}"` : ''}>
       <img src="${echapper(image)}" alt="${echapper(alt)}" loading="lazy">
       <button type="button" class="lancer">${echapper(libelle)}</button>
@@ -1273,7 +1348,8 @@ const JS_CADRES = `
     bouton.addEventListener('click', function () {
       var f = document.createElement('iframe');
       f.src = cadre.dataset.widget;
-      f.title = 'Aperçu';
+      var EN = document.documentElement.lang === 'en';
+      f.title = EN ? 'Preview' : 'Aperçu';
       f.loading = 'lazy';
       f.allow = 'fullscreen';
       cadre.innerHTML = '';
@@ -1282,13 +1358,13 @@ const JS_CADRES = `
       if (!grand) return;
       cadre.classList.add('plein');
       var barre = document.createElement('div'); barre.className = 'barre';
-      var libelleDemo = cadre.dataset.titre || 'Démonstration, données fictives';
+      var libelleDemo = cadre.dataset.titre || (EN ? 'Demo, fictitious data' : 'Démonstration, données fictives');
       var titre = document.createElement('span'); titre.textContent = libelleDemo; barre.appendChild(titre);
       f.title = libelleDemo; cadre.setAttribute('role', 'dialog'); cadre.setAttribute('aria-modal', 'true'); cadre.setAttribute('aria-label', libelleDemo);
       var garde = function (e) { if (!cadre.contains(e.target)) x.focus(); };   // tant que la démonstration est ouverte, le focus ne sort pas du cadre
       document.addEventListener('focusin', garde);
       var x = document.createElement('button');
-      x.type = 'button'; x.className = 'fermer'; x.textContent = 'Fermer';
+      x.type = 'button'; x.className = 'fermer'; x.textContent = EN ? 'Close' : 'Fermer';
       barre.appendChild(x);
       x.addEventListener('click', function () {
         cadre.classList.remove('vivant', 'plein');
@@ -1325,9 +1401,9 @@ function sectionApercu(p, image) {
   const demo = (p.presentation.produit || {}).apercu || {};
   const url = demo.url || `${principal.url}${principal.url.includes('?') ? '&' : '?'}vitrine=1`;
   const mention = demo.mention
-    || 'L’aperçu s’exécute dans le navigateur, sans document Grist : les données y sont fictives.';
+    || tr('L’aperçu s’exécute dans le navigateur, sans document Grist : les données y sont fictives.');
   return `  <section class="apercu">
-${cadre({ url, image, alt: `Aperçu du widget ${p.presentation.nom || p.id}` })}
+${cadre({ url, image, alt: LANGUE === 'en' ? `Preview of the ${p.presentation.nom || p.id} widget` : `Aperçu du widget ${p.presentation.nom || p.id}` })}
     <p class="mention">${enLigne(mention)}</p>
   </section>`;
 }
@@ -1366,11 +1442,11 @@ function sectionDemo(p, racine) {
     }
   }
   return `  <section class="demo">
-    <h2>${echapper(d.titre || 'La démonstration')}</h2>
+    <h2>${echapper(d.titre || tr('La démonstration'))}</h2>
 ${d.texte ? `    <p>${echapper(d.texte)}</p>
 ` : ''}${cadre({
-    url: d.url, image: d.image, alt: d.alt || `Démonstration de ${p.presentation.nom || p.id}`,
-    libelle: d.libelle || 'Ouvrir la démonstration',
+    url: d.url, image: d.image, alt: d.alt || (LANGUE === 'en' ? `Demo of ${p.presentation.nom || p.id}` : `Démonstration de ${p.presentation.nom || p.id}`),
+    libelle: d.libelle || tr('Ouvrir la démonstration'),
   })}
 ${d.mention ? `    <p class="mention">${enLigne(d.mention)}</p>` : ''}
   </section>`;
@@ -1396,11 +1472,14 @@ function estArchive(p, w) {
 }
 
 /** Une vue du projet, avec l'adresse a coller dans Grist. */
-function ligneWidget(w, archive = false) {
+function ligneWidget(w, archive = false, vues = {}) {
+  // Dans une page anglaise, la fiche anglaise peut redonner le nom et la description de chaque vue (le catalogue est en francais).
+  const t = (LANGUE === 'en' && vues[w.widgetId]) || {};
+  w = { ...w, name: t.name || w.name, description: t.description || w.description };
   return `      <div class="vue${archive ? ' passee' : ''}">
-        <b>${echapper(w.name)}${archive ? ' <em>version précédente</em>' : ''}</b>
+        <b>${echapper(w.name)}${archive ? ` <em>${tr('version précédente')}</em>` : ''}</b>
         <span>${echapper(w.description || '')}</span>
-        <a href="${echapper(w.url)}" target="_blank" rel="noopener">ouvrir</a>
+        <a href="${echapper(w.url)}" target="_blank" rel="noopener">${tr('ouvrir')}</a>
       </div>`;
 }
 
@@ -1410,7 +1489,7 @@ function ligneWidget(w, archive = false) {
  */
 function boutonsParcours(parcours, principal) {
   const cta = (parcours && parcours.cta) || [];
-  if (!cta.length) return `<a class="bouton" href="${echapper(principal.url)}" target="_blank" rel="noopener">Ouvrir le widget</a>`;
+  if (!cta.length) return `<a class="bouton" href="${echapper(principal.url)}" target="_blank" rel="noopener">${tr('Ouvrir le widget')}</a>`;
   return cta.map((b, i) => {
     const externe = b.widget || /^https?:/.test(b.url || '');
     const href = b.widget ? principal.url : (b.ancre ? `#${b.ancre}` : (b.url || '#'));
@@ -1423,11 +1502,11 @@ function rendreProjet(p, maintenant, base = '') {
   const maj = majProjet(p);
   const nom = v.nom || p.widgets[0].name || p.id;
   const principal = principalDe(p);
-  const acces = principal.accessLevel === 'full' ? 'lecture et écriture'
-    : principal.accessLevel === 'read table' ? 'lecture seule' : 'aucun accès aux données';
+  const acces = tr(principal.accessLevel === 'full' ? 'lecture et écriture'
+    : principal.accessLevel === 'read table' ? 'lecture seule' : 'aucun accès aux données');
   // Le libellé que Grist affiche pour ce niveau d'accès (grist-core, fr.client.json, CustomSectionConfig).
-  const accesGrist = principal.accessLevel === 'full' ? 'Accès complet au document'
-    : principal.accessLevel === 'read table' ? 'Lire les données source sélectionnées' : 'Pas d’accès au document';
+  const accesGrist = tr(principal.accessLevel === 'full' ? 'Accès complet au document'
+    : principal.accessLevel === 'read table' ? 'Lire les données source sélectionnées' : 'Pas d’accès au document');
 
   const image = apercuDe(p.id);
   const produit = v.produit || {};
@@ -1451,9 +1530,9 @@ function rendreProjet(p, maintenant, base = '') {
 
     if (p.widgets.length > 1) {
       sections.push(`  <section>
-      <h2>Les vues</h2>
+      <h2>${tr('Les vues')}</h2>
       <div class="liste">
-  ${p.widgets.map((w) => ligneWidget(w, estArchive(p, w))).join('\n')}
+  ${p.widgets.map((w) => ligneWidget(w, estArchive(p, w), v.vues || {})).join('\n')}
       </div>
     </section>`);
     }
@@ -1475,7 +1554,7 @@ function rendreProjet(p, maintenant, base = '') {
 
     if ((v.journal || []).length) {
       sections.push(`  <section>
-      <h2>Journal</h2>
+      <h2>${tr('Journal')}</h2>
       <div class="journal">
   ${v.journal.map((e) => `      <div><b>${echapper(e.version)}</b><p>${enLigne(e.texte)}</p></div>`).join('\n')}
       </div>
@@ -1483,14 +1562,15 @@ function rendreProjet(p, maintenant, base = '') {
     }
   }
 
-  const titre = `${nom} — widget Grist`;
+  const titre = `${nom} — ${LANGUE === 'en' ? 'Grist widget' : 'widget Grist'}`;
   const description = v.pitch || principal.description || '';
-  const url = base ? `${base}w/${p.id}/` : '';
+  const { url, langues, autre } = adresses(p, base, '');
   return page({
     titre,
     description,
     racine: '../../',
-    meta: url ? entete({ url, titre, description, image }) : '',
+    autre,
+    meta: url ? entete({ url, titre, description, image, langues }) : '',
     ld: url ? donneesStructurees({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -1499,7 +1579,7 @@ function rendreProjet(p, maintenant, base = '') {
       url,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
-      inLanguage: 'fr',
+      inLanguage: LANGUE,
       // Gratuit, et dit comme tel plutot que laisse a deviner.
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
       ...(v.depot ? { codeRepository: v.depot } : {}),
@@ -1511,28 +1591,30 @@ function rendreProjet(p, maintenant, base = '') {
       + ((parcours || (produit.contextes || []).some((c) => c.carrousel)) ? CSS_PARCOURS : '')
       + ((produit.contextes || []).some((c) => c.carrousel) ? CSS_CONTEXTE_CARROUSEL : ''),
     corps: `<main>
-  <p class="eyebrow">${echapper((parcours && parcours.eyebrow) || 'Widget Grist')}</p>
+  <p class="eyebrow">${echapper((parcours && parcours.eyebrow) || tr('Widget Grist'))}</p>
   <h1>${echapper(nom)}</h1>
   <p class="chapeau">${echapper(v.pitch || principal.description || '')}</p>
   ${produit.accroche ? `<p class="accroche">${echapper(produit.accroche)}</p>` : ''}
   ${(v.tags || []).length ? `<div class="tags">${v.tags.map((t) => `<span class="tag">${echapper(t)}</span>`).join('')}</div>` : ''}
   <div class="faits">
     <span><b>${p.widgets.length}</b> widget${p.widgets.length > 1 ? 's' : ''}</span>
-    <span>Accès <b>${echapper(acces)}</b></span>
-    ${maj ? `<span>${estRecent(maj, maintenant) ? '<span class="vif"></span>' : ''}Mis à jour ${echapper(depuis(maj, maintenant))}</span>` : ''}
+    <span>${LANGUE === 'en' ? 'Access' : 'Accès'} <b>${echapper(acces)}</b></span>
+    ${maj ? `<span>${estRecent(maj, maintenant) ? '<span class="vif"></span>' : ''}${LANGUE === 'en' ? 'Updated' : 'Mis à jour'} ${echapper(depuis(maj, maintenant))}</span>` : ''}
   </div>
   <div class="boutons">
     ${boutonsParcours(parcours, principal)}
-    ${v.depot ? `<a class="bouton creux" href="${echapper(v.depot)}" target="_blank" rel="noopener">Le code</a>` : ''}${p.agents ? '<a class="bouton creux" href="agents/">Pour un agent</a>' : ''}
+    ${v.depot ? `<a class="bouton creux" href="${echapper(v.depot)}" target="_blank" rel="noopener">${tr('Le code')}</a>` : ''}${p.agents ? `<a class="bouton creux" href="agents/"${LANGUE === 'en' ? ' hreflang="fr"' : ''}>${tr('Pour un agent')}</a>` : ''}
     ${v.forum ? `<a class="bouton creux" href="${echapper(v.forum.url)}" target="_blank" rel="noopener"
-       title="${echapper(v.forum.titre || '')}">En discuter</a>` : ''}
+       title="${echapper(v.forum.titre || '')}">${tr('En discuter')}</a>` : ''}
   </div>
 ${parcours && (parcours.statut || []).length ? `  <p class="statut">${parcours.statut.map((x) => `<span><b>${echapper(x.niveau)}</b> ${echapper(x.texte || '')}</span>`).join('')}</p>\n` : ''}${rendu ? `${rendu.nav}\n` : ''}${sections.join('\n')}
 </main>${sections.some((x) => x.includes('class="cadre"')) ? JS_CADRES : ''}${sections.some((x) => x.includes('class="carrousel"') || x.includes('class="bloc-code"')) ? JS_PARCOURS : ''}${Object.keys(produit).length ? JS_REVELER : ''}
 <footer class="pied">
-  <p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
+  ${LANGUE === 'en' ? `<p>In Grist: <em>Add New</em>, <em>Add Widget to Page</em>, widget <em>Custom</em>, then
+     <em>Enter Custom URL</em> with the address <code>${echapper(principal.url)}</code>; the widget
+     asks for <b>${echapper(acces)}</b> (<em>${echapper(accesGrist)}</em>).</p>` : `<p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
      <em>Entrer une URL personnalisée</em> avec l’adresse <code>${echapper(principal.url)}</code> ; le widget
-     demande <b>${echapper(acces)}</b> (<em>${echapper(accesGrist)}</em>).</p>
+     demande <b>${echapper(acces)}</b> (<em>${echapper(accesGrist)}</em>).</p>`}
 </footer>`,
   });
 }
@@ -1549,13 +1631,17 @@ ${parcours && (parcours.statut || []).length ? `  <p class="statut">${parcours.s
  * generation : annoncer que tout a change a chaque deploiement apprend a un
  * moteur a ne plus croire ces dates.
  */
-function rendreSitemap(projets, base) {
+function rendreSitemap(projets, base, anglais = []) {
   const pages = [
     { url: base, maj: '' },
     { url: `${base}en/`, maj: '' },
     ...projets.flatMap((p) => [
       { url: `${base}w/${p.id}/`, maj: majProjet(p) },
       ...annexesDe(p).map((a) => ({ url: `${base}w/${p.id}/${a.id}/`, maj: majProjet(p) })),
+    ]),
+    ...anglais.flatMap((p) => [
+      { url: `${base}en/w/${p.id}/`, maj: majProjet(p) },
+      ...annexesDe(p).filter((a) => a.id !== 'agents').map((a) => ({ url: `${base}en/w/${p.id}/${a.id}/`, maj: majProjet(p) })),
     ]),
   ];
   const lignes = pages.map(({ url, maj }) => [
@@ -1579,6 +1665,27 @@ function ecrire(chemin, contenu) {
   return path.relative(PUBLIE, chemin).split(String.fromCharCode(92)).join(String.fromCharCode(47));
 }
 
+/**
+ * Une page anglaise est rendue comme sa version francaise, puis deplacee de `w/<id>/…` vers `en/w/<id>/…`. Ses adresses
+ * relatives sont recalculees : une image, un script, une demonstration restent ceux de la version francaise ; un lien vers
+ * une page qui existe en anglais (une autre page de widget, une annexe, l'accueil) mene a la version anglaise.
+ */
+function relocaliser(html, urlFr, urlEn, base, pagesEn) {
+  const racine = new URL(base).pathname;
+  const depuisEn = new URL(urlEn).pathname;
+  return html.replace(/\b(src|href|data-widget)="([^"]*)"/g, (tout, attr, v) => {
+    if (!v || /^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(v)) return tout;
+    const u = new URL(v.replace(/&amp;/g, '&'), urlFr);
+    let cible = u.pathname;
+    const versPage = attr === 'href' && !/\.[a-z0-9]+$/i.test(cible);
+    if (versPage && pagesEn.has(cible.slice(racine.length))) cible = `${racine}en/${cible.slice(racine.length)}`;
+    let rel = path.posix.relative(depuisEn, cible);
+    if (cible.endsWith('/') && rel) rel += '/';
+    if (!rel) rel = './';
+    return `${attr}="${echapper(rel + u.search + u.hash)}"`;
+  });
+}
+
 function generer(maintenant = Date.now()) {
   const brut = JSON.parse(fs.readFileSync(MANIFESTE, 'utf8'));
   const widgets = Array.isArray(brut) ? brut : (brut.widgets || []);
@@ -1591,9 +1698,42 @@ function generer(maintenant = Date.now()) {
     faits.push(ecrire(path.join(PUBLIE, 'w', p.id, 'index.html'), rendreProjet(p, maintenant, base)));
     for (const a of annexesDe(p)) faits.push(ecrire(path.join(PUBLIE, 'w', p.id, a.id, 'index.html'), rendreAnnexe(p, a, base)));
   }
-  if (base) faits.push(ecrire(path.join(PUBLIE, 'sitemap.xml'), rendreSitemap(projets, base)));
-  if (base) faits.push(ecrire(path.join(PUBLIE, 'llms.txt'), rendreLlms(projets, base)));
+
+  // La version anglaise : chaque widget qui a une fiche anglaise, et ses annexes (sauf « Pour un agent »). Les pages anglaises
+  // qui existeront sont connues d'abord, pour que les liens entre elles se recalculent juste.
+  const anglais = base ? projets.filter((p) => ficheAnglaise(p.id)) : [];
+  const pagesEn = new Set(['']);
+  const rendus = [];
+  for (const p of anglais) {
+    const pr = { ...p, presentation: presentation(p, 'en') };
+    pagesEn.add(`w/${p.id}/`);
+    for (const a of annexesDe(pr).filter((x) => x.id !== 'agents')) pagesEn.add(`w/${p.id}/${a.id}/`);
+    rendus.push(pr);
+  }
+  LANGUE = 'en';
+  try {
+    for (const p of rendus) {
+      const ici = `w/${p.id}/`;
+      faits.push(ecrire(path.join(PUBLIE, 'en', 'w', p.id, 'index.html'),
+        relocaliser(rendreProjet(p, maintenant, base), base + ici, `${base}en/${ici}`, base, pagesEn)));
+      for (const a of annexesDe(p).filter((x) => x.id !== 'agents')) {
+        faits.push(ecrire(path.join(PUBLIE, 'en', 'w', p.id, a.id, 'index.html'),
+          relocaliser(rendreAnnexe(p, a, base), `${base}${ici}${a.id}/`, `${base}en/${ici}${a.id}/`, base, pagesEn)));
+      }
+    }
+  } finally { LANGUE = 'fr'; }
+
+  faits.push(...ecrirePlans(projets, base, rendus));
   return { projets, faits, base };
+}
+
+/**
+ * Le plan du site et le llms.txt de l'accueil. Ecrits apres l'accueil du moteur commun (site/generate.mjs), qui pose les
+ * siens : ceux-ci listent en plus chaque page de widget, en francais et en anglais.
+ */
+function ecrirePlans(projets, base, anglais = []) {
+  if (!base) return [];
+  return [ecrire(path.join(PUBLIE, 'sitemap.xml'), rendreSitemap(projets, base, anglais)), ecrire(path.join(PUBLIE, 'llms.txt'), rendreLlms(projets, base))];
 }
 
 /** llms.txt de l'accueil : ce que contient le dépôt, pour un agent, avec un lien par widget. */
@@ -1618,4 +1758,4 @@ if (require.main === module) {
   if (sans.length) console.log(`\nSans vitrine.json (presentation minimale) : ${sans.join(', ')}`);
 }
 
-module.exports = { agentsDe, annexeAgents, projetDe, grouper, depuis, majProjet, estRecent, generer, rendreProjet, rendreAnnexe, annexesDe, rendreSitemap, baseDe, sectionDemo, dimensionsImage };
+module.exports = { ecrirePlans, presentation, fusionner, relocaliser, agentsDe, annexeAgents, projetDe, grouper, depuis, majProjet, estRecent, generer, rendreProjet, rendreAnnexe, annexesDe, rendreSitemap, baseDe, sectionDemo, dimensionsImage };

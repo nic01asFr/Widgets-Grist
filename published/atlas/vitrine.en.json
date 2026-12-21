@@ -1,0 +1,1254 @@
+{
+  "nom": "Atlas",
+  "pitch": "Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.",
+  "couleur": "#3E5DE7",
+  "tags": [
+    "Mapping",
+    "Editing",
+    "3D",
+    "Field",
+    "Story",
+    "Route",
+    "Lighting",
+    "Surveys"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas",
+  "points": [],
+  "journal": [
+    {
+      "version": "v1.48.0",
+      "texte": "Atlas connects to a PostgreSQL / PostGIS database: a table becomes a layer (live if it is small, as tiles if it is large), read-only, with synchronisation with Grist and the document remembering which tables are shown. A plan or an old map can also be laid over the map, georeferenced on landmarks and kept in the Grist document. The app is redesigned for three screen sizes (phone, tablet, large screen): main menu, scene home, mode selector, story on the right, end-of-entry screen, Android back button. The BI map component, contract 0.8 and the host client do not change."
+    },
+    {
+      "version": "v1.46.0",
+      "texte": "Atlas opens faster: the page no longer waits for forms, file import and export or 3D until they are needed (first display of the standalone page down from 660 to 204 ms locally). At night, building shadows on façades lit by street lamps can be turned on as an option. For applications that embed the map: a warning now says that a tile or service layer (xyz, WMS…) stays empty in the bare map, and the contract specifies the duration of an animated move. The BI map component, contract 0.8 and the host client do not change."
+    },
+    {
+      "version": "v1.45.0",
+      "texte": "Atlas starts without flicker and in the colours of the DINUM Grist instance. No more logo appearing then disappearing: by default, neither logo nor name, just the project’s name. In a Grist document, the document’s or the instance’s theme is read before the scene and the layers, instead of arriving afterwards and recolouring everything. The original look, without a host theme, is the instance’s (blue, the instance’s fonts) instead of the cream and terracotta palette, which remains available with ?theme=atlas. The secondary text and the links on the home screen are easier to read. The BI map component and contract 0.8 do not change."
+    },
+    {
+      "version": "v1.44.0",
+      "texte": "For applications that embed the Atlas map: they can now read an elevation grid of the terrain shown, read the story’s steps and play one (and know when the person changes step), and get an image of the map with its source credits, for a printed figure. The component also says faster and more clearly why the map does not start, and waits longer on a slow connection. Nothing changes for existing applications. The Android app remains an unsigned test version."
+    },
+    {
+      "version": "v1.43.0",
+      "texte": "For applications that embed the Atlas map: a lightweight “map only” package that works under a strict content security policy, with a tool that checks the copy. The map’s labels no longer depend on an external server (the fonts are bundled), and if a text needs characters they lack, the map shows it without labels and says so, instead of making the points disappear."
+    },
+    {
+      "version": "v1.42.2",
+      "texte": "In the Android app, address searches and OpenStreetMap imports were refused (error 406): Atlas now identifies itself better to the service, and if the service still refuses, the request goes out again through the page’s web engine. A request refused because the service is overloaded is retried automatically, with a clear message."
+    },
+    {
+      "version": "v1.42.1",
+      "texte": "The previous and next arrows, the close cross and the play buttons of the selection bar and the story are real icons, no longer characters that showed as emoji on some devices."
+    },
+    {
+      "version": "v1.42.0",
+      "texte": "Atlas follows the theme of the hosting Grist instance more closely: it takes its background, its text and its action colour, in light and dark mode alike, and follows the switch from one to the other without reloading. The person’s forced colours and high contrast come before any theme, and what is set stays readable. For applications that embed the map, the scene’s sun can be set (date, time, cast shadows) and read, and the 3D export takes it into account."
+    },
+    {
+      "version": "v1.41.0",
+      "texte": "The exported 3D scene can now have terrain: a grid at real altitudes, the map draped over it, a model slice, objects and buildings set on the slope. Buildings that spilled over are cut to the footprint, the detailed basemap is written lighter (JPEG) and its attribution carries its licence."
+    },
+    {
+      "version": "v1.40.0",
+      "texte": "The exported 3D scene can now have a ground: a flat surface in the theme’s colours, a model slab, or the basemap rendered flat, so the buildings no longer float on a table. The catalogue’s light fixtures are exported with their licences."
+    },
+    {
+      "version": "v1.39.1",
+      "texte": "Fix: exporting the 3D scene as GLB failed on the published site (a file of the exporter was missing). It works, and a check prevents it from happening again."
+    },
+    {
+      "version": "v1.39.0",
+      "texte": "The Atlas 3D scene comes out as a single GLB file: objects, extruded surfaces (with their courtyards) and, optionally, the background buildings, placed as on screen, in metres, with their licences. Enough to view them in augmented reality, print them as a QR code or open them in any 3D viewer."
+    },
+    {
+      "version": "v1.38.0",
+      "texte": "Atlas opens cleanly: in Grist, the first image already has the theme’s colours, the matching basemap and the view where it was left, with no visible sequence or loading screen. Placeholder texts (project name, empty legend) only appear with the data."
+    },
+    {
+      "version": "v1.37.0",
+      "texte": "Atlas takes on the colours of where it opens: the document’s theme, otherwise the Grist instance’s (colours, font, dark theme), with a matching basemap. The logo shrinks to a neutral glyph that follows these colours, and italics disappear from the interface. The map of a site that embeds Atlas does not change."
+    },
+    {
+      "version": "v1.36.0",
+      "texte": "A page that redraws or extrudes the figure (exploded view, augmented reality preview) can read a layer’s geometries: surfaces, lines and points, with their properties, their styling and their legend. A document theme seed is written as six hexadecimal digits, #RRGGBB."
+    },
+    {
+      "version": "v1.35.0",
+      "texte": "A row chosen in Grist brings the map to its object. The pix2hdr 3D models, whose textures are compressed, are displayed, including when their server asks for an identifier (entered in the page, never saved). A page that keeps the map flat can read the view, the visible buildings and the position of a click, and lock the flat view."
+    },
+    {
+      "version": "v1.34.0",
+      "texte": "3D objects from a catalogue can be recognised by their scientific name (a plane tree, whatever the spelling), keep a sign’s measured orientation instead of being rotated at random, and a catalogue newer than Atlas is refused with a clear message."
+    },
+    {
+      "version": "v1.33.0",
+      "texte": "A map layer can now be declared non-clickable, so it no longer steals clicks from the objects it covers, and lines can be drawn dashed."
+    },
+    {
+      "version": "v1.32.3",
+      "texte": "When the full Atlas is driven by a host page, the base app, the default map and then the intended map no longer flash past: a neutral screen waits for the host’s scene, then the map appears as configured."
+    },
+    {
+      "version": "v1.32.2",
+      "texte": "The compass’s north needle takes the theme’s main colour and no longer touches the letter N; and a host page now sees a single legend, the map’s."
+    },
+    {
+      "version": "v1.32.1",
+      "texte": "A “Choisir comment utiliser Atlas” (choose how to use Atlas) page sets out the ways to use it, the shape of scene to send, how to follow or pin a version, and what Atlas does not promise. And each version now has its frozen web package, downloadable with its checksums."
+    },
+    {
+      "version": "v1.32.0",
+      "texte": "The Atlas interface no longer uses emoji: line icons, consistent with one another, that follow the theme’s colours. And the header’s brand can be set: the logo alone, or only the project’s name, through a URL parameter."
+    },
+    {
+      "version": "v1.31.0",
+      "texte": "A Grist document can now carry its visual identity (colours, font) in a dedicated table: Atlas reads it on its own and is styled the same way in the widget, in the bare map and in the full app, without ever modifying the document."
+    },
+    {
+      "version": "v1.30.0",
+      "texte": "The bare map can now show terrain, buildings in volume, the sky and the sunlight at a chosen time, declared in the scene description, without downloading the full app."
+    },
+    {
+      "version": "v1.29.1",
+      "texte": "The full Atlas app starts again: version 1.29.0 had made it unreadable, the fix is online. And when a host page gives its colours to the map, the full app’s interface takes them as well, so there is no longer any difference between the bare map, the component and the app."
+    },
+    {
+      "version": "v1.29.0",
+      "texte": "The bare map can extrude surfaces by a height and write the name of points under their marker. A story finds a scene’s layers again, and a slow start is no longer reported as a failure."
+    },
+    {
+      "version": "v1.28.4",
+      "texte": "Applications that drive the map can check their scene description before sending it: a style, field or control error is reported instead of turning into an empty legend. The initial state of the filters is declared in the scene description."
+    },
+    {
+      "version": "v1.28.3",
+      "texte": "Markers no longer disappear when a basemap font is unavailable: markers without a value show a simple dash, which does not force the map to load an extra font range."
+    },
+    {
+      "version": "v1.28.2",
+      "texte": "The map no longer goes offline by mistake: a basemap font that answered with an error (seen on the IGN plan) made it switch to the plain background while the network was fine. When an automatic fallback happens, the map now says what triggered it."
+    },
+    {
+      "version": "v1.28.1",
+      "texte": "A style workshop to put Atlas in a site’s colours: the style guide is set, the map follows live and the code to copy updates. And the “Rennes en direct” app says clearly when a data portal reaches its daily quota, instead of claiming the connection is lost."
+    },
+    {
+      "version": "vitrine",
+      "texte": "A heat map over time: a simulated storm crosses the Rennes area in six hours, the page starts or pauses playback and the map follows. This is a prototype of the component, on invented data; the demo opens from the page."
+    },
+    {
+      "version": "v1.26.1",
+      "texte": "A bubble declared on a map of municipalities or départements finally opens when one is chosen, as on any other layer."
+    },
+    {
+      "version": "v1.26.0",
+      "texte": "The map can now show its own legend and time slider, in the colours of the app that embeds it, without that app writing any interface code. An object’s bubble also shows its history: the latest rows of a linked table (for example a building’s condition ratings), updated live."
+    },
+    {
+      "version": "v1.25.0",
+      "texte": "A demo page shows how an app embeds the Atlas canvas: send a scene, receive clicks, show a 3D model. 3D models are shown with more accurate lighting, a highlighted object is also visible on a surface or a line, and a map in a frame too small for its margins still fits."
+    },
+    {
+      "version": "v1.24.0",
+      "texte": "Atlas can now show a city 3D model served like a basemap: nearby tiles load first, coarse then detailed, without ever leaving a hole. An app that embeds Atlas also now knows what the person points at and clicks on its layers. And an app that shows only its own data can ask for a map without a basemap, so without any call to a third-party service."
+    },
+    {
+      "version": "v1.23.0",
+      "texte": "An app that embeds the whole of Atlas can now send it a complete Atlas scene (terrain, 3D, lighting, object layers) and drive it: show it, hide a layer, frame it, replace it. Data addresses must use https, and the map alone remains the lightweight choice."
+    },
+    {
+      "version": "v1.22.0",
+      "texte": "An app can now embed the whole of Atlas (its interface, its terrain and its 3D) while driving it: it sends its data, filters and selections, and receives clicks in return, as with the map alone. The map alone remains the lightweight choice; the full mode is for apps that want the Atlas canvas in their own pages."
+    },
+    {
+      "version": "v1.21.1",
+      "texte": "Status markers gain a legend that counts each status, flag an unreadable colour instead of showing a black marker, and the plain background now follows an app’s dark theme."
+    },
+    {
+      "version": "v1.21.0",
+      "texte": "The map embedded in an app starts with three times less data to download: it no longer loads the full app, only the map and its component. Existing addresses keep working with nothing to change in the apps that embed it."
+    },
+    {
+      "version": "v1.20.0",
+      "texte": "A map embedded in a page can now take on that page’s colours and style: the host app has nothing to configure but a brand colour, and the map, its legend and its bubbles match it, including when the page switches to dark mode. Insufficient contrasts are flagged rather than hidden."
+    },
+    {
+      "version": "v1.19.0",
+      "texte": "A map embedded in an app can show an object’s bubble (title, a few fields, action buttons) in the organisation’s look, and send each click back to the app, which decides what happens next. It can also leave room for a side panel of the app. The default category colours are easier to read (the first four meet the minimum contrast), missing basemap icons no longer fill the console, and the tests run faster."
+    },
+    {
+      "version": "v1.18.0",
+      "texte": "A map fits in one line: give a geographic data file and the map infers the rest (the object type, their identifiers, a key, colours per category taken from the app’s style guide, a filter) and says what it decided. A hand-written manifest always keeps priority."
+    },
+    {
+      "version": "v1.17.0",
+      "texte": "An Atlas map is embedded in a web page with a single tag, without writing code: point to the scene file, the style guide and the basemap, or place them directly in the page, and the map mounts and updates itself. Atlas can also describe itself (its commands, its events, its limits, examples and a ten-line guide) so that a person or an assistant can embed it without reading the code."
+    },
+    {
+      "version": "v1.16.9",
+      "texte": "An app that embeds the map can cap the drawing resolution on very high-resolution screens so that it stays smooth on a phone, and the map warns when a single layer exceeds 50,000 objects, with advice to cluster them. The contract’s changelog and the dependency inventory are published for teams that embed or audit Atlas."
+    },
+    {
+      "version": "v1.16.8",
+      "texte": "Atlas no longer depends on any external site to start: the map, the sun, the 3D and the fonts are bundled, which makes it faster, usable behind a firewall and free of third-party tracking. Control filters are nearly forty times faster on large layers, and malformed data passed to the map is reported plainly (coordinates out of range, features without geometry, duplicate identifiers) instead of a technical message or an empty map."
+    },
+    {
+      "version": "v1.16.7",
+      "texte": "The map embedded in an app loads faster (nearly one megabyte less to download) and, when it cannot start, says why (a blocked dependency, a network that is too slow) instead of staying on an endless loading screen. The hosting app is told as well."
+    },
+    {
+      "version": "v1.16.6",
+      "texte": "In “3D models only” mode, vehicles shrink like the rest of the map when zooming out, instead of seeming to grow; they are only enlarged when they would become too small to see."
+    },
+    {
+      "version": "v1.16.5",
+      "texte": "Vehicle headlights and lights at night are more discreet: their halos keep the vehicle’s size instead of forming large white blotches that hid it, and the beam on the road is thinner."
+    },
+    {
+      "version": "v1.16.4",
+      "texte": "Simulated traffic is shown the way it is wanted: points from afar and 3D cars up close, 3D models only (with no points at all, enlarged from afar to stay visible), or simple points. The choice can be changed along the way. At night, 3D vehicles turn on their headlights (with their beam on the road) and their red lights, following the scene’s sun: they switch on at sunset and off at sunrise, like the street lamps."
+    },
+    {
+      "version": "v1.16.3",
+      "texte": "Simulated traffic becomes smooth and readable: vehicles glide from one point to the next instead of jumping five times a second, fade in and out, and up close (from street scale) they are real 3D cars and buses, facing the direction of travel. From afar, simple points; further still, nothing, and only the vehicles on screen are drawn. A setting keeps the points on a modest machine."
+    },
+    {
+      "version": "v1.16.2",
+      "texte": "Simulated traffic no longer freezes the map on a large network: computing where trajectories cross, which took several seconds on a whole neighbourhood, takes a fraction of a second; a degenerate segment no longer makes the engine fail on every frame, and if the engine fails, the traffic stops and says so instead of saturating the page. When a project opens, an error restoring the basemap’s 3D buildings no longer interrupts it."
+    },
+    {
+      "version": "v1.16.1",
+      "texte": "Roads imported from IGN are distinguished by type of way: roads, restricted-access roads (park alleys, private ways), tracks, paths, stairs, cycle tracks, railways, each with its own colour in the legend instead of a single blue for everything. Simulated traffic now only drives on roads open to traffic: park alleys, paths, stairs and cycle tracks stay empty, and Atlas says what it left out. It is set (layer, density, restricted-access roads) and animated in “Vue & rendu” (view and rendering)."
+    },
+    {
+      "version": "v1.16.0",
+      "texte": "Roads imported from IGN or OpenStreetMap can be animated: a palette entry, “Animer le trafic (simulé)” (animate simulated traffic), sets cars and heavy goods vehicles moving; they follow one-way streets, stop in queues and go through junctions and roundabouts. This is a traffic mock-up, not a measurement: density, destinations and traffic lights are assumptions, and Atlas says so."
+    },
+    {
+      "version": "v1.15.0",
+      "texte": "An IGN button, next to OSM in the Layers panel, imports IGN data for the visible area: roads (with their direction of traffic and number of lanes), buildings extruded by their height, rivers, bodies of water, vegetation, railways, road markers, facilities, municipalities and départements. The import first announces how many objects it will read, moves forward page by page, can be cancelled and resumes where it stopped; the layer arrives with its origin, its licence and the source credit on the map. Imported roads are immediately used by routes that respect one-way streets."
+    },
+    {
+      "version": "v1.14.2",
+      "texte": "Roads imported from OpenStreetMap carry their one-way rules: a route drawn on them no longer goes the wrong way up a one-way street or round a roundabout (the direction in IGN’s BD TOPO comes before OpenStreetMap’s when both exist). For apps that show the map: the pointer leaving is announced, “automatique” hands control back to network detection instead of keeping a forced offline mode, and the source credit given by the app is shown at the bottom of the map."
+    },
+    {
+      "version": "v1.14.1",
+      "texte": "When an app shows the Atlas map, the map no longer appears with the default basemap before being configured: a neutral “Chargement de la carte…” (loading the map) screen stays in place until the app has set its scene, then gives way to the map as the app wanted it. The app can also ask at opening for a basemap and a colour scheme (plan, aerial photography, high contrast), or do without the waiting screen."
+    },
+    {
+      "version": "v1.14.0",
+      "texte": "When road segments carry their direction of traffic, like those in IGN’s BD TOPO or OpenStreetMap, a route follows the direction of the streets: the suggested path no longer goes the wrong way up a one-way street, and a “Respecter les sens de circulation” (respect traffic directions) checkbox, ticked by default, leaves it open to ignore them. In the field, an arrow around the blue dot shows the direction of travel. An organisation’s web app can also show the Atlas map in its pages (a dashboard, a monitoring tool) and drive it, without the data leaving the app. The map stays usable when the basemap is down."
+    },
+    {
+      "version": "v1.13.2",
+      "texte": "Opening a scene received from elsewhere (a link, a shared catalogue) is safe: a layer name, a label or a source credit is always shown as text and can no longer act on the page or on the keys kept on the device."
+    },
+    {
+      "version": "v1.13.1",
+      "texte": "The phone, without a navigation bar. A view composed on a large screen replays at the size of the small one: the opening view zooms out so the features stay in the frame. Choosing a context folds the panel, and the touched object with its bubble is centred in what remains visible. The map’s buttons are all round and the same size, and the scrolling row of chips fades out with a progressive blur at its edge."
+    },
+    {
+      "version": "v1.13.0",
+      "texte": "A “Tournée” (round) chip: it starts the context’s round with the nearest object ahead, shows its progress and its length, and offers “Précédent”, “Suivant” and “Arrêter” (previous, next, stop). The object bubble has a round close button and ‹ n / N › arrows to the neighbouring object, along the round or the list. In Lecture (reading) mode, and during a round, an object opens through its bubble. The Context panel becomes compact (folding instructions, icon and length of rounds). The legend sits on the attribution line and also targets in Préparer (prepare) mode; the selection bar compacts with the map’s width; “Me localiser” (locate me) only appears if location is usable."
+    },
+    {
+      "version": "v1.12",
+      "texte": "The Forms module is rebuilt: a field or a form is created from Atlas, a form can edit the object or add a row, a geometry is drawn for each row added, an object’s Fiche (record) can be edited, and “Date et heure” (date and time) becomes a field type. The “Relevé” (survey) chip no longer shows when there is nothing to survey; the layer of a form’s rows is created coloured by its choice field; 3D objects are selected by touch with a tolerance zone."
+    },
+    {
+      "version": "v1.11.0",
+      "texte": "Scenes that are easy to find again, surveys done without a network, rounds that can be followed. Contexts with a round (a line placed or traced on a network of roads and paths, objects chosen in the order of the route, chips specific to each step); a scene list with role, a thumbnail chosen by the author and search; scenes available offline, an outbox for surveys entered without a network; a new scene in a new Grist document or on the device alone; GPX, KML and CSV import; GeoJSON, CSV, KML, GPX, image or project export; a compact Layers panel, grouped tabs, a Lieu (place) field that opens the map on the data; point clustering, threshold classes, outline by field, adding an object in Exploiter (use) mode, “Moi” (me) as a form’s default value; steps created all at once along a route; automatic saving of the appearance with undo and redo. The page now presents Atlas function by function, with one example that ties them together: the street lighting of the Palais Longchamp and its effect on nocturnal wildlife, on real positions and declared fictitious counts. The Aygalades demo gives way to this example’s scene."
+    },
+    {
+      "version": "v1.10.2",
+      "texte": "Published controls read in full: a long category label wraps instead of being cut, the list is taller, a range’s sliders are no longer clipped, and the values follow the legend’s order."
+    },
+    {
+      "version": "v1.10.1",
+      "texte": "Playing a context or a step of the story no longer removes the control chips the author published: the filter is lifted, the chip stays available."
+    },
+    {
+      "version": "v1.10.0",
+      "texte": "Realistic objects set like a layer: a “Spécifications” panel for the object and for the layer, table fields linked to the settings, the origin of each value shown, and “figer dans la table” (freeze into the table) without ever overwriting a filled cell. Lighting switches on according to status and the sun, and the record, the legend and the bubble say why a light fixture is off. An object’s placement and settings are no longer lost when the table does not yet have its column: Atlas creates it at the first setting, or warns that it is not allowed to. Field surveys take shape: native Grist forms are read, an object bubble composed by the team, a list for choosing an object and a search in its fields, the categories’ appearance read from reference tables, geometry read and written as WKT. Three modes (Préparer, Exploiter, Lecture: prepare, use, read) under a ceiling set by the link, permissions learned table by table; a story with a stable key, written without erasing someone else’s; contexts replayed without the sequence; the scene opening chosen by the author. The document’s texts (step, layer name, place search result) are no longer executed. Large surfaces are laid flat on the terrain."
+    },
+    {
+      "version": "v1.9.1",
+      "texte": "A realistic object catalogue shipped with Atlas, starting with street lighting: ten light fixtures recognised from the EclExt sheets (pole with bracket at six mounting heights, wall-mounted, suspended, floodlight, recessed), under the Licence Ouverte 2.0. In the app, the top bar leaves the map in reading mode (menu, search and back to editing move onto the map), and OpenStreetMap import and place search work again: Atlas now identifies itself to the services."
+    },
+    {
+      "version": "v1.9.0",
+      "texte": "Drawing in the map: create an empty layer, then points, lines and surfaces, with a single row written per object, record included, and creation in series. Edit an object’s shape vertex by vertex, with conflict detection and a return to the original. The story can be anchored to a route that playback follows. The Sun chip covers twenty-four hours, and the night lights up. On phones and tablets, the camera aims at what the sheets leave visible, and the current object stands out from the others."
+    },
+    {
+      "version": "v1.7.1",
+      "texte": "Controls follow the type of each Grist column (dates, numbers, categories, lists, text search) and “sans valeur” (no value) becomes a choice; a form can be removed from a layer and put back. The Aygalades demo switches to IGN aerial photography and LiDAR terrain, with its canopy surveyed in the same LiDAR."
+    },
+    {
+      "version": "v1.7.0",
+      "texte": "An object’s record is a form: the table row, with its fields, which the scene can offer outside editing for the field. The bottom of the map is tidied up (legend, story, attribution, each in its place) and `?navbar=false` removes the bar for embedding in a frame."
+    },
+    {
+      "version": "vitrine",
+      "texte": "Contexts with a round and surveys chosen per context, “Choisir un objet” (choose an object) in the order of the line, automatic saving with undo and redo. Described before the version that delivers them: these points are only online with it."
+    },
+    {
+      "version": "vitrine",
+      "texte": "Sheet aligned with the current runtime: document sharing (embed / singlePage), Grist ACLs, and opening a published scene without a document (`?scene=`). The preview will be enriched with loadable examples."
+    },
+    {
+      "version": "v1.2.0",
+      "texte": "Atlas knows where it runs: inside a document it does not change, opened on its own it explains and offers the app, on a phone the panels become sheets that are swiped away. Save, load and export become available on mobile, where they were missing."
+    },
+    {
+      "version": "v1.1.3",
+      "texte": "3D placement fixed: the scene’s viewport did not follow a panel opening. Read permissions respected when editing. Story saved atomically."
+    },
+    {
+      "version": "v1.1.2",
+      "texte": "Seven fixes, including the fitting of volumes to the terrain: extruded surfaces were measured from sea level, not from the ground."
+    },
+    {
+      "version": "v1.1.1",
+      "texte": "Palette and classification method reach the map; the buildings setting no longer hides Atlas layers."
+    }
+  ],
+  "produit": {
+    "parcours": {
+      "eyebrow": "Web component · Grist widget · Android app",
+      "cta": [
+        {
+          "libelle": "See a case from end to end",
+          "ancre": "cas"
+        },
+        {
+          "libelle": "Put a map in a site",
+          "ancre": "composant"
+        },
+        {
+          "libelle": "Open the widget",
+          "widget": true
+        }
+      ],
+      "statut": [
+        {
+          "niveau": "In service",
+          "texte": "in Grist"
+        },
+        {
+          "niveau": "Android app",
+          "texte": "in testing"
+        },
+        {
+          "niveau": "Web component",
+          "texte": "in active development"
+        },
+        {
+          "niveau": "Open-source code",
+          "texte": "(MIT)"
+        }
+      ],
+      "comparaison": {
+        "titre": "A standard web map, or Atlas?",
+        "colonnes": [
+          "A standard web map",
+          "With Atlas"
+        ],
+        "lignes": [
+          [
+            "An export to redo after every change",
+            "Nothing to export: the map follows the table"
+          ],
+          [
+            "Access rights to manage separately",
+            "Grist’s access rules apply"
+          ],
+          [
+            "Data copied to a third party",
+            "The data stays on its instance"
+          ],
+          [
+            "A frozen map",
+            "Colours, filters, story, terrain: as wished"
+          ]
+        ]
+      },
+      "preuves": [
+        {
+          "valeur": "0",
+          "libelle": "external service contacted at startup",
+          "preuve": "with the `base=\"aucune\"` option; without it, the basemap comes from OpenFreeMap"
+        },
+        {
+          "valeur": "1",
+          "libelle": "tag to add to the page",
+          "preuve": "`<atlas-bi>`, the code is further down"
+        },
+        {
+          "valeur": "1.4 MB",
+          "libelle": "for the map alone, uncompressed",
+          "preuve": "measured on 16/10/2026, changelog of version 1.21.0"
+        },
+        {
+          "valeur": "MIT",
+          "libelle": "open-source code, self-hostable",
+          "preuve": "the repository’s LICENSE file"
+        }
+      ],
+      "sections": [
+        {
+          "id": "cas",
+          "court": "A complete case",
+          "titre": "A case from end to end: the Palais Longchamp",
+          "intro": "A single Grist document, from the park in 3D to the survey on a phone. Open data (IGN, City of Marseille, Licence Ouverte 2.0); the counts are fictitious, and stated as such. Each step is one use of Atlas.",
+          "demo": {
+            "image": "cas-nuit.jpg",
+            "alt": "The Palais Longchamp at night, lit by its light fixtures",
+            "legende": "The scene is published on its own: it opens here without a Grist document. Touch an object, change the time, start the story.",
+            "demo": {
+              "url": "https://nic01asfr.github.io/Widgets-Grist/atlas/?scene=https%3A%2F%2Fnic01asfr.github.io%2FWidgets-Grist%2Fatlas%2Fdemos%2Fpalais-longchamp%2Fscene.json",
+              "libelle": "Explore the case live",
+              "titre": "The Palais Longchamp: published scene, fictitious counts"
+            }
+          },
+          "chapitres": [
+            {
+              "num": "1 · Bring the data to life",
+              "titre": "Make the data speak",
+              "paragraphes": [
+                "Colours, sizes and labels come from the columns; the legend builds itself. Terrain, buildings, daylight, 3D objects, volumes, simulated traffic, story: each setting is saved with the document, and whoever opens the scene finds the same map."
+              ],
+              "pourquoi": "A table of rows becomes something understood at a glance.",
+              "diapositives": [
+                {
+                  "titre": "A 1925 plan georeferenced on the map",
+                  "image": "cas-image-cale.jpg",
+                  "alt": "The 1925 plan of the Palais Longchamp laid over today’s map: its alleys, boulevards and pool overlap the city plan",
+                  "legende": "The plan of the Palais Longchamp (1925, public domain, Wikimedia Commons), georeferenced on the map: an offset of about one metre.",
+                  "texte": "An image becomes a layer. It is placed by hand, then landmarks are set: a recognisable point on the image, the same one on the map. Atlas computes the scale and rotation and gives each landmark’s offset in metres. The image is kept in the Grist document, with its landmarks and settings.",
+                  "etiquettes": [
+                    "Plan or old map",
+                    "Landmarks and offset in metres",
+                    "Kept in the document"
+                  ]
+                },
+                {
+                  "titre": "The paper becomes transparent",
+                  "image": "cas-image-papier-transparent.jpg",
+                  "alt": "The same plan without its paper: only the black lines stand out on the map, whose streets show through",
+                  "legende": "The same plan, with the “papier transparent” (transparent paper) option: only the drawing remains on the map.",
+                  "texte": "A scan has a paper background that hides the map. Transparent paper keeps only the ink: the old plan and today’s city read at a single glance. Opacity, brightness, contrast, saturation and hue are set as for any raster.",
+                  "etiquettes": [
+                    "Transparent paper",
+                    "Image settings",
+                    "Old / current overlay"
+                  ]
+                },
+                {
+                  "titre": "Colour, size, label",
+                  "image": "cas-symbolisation.jpg",
+                  "alt": "Setting a layer’s symbology: mode, source field, colours",
+                  "legende": "The Colour tab: the “Classe” field refers to a table, whose colours Atlas offers to reuse.",
+                  "texte": "By category, or in classes with chosen thresholds; size and label follow a field. When the field refers to another table, Atlas reuses its colours and its order of severity instead of inventing a palette.",
+                  "etiquettes": [
+                    "Colour by category",
+                    "Threshold classes",
+                    "Reference table",
+                    "Labels",
+                    "Legend"
+                  ]
+                },
+                {
+                  "titre": "Terrain, buildings and daylight",
+                  "image": "cas-jour.jpg",
+                  "alt": "The Palais Longchamp park by day, in 3D, with terrain, trees and buildings",
+                  "legende": "By day, on the 3D basemap: terrain, buildings and trees.",
+                  "texte": "Terrain comes from IGN’s LiDAR HD digital terrain model, buildings are extruded and cast shadows. The sun is set by date and time.",
+                  "etiquettes": [
+                    "IGN terrain",
+                    "Buildings in volume",
+                    "Cast shadows",
+                    "Sun and date"
+                  ]
+                },
+                {
+                  "titre": "And at night, on the aerial photo",
+                  "image": "cas-nuit.jpg",
+                  "alt": "The Palais Longchamp at nightfall, on the aerial photograph, with its light fixtures",
+                  "legende": "At nightfall, on the orthophotograph.",
+                  "texte": "Four basemaps to choose from: plan, light basemap, IGN orthophotography or 3D basemap. Each step of a story keeps its basemap, its time and its date.",
+                  "etiquettes": [
+                    "Basemaps",
+                    "Globe or flat",
+                    "Viewpoints"
+                  ]
+                },
+                {
+                  "titre": "3D objects set like a layer",
+                  "image": "cas-pieges-3d.jpg",
+                  "alt": "3D models of traps placed in the park, of varying size, and light fixtures switched on with their halos",
+                  "legende": "One 3D model per trap, whose size follows a value; the lit fixtures leave their halos.",
+                  "texte": "A point can become a model from the library, a realistic model from the catalogue (light fixtures, street furniture) or a supplied glTF file. The model can depend on a field; a light fixture switches on according to its status and the sun’s time.",
+                  "etiquettes": [
+                    "3D library",
+                    "Object catalogue",
+                    "Lighting",
+                    "glTF file"
+                  ]
+                },
+                {
+                  "titre": "Volumes from a figure",
+                  "image": "cas-releves.jpg",
+                  "alt": "3D columns set on the map, three per trap, with a height proportional to the counts",
+                  "legende": "Three columns per trap: June, July, September. Fictitious counts.",
+                  "texte": "A surface rises according to one numeric field and is coloured according to another. Totals, averages and grid cells are computed in Grist, with formulas: Atlas shows the volume.",
+                  "etiquettes": [
+                    "Extrusion by a field",
+                    "Graduated palette"
+                  ]
+                },
+                {
+                  "titre": "An analysis grid in relief",
+                  "image": "cas-grille.jpg",
+                  "alt": "A grid of 50-metre cells, whose height and colour follow two measures",
+                  "legende": "50 m cells: height by installed luminous flux, colour by average temperature.",
+                  "texte": "The same idea for a grid: the height states one measure, the colour another. Volumes are opaque, so that two layers do not pass through each other.",
+                  "etiquettes": [
+                    "Flat or volume mode"
+                  ]
+                },
+                {
+                  "titre": "Traffic on the roads",
+                  "image": "cas-trafic.jpg",
+                  "alt": "3D cars and buses driving on the IGN streets around the Palais Longchamp",
+                  "legende": "Vehicles (white: cars, orange: heavy goods vehicles) on streets imported from IGN; the park alleys, on the right, stay empty. Simulated traffic.",
+                  "texte": "On imported roads, “Animer le trafic” (animate traffic) sets cars and heavy goods vehicles moving; they respect one-way streets and give way at roundabouts. Alleys and paths stay empty. Density and destinations are assumptions: Atlas says it is simulated.",
+                  "etiquettes": [
+                    "Simulated traffic",
+                    "One-way streets",
+                    "IGN or OSM roads"
+                  ]
+                },
+                {
+                  "titre": "A story, step by step",
+                  "image": "cas-recit.jpg",
+                  "alt": "The story panel, step by step, with the Play button",
+                  "legende": "The Story panel: each step keeps its title, its text and the chips it offers.",
+                  "texte": "Each step keeps the framing, the visible layers, the filters, the time and the basemap; in playback, the camera moves from one to the next. A route can be set on a line, or traced on a network of roads and paths.",
+                  "etiquettes": [
+                    "Captured steps",
+                    "Route",
+                    "Route on a network",
+                    "Playback"
+                  ]
+                },
+                {
+                  "titre": "A step for reading the dark areas",
+                  "image": "cas-zone-sombre.jpg",
+                  "alt": "A step of the story in plan view and at night, without the model, showing the areas the light does not reach",
+                  "legende": "A step in plan view, at night, without the model: what the light does not reach.",
+                  "texte": "The example’s story has twelve steps, five of them contexts. This one shows, in plan view and at night, the places the lighting does not cover."
+                },
+                {
+                  "titre": "Controls the reader can handle",
+                  "image": "cas-controles.jpg",
+                  "alt": "The “Teinte de la lumière” (light colour) chip open, with five values and their counts",
+                  "legende": "The “Teinte de la lumière” (light colour) chip open: five values, with their counts.",
+                  "texte": "Each column takes the control its type calls for: checkboxes, slider, date range, search. The author chooses which ones to publish, in their own words; they appear as chips on the map.",
+                  "etiquettes": [
+                    "Filters per column",
+                    "Chips"
+                  ]
+                }
+              ]
+            },
+            {
+              "num": "2 · Use it with Grist",
+              "titre": "The Grist table, shown and editable on the map",
+              "paragraphes": [
+                "A table of the document that contains places shows on the map in one click, with no export. A click on an object opens its record, with the fields of its row. Correcting it, or redrawing the object on the map, updates the table row. A row changed in Grist, and the map follows.",
+                "Whoever may read sees the map, whoever may write can edit it: these are Grist’s rules, Atlas adds none."
+              ],
+              "pourquoi": "No copy to keep up to date: the map and the table are the same data.",
+              "diapositives": [
+                {
+                  "titre": "Tables become layers",
+                  "image": "cas-couches.jpg",
+                  "alt": "The layers panel: five layers, each linked to a table of the document",
+                  "legende": "The layers panel: five layers, each linked to a table of the document.",
+                  "texte": "Any table that carries a geometry (coordinates, WKT) is recognised and offered as a layer. A file can also be added (GeoJSON, GPX, KML, CSV), OpenStreetMap imported or an empty layer created. A layer is not a copy: editing the table edits the map, and the other way round.",
+                  "etiquettes": [
+                    "Geographic tables",
+                    "GeoJSON, GPX, KML, CSV",
+                    "OpenStreetMap",
+                    "QGIS",
+                    "Search ⌘K"
+                  ]
+                },
+                {
+                  "titre": "IGN roads, buildings and water",
+                  "image": "cas-ign.jpg",
+                  "alt": "The BD TOPO roads around the Palais Longchamp, coloured by type of way",
+                  "legende": "The BD TOPO roads around the Palais Longchamp, by type of way: streets in blue, restricted-access park alleys in purple, paths in green, stairs in grey.",
+                  "texte": "The IGN button imports BD TOPO and Admin Express for the area being viewed. Atlas first counts the objects, refuses an area that is too large, imports page by page and allows cancelling and resuming. The layer arrives with a readable style, its origin, its licence and the source credit.",
+                  "etiquettes": [
+                    "IGN import",
+                    "Estimate before import",
+                    "Origin and licence"
+                  ]
+                },
+                {
+                  "titre": "The clicked object is the row",
+                  "image": "cas-fiche.jpg",
+                  "alt": "A trap’s record next to the map: the fields of the table row",
+                  "legende": "An object’s record, on the right; the selection stays visible on the map.",
+                  "texte": "Clicking an object opens its record: the table row, with its typed fields, its choice lists and its references. What is written there goes into the document. Several objects can be selected together and browsed with the previous and next arrows.",
+                  "etiquettes": [
+                    "Object record",
+                    "Typed fields",
+                    "Review with previous and next arrows"
+                  ]
+                },
+                {
+                  "titre": "Draw a shape",
+                  "image": "cas-dessin-trace.jpg",
+                  "alt": "A surface being drawn on the map, with its area and perimeter live",
+                  "legende": "A surface being drawn: area and perimeter follow the vertices placed.",
+                  "texte": "Atlas creates an empty layer (a name, a type, the Grist table that will hold it), then it is drawn on: each vertex snaps to neighbouring objects, and the header gives the length or area live. No detour through QGIS.",
+                  "etiquettes": [
+                    "New layer",
+                    "Snapping",
+                    "Undo / redo"
+                  ]
+                },
+                {
+                  "titre": "Fill in the record, then send",
+                  "image": "cas-dessin-fiche.jpg",
+                  "alt": "The record of a drawn shape, ready to be sent to the table",
+                  "legende": "The shape is ready; the record is filled in, and “Envoyer” (send) writes a row.",
+                  "texte": "A submission writes a single row, geometry and fields together. An existing shape can be reworked vertex by vertex, and every gesture can be undone.",
+                  "etiquettes": [
+                    "Edit the shape",
+                    "Creation in series"
+                  ]
+                },
+                {
+                  "titre": "A bubble on the touched object",
+                  "image": "cas-bulle.jpg",
+                  "alt": "The bubble of trap P14, with its title, its status and a few fields",
+                  "legende": "The bubble of trap P14. Fictitious counts.",
+                  "texte": "When browsing, touching an object opens a bubble the team composes: title, photos, colour-coded status, a few fields, last visit, useful actions. Atlas suggests a first version from the table’s schema.",
+                  "etiquettes": [
+                    "Object bubble",
+                    "Field labels"
+                  ]
+                },
+                {
+                  "titre": "Prepare, use, read",
+                  "image": "cas-postures.jpg",
+                  "alt": "Choosing the mode: Préparer, Exploiter or Lecture (prepare, use, read)",
+                  "legende": "The modes menu.",
+                  "texte": "In Préparer (prepare), the author sets layers, forms, controls and story. In Exploiter (use), the field officer surveys. In Lecture (read), the map is browsed without writing anything. Grist’s permissions decide: a mode the document does not allow is not offered.",
+                  "etiquettes": [
+                    "Modes",
+                    "Grist permissions"
+                  ]
+                }
+              ]
+            },
+            {
+              "num": "3 · Publish it, share it",
+              "titre": "A link, a page, a scene",
+              "paragraphes": [
+                "In Grist, the document is shared: the map follows, with the document’s permissions. For a page, embedding takes two forms: `?embed=true`, a minimal read-only page, or `?style=singlePage`, where the signed-in person’s permissions apply. A scene can also be published on its own and opened by its address (`?scene=`), without a Grist document.",
+                "What the map shows can be taken back out: GeoJSON, CSV, KML, GPX, an image of the map, or an Atlas project that reopens layers and settings."
+              ],
+              "pourquoi": "Removing access to the document or to the published scene is enough: nothing was copied anywhere else.",
+              "figure": {
+                "image": "cas-export.jpg",
+                "alt": "The export menu: GeoJSON, CSV, KML, GPX, image, Atlas project",
+                "legende": "The export menu: everything can be taken back out, with no lock-in."
+              }
+            },
+            {
+              "num": "4 · In the field",
+              "titre": "Survey on site, even without a network",
+              "paragraphes": [
+                "The field officer touches an object or picks “Le plus proche de moi” (nearest to me), fills in the form, and the row arrives in the table. A round lists the objects to visit, in order, with its route. The Android app prepares the scene the day before and sends the entries back when the network returns."
+              ],
+              "pourquoi": "No separate collection tool, and no export to reimport.",
+              "liens": [
+                {
+                  "libelle": "Download the Android app (test version)",
+                  "url": "https://github.com/nic01asFr/Widgets-Grist/releases/latest/download/atlas.apk"
+                }
+              ],
+              "diapositives": [
+                {
+                  "titre": "The survey form",
+                  "image": "cas-releve-mobile.jpg",
+                  "alt": "The night survey form on a phone, open on trap P14",
+                  "legende": "The survey form, open on trap P14.",
+                  "texte": "The field officer picks an object from a list, picks “Le plus proche de moi” (nearest to me) or touches it: the form offered by the team opens on it, with required fields marked and default values (today’s date, the signed-in person). A submission writes the row to the table. This works in a phone’s browser as well as in the app.",
+                  "etiquettes": [
+                    "Grist forms",
+                    "“Le plus proche de moi” (nearest to me)",
+                    "Default values"
+                  ]
+                },
+                {
+                  "titre": "A round on the phone",
+                  "image": "cas-tournee.jpg",
+                  "alt": "The “Luminaires à remplacer” (light fixtures to replace) context on a phone: the round’s line and the chip that starts it",
+                  "legende": "On a phone, the “Luminaires à remplacer” (light fixtures to replace) context: the line of the 1.8 km round, and the chip that starts it.",
+                  "texte": "A context sets up the map for a specific job: layers, filters, time, surveys offered. It can carry a round, traced on a network whose traffic directions it respects.",
+                  "etiquettes": [
+                    "Contexts",
+                    "Round",
+                    "Traffic direction"
+                  ]
+                },
+                {
+                  "titre": "One structure after another",
+                  "image": "cas-tournee-bulle.jpg",
+                  "alt": "A light fixture’s record during a round on a phone, with arrows to the next structure",
+                  "legende": "After “Démarrer la tournée” (start the round): the first of 24 structures, with its ‹ 1 / 24 › arrows to the next one.",
+                  "texte": "The Round chip starts with the nearest object, counts progress and moves on to the next; each object’s bubble offers its arrows to the neighbouring one.",
+                  "etiquettes": [
+                    "Choose an object",
+                    "Route"
+                  ]
+                },
+                {
+                  "titre": "The Android app: the menu",
+                  "image": "cas-app-menu.jpg",
+                  "alt": "The Android app’s menu: mode, synchronisation, offline availability, recent scenes",
+                  "legende": "The menu: mode, synchronisation, offline availability (scene ready, 485 KB, 11 tables), recent scenes, new scene.",
+                  "texte": "To work without a network, the scene is prepared: tables, forms and photos are kept on the device. Surveys entered offline wait in a queue and are sent when the network returns. The app is a test version.",
+                  "etiquettes": [
+                    "Offline",
+                    "Outbox",
+                    "Scene on the device"
+                  ]
+                },
+                {
+                  "titre": "Choose a context",
+                  "image": "cas-app-contexte.jpg",
+                  "alt": "Choosing a context on the phone",
+                  "legende": "Choosing a context, on the phone.",
+                  "texte": "The author prepares a context by capturing a step of the story: what the author sees in the dock is what the field officer finds.",
+                  "etiquettes": [
+                    "Chips per step"
+                  ]
+                },
+                {
+                  "titre": "The scene list",
+                  "image": "cas-liste-scenes.jpg",
+                  "alt": "The app’s project list, with each scene’s thumbnail",
+                  "legende": "The project list, with the scene’s thumbnail.",
+                  "texte": "The app opens scenes from an account (instance and key set once), with their role, their date and a thumbnail chosen by the author.",
+                  "etiquettes": [
+                    "Scene list",
+                    "Thumbnail"
+                  ]
+                }
+              ],
+              "detail": {
+                "titre": "Depending on the device",
+                "tableau": {
+                  "colonnes": [
+                    "Device",
+                    "Data entry",
+                    "Offline"
+                  ],
+                  "lignes": [
+                    [
+                      "A phone’s browser",
+                      "Yes",
+                      "No"
+                    ],
+                    [
+                      "Android app (test version, unsigned; it may lag behind the widget)",
+                      "Yes",
+                      "Yes"
+                    ],
+                    [
+                      "iPhone",
+                      "Browser: not tested",
+                      "No app"
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "composant",
+          "court": "In a site",
+          "titre": "Atlas in a site, in its colours",
+          "intro": "The same maps, outside Grist: a tag in a page or an app. They are customised, then embedded.",
+          "fluxTitre": "Three feeds, which can come from elsewhere",
+          "fluxTexte": "A map is made of three independent things. Each is given as a block in the page, or by the address of a file the page reads: that file can be hosted on the site or elsewhere, provided reading it from the page is allowed.",
+          "flux": [
+            {
+              "titre": "A style",
+              "texte": "The style guide: four colours, a font family. Atlas derives palettes, legend, bubbles and basemap from it, then measures readability.",
+              "vientDe": [
+                "a JSON file at its address",
+                "a block in the page",
+                "the page itself (`charte=\"herite\"`)"
+              ]
+            },
+            {
+              "titre": "A scene",
+              "texte": "The manifest: which layers, which camera, which filters, which legend.",
+              "vientDe": [
+                "a JSON file at its address",
+                "a block in the page",
+                "with the full profile, an Atlas scene the page sends through `setScene`"
+              ]
+            },
+            {
+              "titre": "Data",
+              "texte": "Geographic objects (GeoJSON), supplied by the page. In the app, GPX, KML and CSV can also be imported.",
+              "vientDe": [
+                "a GeoJSON file hosted on a site",
+                "what the page already has (a Grist table it reads, an API)",
+                "an open feed reread continuously, like “Rennes en direct”"
+              ]
+            }
+          ],
+          "chapitres": [
+            {
+              "num": "5 · Customise and embed it",
+              "titre": "In the site’s colours, in the page, with one tag",
+              "paragraphes": [
+                "Three colours are enough: the brand’s, the text’s and the background’s. Atlas picks the closest font family among the system’s, with nothing to download, and flags what does not work, for example a yellow too pale on a white background. The workshop shows the result and writes the code as it goes: it is pasted into the page.",
+                "Nothing shows until the page has declared its address: an unknown map stays silent. With the `base=\"aucune\"` option, no external service is contacted at startup."
+              ],
+              "pourquoi": "Visitors do not see a foreign map stuck into the page, and there is no map server to set up.",
+              "liens": [
+                {
+                  "libelle": "The full embedding guide",
+                  "url": "integrer/"
+                }
+              ],
+              "figure": {
+                "image": "cas-atelier.jpg",
+                "alt": "The style workshop: settings on the left, map and site preview in the centre, code to copy at the bottom",
+                "legende": "The workshop, with five fictitious starter style guides. It opens right here.",
+                "demo": {
+                  "url": "../../atlas/demos/hote-atelier/index.html",
+                  "libelle": "Try the workshop",
+                  "titre": "The style workshop: fictitious data"
+                }
+              },
+              "code": {
+                "titre": "HTML: to paste into the page",
+                "langage": "html",
+                "source": "<!-- 1. The Atlas component (one line) -->\n<script type=\"module\" src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js\"></script>\n\n<!-- 2. The map: style, scene and data by address -->\n<atlas-bi src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/index.html\"\n          charte=\"/carte/charte.json\"\n          manifeste=\"/carte/scene.json\"\n          donnees=\"/carte/sites.geojson\"\n          fond=\"plan\" style=\"display:block; height:480px\"></atlas-bi>"
+              }
+            },
+            {
+              "num": "Without hosting anything",
+              "titre": "A complete app from a simple GitHub page",
+              "inverse": true,
+              "paragraphes": [
+                "Atlas is served by GitHub Pages: the page only has one tag to add, with no server or database. The one on the right reads Rennes traffic and buses live, and stores nothing.",
+                "To work with one’s own data, the path goes through Grist: data entry, forms and permissions are set there, and the same map opens there too."
+              ],
+              "pourquoi": "An app that works the same day, with no infrastructure.",
+              "liens": [],
+              "figure": {
+                "image": "cas-direct.jpg",
+                "alt": "Rennes en direct: traffic dashboard and map",
+                "legende": "Open data from Rennes Métropole and the STAR network (ODbL), reread every 30 to 60 seconds. The image is a capture from the evening of 17 October.",
+                "demo": {
+                  "url": "../../atlas/demos/hote-direct/index.html",
+                  "libelle": "See Rennes en direct",
+                  "titre": "Rennes en direct: open data, read live"
+                }
+              },
+              "detail": {
+                "titre": "Good to know for a public page",
+                "blocs": [
+                  {
+                    "titre": "What is public",
+                    "texte": "Everything in a public page is public: no secret should go in it."
+                  },
+                  {
+                    "titre": "Where the data comes from",
+                    "texte": "The page must be able to read it from a browser: an open data portal, a hosted file that allows reading, or a Grist document shared read-only."
+                  }
+                ]
+              }
+            },
+            {
+              "num": "Over time",
+              "titre": "See a phenomenon move",
+              "paragraphes": [
+                "A heat map and a clock: an event is watched spreading and moving hour after hour. The demo simulates a storm crossing the Rennes area in six hours; the page sets the time, starts or pauses playback, and the map follows.",
+                "This is a prototype: the composition exists in the component (heat map and time dimension), but it does not have the maturity of the rest. The data is invented for the demo."
+              ],
+              "pourquoi": "A phenomenon that moves is better understood than a series of frozen maps.",
+              "figure": {
+                "image": "cas-chaleur.jpg",
+                "alt": "A dark blue patch, the storm cell, over Rennes at 4:15 pm, with the clock and the time slider on the left",
+                "legende": "A simulated storm at 4:15 pm, at its strongest: about 42 mm/h. Data invented for the demo.",
+                "demo": {
+                  "url": "../../atlas/demos/hote-chaleur/index.html",
+                  "libelle": "See the storm",
+                  "titre": "A storm crossing the metropolitan area: simulated data, prototype"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "savoirTitre": "Good to know before adopting",
+      "savoirIntro": "What there is to know, said simply.",
+      "savoir": [
+        {
+          "titre": "Licences",
+          "liste": [
+            "Atlas code: published under the MIT licence. Third-party content (data, images, 3D models) keeps its own licence: see the repository’s list of credits.",
+            "IGN data: Licence Ouverte 2.0, with source attribution. OpenStreetMap: ODbL.",
+            "3D object catalogue shipped with Atlas: Licence Ouverte 2.0."
+          ]
+        },
+        {
+          "titre": "Accessibility",
+          "paragraphes": [
+            "In the component: keyboard navigation on the map (n and p keys to move from one element to the next, Enter to select), sentences announced to screen readers, high-contrast preference taken into account. No formal audit or test on a real device to date: better to say so.",
+            "This presentation page, its embedding guide and the heat map demo score 100 in the Lighthouse automated accessibility audit (measured on 18 October 2026); the other demos have not been measured. An automated audit does not replace a full audit by people."
+          ]
+        },
+        {
+          "titre": "External services contacted",
+          "paragraphes": [
+            "By default, the basemap comes from OpenFreeMap and OpenStreetMap. With `base=\"aucune\"`, no service is contacted at startup. IGN data is only contacted when importing."
+          ]
+        },
+        {
+          "titre": "Limits",
+          "liste": [
+            "Flat map by default when embedded; beyond 100,000 objects per layer, aggregate before sending.",
+            "No automatic refresh: the page sends its data again.",
+            "By address, the component reads JSON files (style, scene) and GeoJSON; GPX, KML and CSV are imported in the app, not yet by address in the component.",
+            "The server hosting the files must allow reading them from the page (CORS).",
+            "The component only uses system fonts: a site’s own font is not loaded in the map.",
+            "No vector tiles or PMTiles."
+          ]
+        },
+        {
+          "titre": "Maturity by part",
+          "liste": [
+            "In Grist: in service.",
+            "Web component: in active development, version contract 0.3.",
+            "Android app: test version."
+          ]
+        }
+      ],
+      "journalRecent": 5
+    },
+    "annexes": [
+      {
+        "id": "integrer",
+        "titre": "Put an Atlas map in a page",
+        "chapeau": "Three steps, with no map server to set up. This guide covers the essentials; the full contract (commands, events, measured limits) is in the repository’s documentation.",
+        "blocs": [
+          {
+            "titre": "Step 1: load the component",
+            "paragraphes": [
+              "One line in the page. The public address always follows the latest version; for a pinned version, copy the Atlas folder to one’s own site and point to that copy."
+            ],
+            "code": {
+              "titre": "HTML",
+              "langage": "html",
+              "source": "<script type=\"module\" src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js\"></script>"
+            }
+          },
+          {
+            "titre": "Step 2: place the map",
+            "paragraphes": [
+              "The `<atlas-bi>` tag receives the Atlas address, and what describes the map: a style guide (colours, fonts), data, possibly a manifest. Each piece is written as a block in the page, or given by the address of a JSON file the page reads.",
+              "Without a manifest, the component infers the layers, the identifiers, the business key and the colours from the data, and says what it decided (`atlas-bi-configure` event)."
+            ],
+            "code": {
+              "titre": "HTML",
+              "langage": "html",
+              "source": "<atlas-bi src=\"https://nic01asfr.github.io/Widgets-Grist/atlas/index.html\" fond=\"plan\" style=\"display:block; height:480px\">\n  <script type=\"application/json\" data-atlas=\"charte\">\n    { \"version\": \"atlas-charte/0.1\",\n      \"graines\": { \"principal\": \"#b4452c\", \"secondaire\": \"#3d6670\", \"fond\": \"#faf6ee\", \"encre\": \"#2b2118\" },\n      \"texte\": { \"famille\": \"serif\" } }\n  </script>\n  <script type=\"application/json\" data-atlas=\"donnees\">\n    { \"sites\": [ { \"type\": \"Feature\", \"id\": 1, \"properties\": { \"nom\": \"Mairie\", \"categorie\": \"Culture\" },\n                   \"geometry\": { \"type\": \"Point\", \"coordinates\": [-1.678, 48.113] } } ] }\n  </script>\n</atlas-bi>"
+            }
+          },
+          {
+            "titre": "Step 3: serve the page",
+            "paragraphes": [
+              "The page must be served over http or https, from any static site, GitHub Pages included. A file opened directly from disk (`file://`) is not accepted: Atlas only answers a page whose origin is declared.",
+              "The element itself declares the page’s origin to Atlas (`hote` attribute to change it). A page that has not declared itself receives nothing: an unknown map stays silent."
+            ]
+          },
+          {
+            "titre": "The tag’s attributes",
+            "tableauTitre": "Attributes of <atlas-bi>",
+            "tableau": {
+              "colonnes": [
+                "Attribute",
+                "What it does"
+              ],
+              "lignes": [
+                [
+                  "`src`",
+                  "The Atlas address (required)."
+                ],
+                [
+                  "`donnees`, `manifeste`, `charte`",
+                  "The address of a JSON file the page reads (http or https, 16 MB at most), or a `<script type=\"application/json\" data-atlas=\"…\">` block: one or the other, never both."
+                ],
+                [
+                  "`charte=\"herite\"`",
+                  "The map takes on the page’s colours and font family."
+                ],
+                [
+                  "`fond`",
+                  "`atlas`, `voile`, `uni`, `plan`, `plan-ign` or `photo`."
+                ],
+                [
+                  "`base=\"aucune\"`",
+                  "No basemap or external service at startup (with `fond=\"uni\"`). Without this attribute, the basemap comes from OpenFreeMap."
+                ],
+                [
+                  "`cadrage=\"aucun\"`",
+                  "Keeps the default camera instead of framing the map on the data."
+                ],
+                [
+                  "`profil=\"complet\"`",
+                  "The whole app (rail, panels, 3D) instead of the map alone."
+                ],
+                [
+                  "`evenements-api`",
+                  "Also reports back the effect of the page’s commands."
+                ],
+                [
+                  "`ratio-max`",
+                  "Caps the drawing resolution on a screen with a high pixel ratio (from 1 to 4)."
+                ]
+              ]
+            }
+          },
+          {
+            "titre": "Drive the map",
+            "paragraphes": [
+              "Each command is a promise: it resolves with the map’s acknowledgement, or rejects with an error. `batch` sends up to 100 orders in one round trip. The person’s gestures come back as events: `atlas-bi-select`, `atlas-bi-hover`, `atlas-bi-filter`, `atlas-bi-camera`, `atlas-bi-time`, `atlas-bi-erreur`.",
+              "The page holds the state (filters, selection, time): the map applies it, draws it and reports it."
+            ],
+            "code": {
+              "titre": "JavaScript",
+              "langage": "js",
+              "source": "const carte = document.querySelector('atlas-bi');\nawait carte.setScene(manifeste, donnees);              // commands wait for the connection\ncarte.addEventListener('atlas-bi-select', (e) => ouvrirFiche(e.detail.charge.key));\nawait carte.setFilter('f-type', ['a', 'b']);           // the host holds the filters"
+            },
+            "tableauTitre": "The core commands",
+            "tableau": {
+              "colonnes": [
+                "Command",
+                "What it does"
+              ],
+              "lignes": [
+                [
+                  "`setScene`",
+                  "Sets the layers, the legend, the controls; `fusion: true` only replaces the listed layers."
+                ],
+                [
+                  "`setFilter`, `setLayerVisibility`",
+                  "Applies a control’s full state; shows or hides a layer."
+                ],
+                [
+                  "`select`, `highlight`",
+                  "Selects an object by its identifier; outlines several objects."
+                ],
+                [
+                  "`flyTo`, `fitTo`",
+                  "Moves the camera; frames a layer or objects."
+                ],
+                [
+                  "`setTheme`, `setFond`, `getTheme`",
+                  "Applies a style guide, changes the basemap, reads back the measured theme."
+                ],
+                [
+                  "`getLegend`, `getRows`",
+                  "Reads the legend or the rows shown."
+                ],
+                [
+                  "`setTime`, `play`, `pause`",
+                  "Drives the time dimension (a heat map moving forward, for example)."
+                ]
+              ]
+            }
+          },
+          {
+            "titre": "What there is to know",
+            "liste": [
+              "Beyond 100,000 objects per layer, aggregate before sending (hexagons, grid or administrative units).",
+              "The component only uses system fonts: a site’s own font is brought back to the closest family.",
+              "The map does not refresh itself: the page sends its data again when it changes.",
+              "Files the page reads must allow reading (CORS) if they are hosted elsewhere.",
+              "What is not a contract: the public address follows the latest version. Hosts that want a pinned version copy the folder."
+            ]
+          },
+          {
+            "titre": "Go further",
+            "liens": [
+              {
+                "libelle": "Try the style workshop",
+                "url": "../../../atlas/demos/hote-atelier/index.html",
+                "bouton": true
+              },
+              {
+                "libelle": "See an app fed live",
+                "url": "../../../atlas/demos/hote-direct/index.html",
+                "bouton": true
+              },
+              {
+                "libelle": "The full developer guide",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/EXPLOITATION-EXTERNE-BI.md"
+              },
+              {
+                "libelle": "The map’s contract (commands and events)",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/CONTRAT-CARTE-BI.md"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "choisir",
+        "titre": "Choose how to use Atlas",
+        "chapeau": "Four ways to use it, two forms of scene, a version to follow or to pin: what there is to know before committing, and what Atlas does not promise.",
+        "blocs": [
+          {
+            "titre": "Four ways to use Atlas",
+            "paragraphes": [
+              "They share the same engine and the same style guide. They do not weigh the same and do not give the same rights."
+            ],
+            "tableauTitre": "The ways to use Atlas",
+            "tableau": {
+              "colonnes": [
+                "Way",
+                "For whom",
+                "What is there",
+                "Good to know"
+              ],
+              "lignes": [
+                [
+                  "The bare map (`<atlas-bi>`)",
+                  "An app that keeps its own data and state",
+                  "Layers, filters, legend, bubbles, time; declared terrain, buildings in volume and sun; about 1.4 MB",
+                  "The host holds the state; Atlas writes nothing"
+                ],
+                [
+                  "The full profile (same tag, `profil=\"complet\"`)",
+                  "A page that also wants 3D, lighting or the story",
+                  "The whole app behind the same command bridge; about 5 MB",
+                  "Two forms of scene, which do not combine (see below)"
+                ],
+                [
+                  "The Grist widget or the standalone page",
+                  "Teams that work in Grist",
+                  "Browse, survey in the field, edit layers, present a story; the document’s theme",
+                  "Grist’s access rules apply; the interface is set through the address (`?mode=view`, `?marque=icone`)"
+                ],
+                [
+                  "The direct call (`attacher(carte)`)",
+                  "A host that keeps its own MapLibre map",
+                  "The same commands, without an iframe",
+                  "Not yet proven in production: to pin and try out"
+                ],
+                [
+                  "The Android app",
+                  "The field",
+                  "A document’s scenes, data entry, taking photos",
+                  "Test version: to try before committing to it"
+                ]
+              ]
+            }
+          },
+          {
+            "titre": "Which form of scene to send",
+            "paragraphes": [
+              "The component accepts two forms of scene. The map manifest (without `version`) is mounted by the lightweight engine: everything can be driven and checked, filters, legend, counts, selection. The Atlas scene (with `version`, the Scene Manifest 0.2.x) is mounted by the app: terrain, 3D, lighting, story, catalogue objects; but only visibility and framing can be driven from outside.",
+              "The rule: for data driven from one’s own app, send the map manifest, in both profiles (the `environnement` block gives terrain, buildings in volume, sky and sunlight). To show a rich model, the Atlas scene. The two do not combine: a scene replaces the previous one, whatever its form.",
+              "Before sending a manifest, `validerManifeste` (a module with no dependencies) reports the discrepancies the component would let through silently: a field that does not exist, a badly written style, a duplicate identifier."
+            ]
+          },
+          {
+            "titre": "Follow the latest version, or pin one’s own",
+            "paragraphes": [
+              "The public address always follows the latest version: handy for trying, risky for an app in production. Two safeguards: the map’s contract (0.3) is additive, and a change that altered the meaning of a command would give a 0.4, announced to hosts before publication; the hosts’ client, a single file, is pinned by its SHA-384 checksum.",
+              "To depend on no one, a frozen web package exists: for each version, an archive of about 9 MB (MapLibre, three.js and the fonts are included: no CDN) is placed in the repository’s releases, with each file’s checksum. It is served from one’s own domain; the host declares its origin with `hote=`."
+            ],
+            "liens": [
+              {
+                "libelle": "The frozen web packages",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/releases?q=atlas-web",
+                "bouton": true
+              }
+            ]
+          },
+          {
+            "titre": "A shared visual identity",
+            "paragraphes": [
+              "A style guide (accent, background, ink, font) is given through `setTheme`, or read from the page (`charte=\"herite\"`). A Grist document can carry its own in a `Theme_document` table: the Atlas widget reads it on its own, a host reads it then passes it to the component. The bare map, the full profile and the app then take on the same identity.",
+              "The app’s interface only has a light palette: a dark theme is not followed there, and this is stated. `?marque=icone` or `?marque=aucune` sets the header’s brand."
+            ]
+          },
+          {
+            "titre": "What Atlas does not promise",
+            "liste": [
+              "No service agreement. A single maintainer, an address on GitHub Pages. For production, pin the package.",
+              "Third-party services. The basemap (OpenFreeMap) sees the person’s IP address and the area shown; IGN provides the boundaries, the plan and the photography; global terrain comes from AWS; the widget loads the Grist API. With `base=\"aucune\"`, the map contacts no one.",
+              "No proven offline mode with the network cut in the browser: the map falls back to a plain background.",
+              "Limited editing: the host can move a point; polygons and lines cannot be edited from outside.",
+              "Volumes measured, not guaranteed: beyond 100,000 features per layer, aggregate; one client mounted 256,000 polygons with filters in under 130 ms.",
+              "No cast shadows in the bare map: sunlight shades the faces of volumes, nothing more.",
+              "No formal accessibility statement: keyboard navigation and spoken announcements exist, the audit remains to be done."
+            ]
+          },
+          {
+            "titre": "Licences and credits",
+            "paragraphes": [
+              "Atlas code is under the MIT licence; the shipped 3D object catalogue, under Licence Ouverte 2.0. The data and basemaps have their own licences and credits, shown on the map. The operations guide (§6) gives, service by service, the licence, the update rate and the pitfalls."
+            ],
+            "liens": [
+              {
+                "libelle": "The operations guide",
+                "url": "https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/EXPLOITATION-EXTERNE-BI.md"
+              },
+              {
+                "libelle": "Put a map in a page",
+                "url": "../integrer/",
+                "bouton": true
+              },
+              {
+                "libelle": "Ask a question on the forum",
+                "url": "https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205",
+    "titre": "The Atlas thread on the French-speaking Grist forum: questions, feedback and release announcements",
+    "postId": 9082,
+    "ancien": {
+      "url": "https://forum.grist.libre.sh/t/widget-grist-mapbox/2426",
+      "postId": 5054,
+      "aFaire": "Poster une réponse dans ce fil pour renvoyer vers le nouveau sujet."
+    }
+  }
+}

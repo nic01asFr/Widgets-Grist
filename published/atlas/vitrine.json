@@ -407,7 +407,7 @@
           "demo": {
             "image": "cas-nuit.jpg",
             "alt": "Le Palais Longchamp de nuit, éclairé par ses luminaires",
-            "legende": "La scène est publiée seule : elle s’ouvre ici sans document Grist. Touchez un objet, changez l’heure, lancez le récit.",
+            "legende": "La scène est publiée seule : elle s’ouvre ici sans document Grist. Un objet se touche, l’heure se change, le récit se lance.",
             "demo": {
               "url": "https://nic01asfr.github.io/Widgets-Grist/atlas/?scene=https%3A%2F%2Fnic01asfr.github.io%2FWidgets-Grist%2Fatlas%2Fdemos%2Fpalais-longchamp%2Fscene.json",
               "libelle": "Explorer le cas en direct",
@@ -878,7 +878,7 @@
                 "blocs": [
                   {
                     "titre": "Ce qui est public",
-                    "texte": "Tout ce qui se trouve dans une page publique est public : n’y mettez aucun secret."
+                    "texte": "Tout ce qui se trouve dans une page publique est public : aucun secret ne doit y figurer."
                   },
                   {
                     "titre": "D’où viennent les données",
@@ -1091,7 +1091,7 @@
           {
             "titre": "Ce qu’il faut savoir",
             "liste": [
-              "Au-delà de 100 000 objets par couche, agrégez avant d’envoyer (hexagones, grille ou unités administratives).",
+              "Au-delà de 100 000 objets par couche, agréger avant d’envoyer (hexagones, grille ou unités administratives).",
               "Le composant n’utilise que des polices du système : une police propre au site est ramenée à la famille la plus proche.",
               "La carte ne se rafraîchit pas seule : la page renvoie ses données quand elles changent.",
               "Les fichiers que la page lit doivent en autoriser la lecture (CORS) s’ils sont hébergés ailleurs.",

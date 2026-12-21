@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en" data-pack="maison">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose how to use Atlas — Atlas</title>
+<meta name="description" content="Four ways to use it, two forms of scene, a version to follow or to pin: what there is to know before committing, and what Atlas does not promise.">
+<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/choisir/">
+<link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/choisir/">
+<link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/choisir/">
+<link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/choisir/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Widgets Grist">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/choisir/">
+<meta property="og:title" content="Choose how to use Atlas — Atlas">
+<meta property="og:description" content="Four ways to use it, two forms of scene, a version to follow or to pin: what there is to know before committing, and what Atlas does not promise.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Choose how to use Atlas — Atlas">
+<meta name="twitter:description" content="Four ways to use it, two forms of scene, a version to follow or to pin: what there is to know before committing, and what Atlas does not promise.">
+<link rel="preload" href="../../../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../../maison/maison.css">
+<link rel="stylesheet" href="../../../../maison/hote.css">
+<style>
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--encre);
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
+main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
+  line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+p { margin: 0 0 1rem; color: var(--plume); }
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--plume); margin-bottom: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
+  border: 1px solid var(--filet); color: var(--plume); }
+.faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+.faits b { color: var(--encre); font-weight: 600; }
+.vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
+.pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
+  padding: .1rem .35rem; }
+
+:root { --marque-principale: #3E5DE7; }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+.v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
+.v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
+.v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
+.v-nom svg { color: var(--kit-texte-2); }
+.v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+.v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
+.v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
+@media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
+
+.retour { display: inline-block; font-size: .88rem; color: var(--plume);
+  text-decoration: none; margin-bottom: 2rem; }
+.retour:hover { color: var(--accent); }
+.chapeau { font-size: 1.15rem; line-height: 1.55; color: var(--encre);
+  max-width: 40rem; margin: 1rem 0 0; }
+.accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
+.boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
+  font-size: .95rem; font-weight: 600; text-decoration: none;
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
+.bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
+  font-weight: 500; }
+.bouton.creux:hover { border-color: var(--accent); }
+section { margin: 0 0 3rem; }
+.liste { display: flex; flex-direction: column; gap: .6rem; }
+.vue { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; padding: .9rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-moyen); }
+.vue b { font-weight: 600; min-width: 8.5rem; }
+.vue span { color: var(--plume); font-size: .9rem; flex: 1 1 12rem; }
+.vue a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--accent);
+  white-space: nowrap; }
+/* Une version precedente reste atteignable — son adresse vit dans des
+   documents — mais elle ne se presente plus comme le chemin a prendre. */
+.vue.passee { background: none; border-style: dashed; }
+.vue.passee b { color: var(--plume); }
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
+  color: var(--plume); }
+.points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.points li { padding-left: 1.1rem; position: relative; color: var(--plume);
+  line-height: 1.55; }
+.points li::before { content: ''; position: absolute; left: 0; top: .55em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.points li b { color: var(--encre); font-weight: 600; }
+.journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
+.journal div { margin-bottom: 1.1rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
+.journal p { margin: .2rem 0 0; font-size: .92rem; }
+.encart { background: var(--surface); border: 1px solid var(--filet);
+  border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
+.encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
+.apercu { margin-top: 0; }
+.cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
+  overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
+.cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
+/* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
+   hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
+.cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
+.lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
+  padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
+.lancer:hover { filter: brightness(1.08); }
+.mention { font-size: .875rem; margin-top: .7rem; }
+
+.chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  padding: 1.6rem 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+.chiffres b { display: block; font-family: var(--ff-titre); font-size: 2rem;
+  line-height: 1; color: var(--accent); font-weight: 500; }
+.chiffres span { font-size: .88rem; color: var(--plume); }
+.contexte { display: grid; gap: 1.4rem; margin-bottom: 2.8rem;
+  grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .contexte { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem; } }
+.contexte h3 { font-size: 1.12rem; margin-bottom: .4rem; }
+.contexte p { font-size: .94rem; margin: 0 0 .7rem; }
+.contexte .role { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+.contexte .exemple { font-size: .875rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
+.contexte .exemple b { color: var(--encre); font-weight: 600; margin-right: .3rem; }
+.contexte .utilise { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .9rem 0 0; }
+.contexte .utilise li { font-size: .875rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
+/* Ce que ce contexte apporte que les autres n'apportent pas : c'est la seule
+   raison de montrer une capture de plus. */
+.contexte .pourquoi { font-size: .88rem; padding-left: .85rem;
+  border-left: 2px solid var(--accent); margin-bottom: 0; }
+.contexte figure { margin: 0 0 1rem; }
+.contexte .large img { width: 100%; height: auto; display: block; border-radius: 12px;
+  border: 1px solid var(--filet); }
+.contexte figcaption { font-size: .875rem; color: var(--plume); margin-top: .6rem; }
+.telephones { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+/* Un cadre : sans lui, une capture verticale se lit comme une image mal recadree. */
+/* Un téléphone n'est pas plus large qu'un téléphone : seul dans sa colonne, il ne s'étire pas. */
+.telephone { max-width: 17rem; }
+.telephone .ecran { border: 8px solid var(--encre); border-radius: 26px; overflow: hidden;
+  background: var(--encre); box-shadow: var(--kit-ombre); }
+/* Le cadre suit l image, au lieu de lui imposer un rapport : une capture prise
+   sur un autre appareil se trouvait rognee, et c est le haut de l ecran — la
+   barre du produit — qui disparaissait. */
+.telephone .ecran img { width: 100%; height: auto; display: block; }
+.telephone figcaption { text-align: center; }
+.sequence ol { list-style: none; counter-reset: pas; padding: 0; margin: 0;
+  display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.sequence li { counter-increment: pas; padding-top: 2.6rem; position: relative; }
+.sequence li::before { content: counter(pas); position: absolute; top: 0; left: 0;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: .875rem; font-weight: 600; color: var(--sur-accent); background: var(--accent); }
+.sequence li b { display: block; margin-bottom: .3rem; }
+.sequence li p { font-size: .93rem; margin: 0; }
+.facons .groupes { display: grid; gap: 2rem 2.6rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .facons .groupes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.facons h3 { font-size: 1.12rem; margin-bottom: .4rem; }
+.groupe-points { font-size: 1rem; margin: 1.4rem 0 .6rem; color: var(--plume); font-weight: 600; }
+.facons .intro { font-size: .92rem; color: var(--plume); margin: 0 0 .9rem; }
+.facons ul { list-style: none; padding: 0; margin: 0; }
+.facons li { padding: .8rem 0; border-top: 1px solid var(--filet); }
+.facons li p { font-size: .9rem; margin: .25rem 0 0; }
+.facons .porte { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
+/* Ou la porte tourne : c'est ce qui decide laquelle choisir. */
+.facons .ou { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; }
+.contexte code, .sequence code, .facons code, .journal code, .mention code { font-size: .88em; padding: .05em .3em;
+  border-radius: 4px; background: var(--filet); overflow-wrap: anywhere; }
+/* La revelation accompagne le defilement ; elle ne le commande pas. */
+.reveler { opacity: 0; transform: translateY(14px);
+  transition: opacity .5s ease, transform .5s ease; }
+.reveler.vu { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveler { opacity: 1; transform: none; transition: none; }
+}
+
+.statut { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .88rem; color: var(--plume); margin: -1.6rem 0 2.4rem; }
+.statut b { color: var(--encre); font-weight: 600; }
+.ancres { position: sticky; top: 0; z-index: 20; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1.5rem 2rem; padding: .35rem 1.5rem;
+  background: color-mix(in srgb, var(--papier) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--filet); }
+.ancres::-webkit-scrollbar { display: none; }
+.ancres a { white-space: nowrap; text-decoration: none; font-size: .9rem; color: var(--plume); padding: .45rem .8rem; border-radius: 999px; min-height: 2.5rem; display: inline-flex; align-items: center; }
+.ancres a:hover { background: var(--filet); color: var(--encre); }
+.partie { margin: 0; padding: 3.2rem 0 .5rem; scroll-margin-top: 4rem; }
+.entete { max-width: 44rem; margin-bottom: 1.8rem; } .entete h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); margin-bottom: .6rem; } .entete p { font-size: 1.02rem; margin: 0; }
+.avant-apres, .preuves { margin: 0 0 2.6rem; padding: 0; }
+.comparaison { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--filet); font-size: .93rem; }
+.comparaison caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
+.comparaison th, .comparaison td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--filet); vertical-align: top; font-weight: 400; }
+.comparaison thead th { background: var(--papier); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
+.comparaison tbody th { color: var(--plume); } .comparaison td:last-child { color: var(--encre); font-weight: 500; }
+.preuves ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.preuves li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1rem 1.1rem; }
+.preuves b { display: block; font-family: var(--ff-titre); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
+.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .875rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
+.chap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.4rem; align-items: start; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
+.chap.haut { display: block; } .chap.inverse .dit { order: 2; } .chap > .detail, .chap > .pleine { grid-column: 1 / -1; }
+.chap > .pleine:empty { display: none; }
+.chap .dit { max-width: 46rem; } .chap .dit h3 { font-size: 1.45rem; margin-bottom: .7rem; }
+.chap .num { display: block; font-size: .875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
+.chap .dit p { font-size: .97rem; }
+.chap .pourquoi { font-size: .93rem; padding-left: .9rem; border-left: 3px solid var(--accent); color: var(--encre); }
+.chap .liens { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+.chap .lien { color: var(--accent); }
+.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
+.chap .montre figure.vivante .cadre { aspect-ratio: 1200 / 760; }
+.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
+.demo-parcours .cadre { aspect-ratio: 16 / 9; }
+.detail { background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; margin: 1rem 0 .6rem; }
+.detail > summary { cursor: pointer; padding: .9rem 1.1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
+.detail > summary::-webkit-details-marker { display: none; } .detail > summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; } .detail[open] > summary::after { content: "−"; }
+.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
+.detail p, .detail li { font-size: .93rem; } .detail .comparaison { margin-top: .4rem; }
+.liste-simple { margin: 0 0 .6rem; padding-left: 1.2rem; color: var(--plume); } .liste-simple li { margin-bottom: .35rem; }
+.flux { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+.flux > li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1.1rem 1.2rem; } .flux h3 { font-size: 1.1rem; margin-bottom: .4rem; } .flux p { font-size: .92rem; margin: 0 0 .6rem; }
+.flux .d { display: block; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
+.titre-flux { font-size: 1.3rem; margin: 0 0 .4rem; }
+main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
+.bloc-code pre { scrollbar-color: var(--kit-bord-champ) var(--kit-surface-2); }
+.annexe-bloc { margin: 0 0 2.4rem; max-width: 46rem; } .annexe-bloc h2 { font-size: 1.4rem; } .annexe-bloc .bloc-code, .annexe-bloc .comparaison { max-width: 100%; margin: .6rem 0 1rem; } .annexe-bloc .liens { display: flex; flex-wrap: wrap; gap: .6rem; } .annexe-bloc .lien { color: var(--accent); }
+.bloc-code { background: var(--kit-surface-2); color: var(--kit-texte); border-radius: 14px; overflow: hidden; }
+.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid var(--kit-bord); font-size: .875rem; color: var(--kit-texte-2); }
+.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid var(--kit-bord-champ); background: transparent; color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; } .copier:hover { background: var(--kit-surface); }
+.bloc-code pre { margin: 0; padding: 1.1rem 1.2rem; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
+.bloc-code code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+.carrousel { margin-top: 1.6rem; position: relative; }
+.pistes { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: .2rem 0 .6rem; }
+.pistes::-webkit-scrollbar { display: none; }
+.pistes::after { content: ""; flex: 0 0 calc(12% - 1rem); }
+.diapo { flex: 0 0 88%; scroll-snap-align: start; display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.6rem; padding: 1.2rem; align-items: start; background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; }
+.diapo img { opacity: .45; transition: opacity .25s; }
+.diapo.actif img, .carrousel:not(.pret) .diapo img { opacity: 1; }
+.diapo.tel { grid-template-columns: 14rem 1fr; }
+.diapo figure { margin: 0; } .diapo img { border: 1px solid var(--filet); border-radius: 10px; width: 100%; height: auto; display: block; } .diapo.tel img { width: auto; max-height: 30rem; margin: 0 auto; }
+.diapo figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
+.diapo h4 { font-family: var(--ff-titre); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .875rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
+.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--kit-ombre); }
+.prec { left: -1.2rem; } .suiv { right: -1.2rem; } .prec:hover:not(:disabled), .suiv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .prec:disabled, .suiv:disabled { opacity: 0; pointer-events: none; }
+.carrousel:not(.pret) .prec, .carrousel:not(.pret) .suiv { display: none; }
+.commandes { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; }
+.compteur { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--plume); min-width: 3.4rem; }
+.sommaire { display: flex; flex-wrap: nowrap; gap: .35rem; margin: 0; padding: .2rem 0; list-style: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; position: relative; }
+.sommaire button { white-space: nowrap; font: inherit; font-size: .875rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
+.sommaire button:hover { border-color: var(--encre); color: var(--encre); } .sommaire button[aria-current="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+@media (prefers-reduced-motion: reduce) { .diapo img { transition: none; } }
+@media (max-width: 52rem) {
+  .chap { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .chap.inverse .dit { order: 0; }
+  .diapo, .diapo.tel { grid-template-columns: 1fr; gap: 1rem; flex-basis: 90%; } .pistes::after { flex-basis: calc(10% - 1rem); } .diapo.tel img { max-height: 24rem; }
+  .prec { left: .3rem; } .suiv { right: .3rem; } .prec, .suiv { width: 2.9rem; height: 2.9rem; }
+}
+</style>
+</head>
+<body>
+<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/en/" title="All projects"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><a class="v-nom" href="../../../" title="Grist">Widgets-Grist <svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg></a>
+<nav class="v-menu" aria-label="Navigation"><a href="../../../#s-apercu-1">All widgets</a><a href="../../../#s-demarrer-6">Get started</a><a class="v-langue" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/choisir/" hreflang="fr">Français</a></nav></div></header>
+<main>
+  <a class="retour" href="../">Back to Atlas</a>
+  <p class="eyebrow">Atlas</p>
+  <h1>Choose how to use Atlas</h1>
+  <p class="chapeau">Four ways to use it, two forms of scene, a version to follow or to pin: what there is to know before committing, and what Atlas does not promise.</p>
+  <section class="annexe-bloc">
+    <h2>Four ways to use Atlas</h2>
+    <p>They share the same engine and the same style guide. They do not weigh the same and do not give the same rights.</p>
+    
+    
+    <table class="comparaison"><caption>The ways to use Atlas</caption>
+      <thead><tr><th scope="col">Way</th><th scope="col">For whom</th><th scope="col">What is there</th><th scope="col">Good to know</th></tr></thead>
+      <tbody><tr><th scope="row">The bare map (<code>&lt;atlas-bi&gt;</code>)</th><td>An app that keeps its own data and state</td><td>Layers, filters, legend, bubbles, time; declared terrain, buildings in volume and sun; about 1.4 MB</td><td>The host holds the state; Atlas writes nothing</td></tr><tr><th scope="row">The full profile (same tag, <code>profil=&quot;complet&quot;</code>)</th><td>A page that also wants 3D, lighting or the story</td><td>The whole app behind the same command bridge; about 5 MB</td><td>Two forms of scene, which do not combine (see below)</td></tr><tr><th scope="row">The Grist widget or the standalone page</th><td>Teams that work in Grist</td><td>Browse, survey in the field, edit layers, present a story; the document’s theme</td><td>Grist’s access rules apply; the interface is set through the address (<code>?mode=view</code>, <code>?marque=icone</code>)</td></tr><tr><th scope="row">The direct call (<code>attacher(carte)</code>)</th><td>A host that keeps its own MapLibre map</td><td>The same commands, without an iframe</td><td>Not yet proven in production: to pin and try out</td></tr><tr><th scope="row">The Android app</th><td>The field</td><td>A document’s scenes, data entry, taking photos</td><td>Test version: to try before committing to it</td></tr></tbody>
+    </table>
+    
+  </section>
+  <section class="annexe-bloc">
+    <h2>Which form of scene to send</h2>
+    <p>The component accepts two forms of scene. The map manifest (without <code>version</code>) is mounted by the lightweight engine: everything can be driven and checked, filters, legend, counts, selection. The Atlas scene (with <code>version</code>, the Scene Manifest 0.2.x) is mounted by the app: terrain, 3D, lighting, story, catalogue objects; but only visibility and framing can be driven from outside.</p>
+    <p>The rule: for data driven from one’s own app, send the map manifest, in both profiles (the <code>environnement</code> block gives terrain, buildings in volume, sky and sunlight). To show a rich model, the Atlas scene. The two do not combine: a scene replaces the previous one, whatever its form.</p>
+    <p>Before sending a manifest, <code>validerManifeste</code> (a module with no dependencies) reports the discrepancies the component would let through silently: a field that does not exist, a badly written style, a duplicate identifier.</p>
+    
+    
+    
+    
+  </section>
+  <section class="annexe-bloc">
+    <h2>Follow the latest version, or pin one’s own</h2>
+    <p>The public address always follows the latest version: handy for trying, risky for an app in production. Two safeguards: the map’s contract (0.3) is additive, and a change that altered the meaning of a command would give a 0.4, announced to hosts before publication; the hosts’ client, a single file, is pinned by its SHA-384 checksum.</p>
+    <p>To depend on no one, a frozen web package exists: for each version, an archive of about 9 MB (MapLibre, three.js and the fonts are included: no CDN) is placed in the repository’s releases, with each file’s checksum. It is served from one’s own domain; the host declares its origin with <code>hote=</code>.</p>
+    
+    
+    
+    <p class="liens"><a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist/releases?q=atlas-web" target="_blank" rel="noopener">The frozen web packages</a></p>
+  </section>
+  <section class="annexe-bloc">
+    <h2>A shared visual identity</h2>
+    <p>A style guide (accent, background, ink, font) is given through <code>setTheme</code>, or read from the page (<code>charte=&quot;herite&quot;</code>). A Grist document can carry its own in a <code>Theme_document</code> table: the Atlas widget reads it on its own, a host reads it then passes it to the component. The bare map, the full profile and the app then take on the same identity.</p>
+    <p>The app’s interface only has a light palette: a dark theme is not followed there, and this is stated. <code>?marque=icone</code> or <code>?marque=aucune</code> sets the header’s brand.</p>
+    
+    
+    
+    
+  </section>
+  <section class="annexe-bloc">
+    <h2>What Atlas does not promise</h2>
+    
+    <ul class="liste-simple"><li>No service agreement. A single maintainer, an address on GitHub Pages. For production, pin the package.</li><li>Third-party services. The basemap (OpenFreeMap) sees the person’s IP address and the area shown; IGN provides the boundaries, the plan and the photography; global terrain comes from AWS; the widget loads the Grist API. With <code>base=&quot;aucune&quot;</code>, the map contacts no one.</li><li>No proven offline mode with the network cut in the browser: the map falls back to a plain background.</li><li>Limited editing: the host can move a point; polygons and lines cannot be edited from outside.</li><li>Volumes measured, not guaranteed: beyond 100,000 features per layer, aggregate; one client mounted 256,000 polygons with filters in under 130 ms.</li><li>No cast shadows in the bare map: sunlight shades the faces of volumes, nothing more.</li><li>No formal accessibility statement: keyboard navigation and spoken announcements exist, the audit remains to be done.</li></ul>
+    
+    
+    
+  </section>
+  <section class="annexe-bloc">
+    <h2>Licences and credits</h2>
+    <p>Atlas code is under the MIT licence; the shipped 3D object catalogue, under Licence Ouverte 2.0. The data and basemaps have their own licences and credits, shown on the map. The operations guide (§6) gives, service by service, the licence, the update rate and the pitfalls.</p>
+    
+    
+    
+    <p class="liens"><a class="lien" href="https://github.com/nic01asFr/Widgets-Grist/blob/main/projects/Atlas/docs/EXPLOITATION-EXTERNE-BI.md" target="_blank" rel="noopener">The operations guide</a> <a class="bouton creux" href="../integrer/">Put a map in a page</a> <a class="lien" href="https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205" target="_blank" rel="noopener">Ask a question on the forum</a></p>
+  </section>
+</main>
+<footer class="pied">
+  <p><a href="../">Back to the Atlas page</a></p>
+</footer>
+<script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
+</body>
+</html>

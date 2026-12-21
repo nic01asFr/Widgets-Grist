@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pour un agent — Form Builder</title>
 <meta name="description" content="Compose un formulaire Grist, le relie à sa table, le publie dans le document et relit les réponses. Ces commandes ne font que lire et calculer : elles rendent des plans, elles n’écrivent rien dans un document. Cette page est écrite à partir de la fiche de capacités du widget : elle ne peut pas dire autre chose que ce qu’il sait faire (version 1.8.0).">
-<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/agents/">
+<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Widgets Grist">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/agents/">
+<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/">
 <meta property="og:title" content="Pour un agent — Form Builder">
 <meta property="og:description" content="Compose un formulaire Grist, le relie à sa table, le publie dans le document et relit les réponses. Ces commandes ne font que lire et calculer : elles rendent des plans, elles n’écrivent rien dans un document. Cette page est écrite à partir de la fiche de capacités du widget : elle ne peut pas dire autre chose que ce qu’il sait faire (version 1.8.0).">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Pour un agent — Form Builder">
 <meta name="twitter:description" content="Compose un formulaire Grist, le relie à sa table, le publie dans le document et relit les réponses. Ces commandes ne font que lire et calculer : elles rendent des plans, elles n’écrivent rien dans un document. Cette page est écrite à partir de la fiche de capacités du widget : elle ne peut pas dire autre chose que ce qu’il sait faire (version 1.8.0).">
 <link rel="alternate" type="text/plain" href="../../../grist_forms/llms.txt" title="llms.txt">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Pour un agent — Form Builder","description":"Compose un formulaire Grist, le relie à sa table, le publie dans le document et relit les réponses. Ces commandes ne font que lire et calculer : elles rendent des plans, elles n’écrivent rien dans un document. Cette page est écrite à partir de la fiche de capacités du widget : elle ne peut pas dire autre chose que ce qu’il sait faire (version 1.8.0).","url":"https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/agents/","about":{"@type":"SoftwareApplication","name":"Form Builder","applicationCategory":"BusinessApplication","softwareVersion":"1.8.0"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Pour un agent — Form Builder","description":"Compose un formulaire Grist, le relie à sa table, le publie dans le document et relit les réponses. Ces commandes ne font que lire et calculer : elles rendent des plans, elles n’écrivent rien dans un document. Cette page est écrite à partir de la fiche de capacités du widget : elle ne peut pas dire autre chose que ce qu’il sait faire (version 1.8.0).","url":"https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/","about":{"@type":"SoftwareApplication","name":"Form Builder","applicationCategory":"BusinessApplication","softwareVersion":"1.8.0"}}</script>
 <link rel="preload" href="../../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../maison/maison.css">
@@ -54,7 +54,8 @@ code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875
   padding: .1rem .35rem; }
 
 :root { --marque-principale: #3E5DE7; }
-.v-entete { position: sticky; top: 0; z-index: 5; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
 .v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
 .v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
 .v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
@@ -62,6 +63,7 @@ code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875
 .v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
 .v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
 .v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
 @media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
 
 .retour { display: inline-block; font-size: .88rem; color: var(--plume);
@@ -1060,16 +1062,17 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
     bouton.hidden = false;
     bouton.addEventListener('click', function () {
       var texte = b.querySelector('code').textContent;
-      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = 'Copier'; }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionner le code'); });
-      else dit('Sélectionner le code');
+      var EN = document.documentElement.lang === 'en';
+      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = EN ? 'Copy' : 'Copier'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit(EN ? 'Copied' : 'Copié'); }, function () { dit(EN ? 'Select the code' : 'Sélectionner le code'); });
+      else dit(EN ? 'Select the code' : 'Sélectionner le code');
     });
   });
 </script>
 <script src="../../../grist_forms/forms-registre/webmcp-entree.js"></script>
 <script>addEventListener('load', function () { var e = self.EntreeWebMCP; if (e && typeof e.installer === 'function') { try { var r = e.installer(); if (r && r.catch) r.catch(function () { /* page lisible sans */ }); } catch (x) { /* page lisible sans */ } } });</script>
 <footer class="pied">
-  <p><a href="../">← Retour à la page d’Form Builder</a></p>
+  <p><a href="../">Retour à la page d’Form Builder</a></p>
 </footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>

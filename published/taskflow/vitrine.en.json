@@ -1,0 +1,109 @@
+{
+  "nom": "TaskFlow",
+  "pitch": "A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.",
+  "couleur": "#3E5DE7",
+  "tags": [
+    "Project management",
+    "Planning",
+    "Time"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/tasks_app",
+  "points": [
+    {
+      "titre": "Eight views, one set of data",
+      "texte": "Kanban, Gantt, Calendar, Dashboard, Workload plan, Timesheet, Org chart, Whiteboard: all on the same tables."
+    },
+    {
+      "titre": "A context shared by the views",
+      "texte": "filters, sorting, colour and level carry over from one widget to the next; named views are available everywhere."
+    },
+    {
+      "titre": "Workload plan",
+      "texte": "capacity and workload per person, planned / done / remaining / available, dated absences and part-time work."
+    },
+    {
+      "titre": "Timesheet",
+      "texte": "weekly entry of time spent per task, approved by the line manager."
+    },
+    {
+      "titre": "Configurable statuses",
+      "texte": "Kanban columns follow the document’s statuses, not a fixed list."
+    },
+    {
+      "titre": "Permissions respected",
+      "texte": "in read-only mode, writing is refused cleanly: the document’s access rules apply to all eight views."
+    },
+    {
+      "titre": "A chosen footprint",
+      "texte": "only the Plan creates the tables it needs; a document without it stays unchanged."
+    }
+  ],
+  "journal": [
+    {
+      "version": "v1.5.0",
+      "texte": "The order set by hand in the Kanban and the Gantt (drag and drop in Manual sort) is now kept after reloading and shared between the two views. The Kanban’s “Board order” sort is renamed “Manual”, to match the Gantt. A meeting’s location shows again in demo mode."
+    },
+    {
+      "version": "v1.4.0",
+      "texte": "The eight views can now take on the document’s style guide (Theme_document table) or, failing that, the Grist instance’s: colours, light/dark mode and font, with nothing to configure. A “no theme” setting remains available per widget for anyone who prefers the original look. Geolocated meeting place and attachment of external objects to tasks (Kanban, Gantt, Calendar). Fixed a Gantt bug in the attached tasks panel."
+    },
+    {
+      "version": "v1.3.1",
+      "texte": "Outside a Grist document (live preview on this page, launcher opened on its own), the Dashboard, Kanban, Gantt and Calendar stayed on their skeleton: they show their sample data again, straight away. Inside a Grist document, nothing changes."
+    },
+    {
+      "version": "v1.3.0",
+      "texte": "The parent task follows its subtasks: when a subtask is moved outside its bounds, the parent adjusts in a single step, which Ctrl+Z undoes. Filters, sorting and named views shared between the Kanban, Gantt, Calendar and Dashboard; status in the Gantt and Calendar; full, scrolling Gantt timeline; done / cancelled / active statuses; a series of fixes from the audit (dates shifted by one day, disappearing tasks, deleting a parent)."
+    },
+    {
+      "version": "v1.2.0",
+      "texte": "Timesheet and Org chart, access rights derived from the hierarchy, dated actuals in the Workload plan."
+    },
+    {
+      "version": "v1.1.2",
+      "texte": "Whiteboard harmonised: automatic dark theme, readable notes, silent initialisation."
+    },
+    {
+      "version": "v1.1.1",
+      "texte": "Editable checklist, navigation from a subtask to its parent task."
+    },
+    {
+      "version": "v1.1.0",
+      "texte": "Workload plan, the fifth view: editable allocation, dated capacity, dated actuals."
+    }
+  ],
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/kanban-gantt-calendar-suite-de-widgets-pour-la-gestion-de-taches/2337",
+    "titre": "Kanban, Gantt, Calendar: a widget suite for task management",
+    "postId": 4883
+  },
+  "vues": {
+    "taskflow": {
+      "name": "TaskFlow — Full suite",
+      "description": "All-in-one suite: Dashboard, Kanban, Gantt, Calendar, Plan, Timesheet, Org chart, Whiteboard in a single widget"
+    },
+    "taskflow-kanban": {
+      "description": "Kanban board with drag and drop for task management"
+    },
+    "taskflow-gantt": {
+      "description": "Interactive Gantt chart for planning"
+    },
+    "taskflow-calendar": {
+      "description": "Interactive calendar with month, week and day views"
+    },
+    "taskflow-dashboard": {
+      "description": "Dashboard with KPIs and task statistics"
+    },
+    "taskflow-plan": {
+      "description": "Workload plan: capacity and workload per person, planned / done / remaining / available, availability"
+    },
+    "taskflow-cra": {
+      "name": "TaskFlow Timesheet",
+      "description": "Weekly entry of time spent per task, approved by the manager"
+    },
+    "taskflow-orgchart": {
+      "name": "TaskFlow Org chart",
+      "description": "Directory and org chart of the entities, with access rights derived from the hierarchy"
+    }
+  }
+}

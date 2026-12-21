@@ -6,6 +6,9 @@
 <title>Mettre une carte Atlas dans une page — Atlas</title>
 <meta name="description" content="Trois étapes, sans serveur de cartes à monter. Ce guide dit l’essentiel ; le contrat complet (commandes, événements, limites mesurées) est dans la documentation du dépôt.">
 <link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/integrer/">
+<link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/integrer/">
+<link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/integrer/">
+<link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/integrer/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Widgets Grist">
 <meta property="og:locale" content="fr_FR">
@@ -52,7 +55,8 @@ code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875
   padding: .1rem .35rem; }
 
 :root { --marque-principale: #3E5DE7; }
-.v-entete { position: sticky; top: 0; z-index: 5; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
 .v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
 .v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
 .v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
@@ -60,6 +64,7 @@ code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875
 .v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
 .v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
 .v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
 @media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
 
 .retour { display: inline-block; font-size: .88rem; color: var(--plume);
@@ -269,7 +274,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
 </head>
 <body>
 <header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/" title="Tous les projets"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><a class="v-nom" href="../../../" title="Grist">Widgets-Grist <svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg></a>
-<nav class="v-menu" aria-label="Navigation"><a href="../../../#s-apercu-1">Tous les widgets</a><a href="../../../#s-demarrer-6">Démarrer</a></nav></div></header>
+<nav class="v-menu" aria-label="Navigation"><a href="../../../#s-apercu-1">Tous les widgets</a><a href="../../../#s-demarrer-6">Démarrer</a><a class="v-langue" href="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/integrer/" hreflang="en">English</a></nav></div></header>
 <main>
   <a class="retour" href="../">Retour à Atlas</a>
   <p class="eyebrow">Atlas</p>
@@ -349,7 +354,7 @@ await carte.setFilter(&#39;f-type&#39;, [&#39;a&#39;, &#39;b&#39;]);           /
   <section class="annexe-bloc">
     <h2>Ce qu’il faut savoir</h2>
     
-    <ul class="liste-simple"><li>Au-delà de 100 000 objets par couche, agrégez avant d’envoyer (hexagones, grille ou unités administratives).</li><li>Le composant n’utilise que des polices du système : une police propre au site est ramenée à la famille la plus proche.</li><li>La carte ne se rafraîchit pas seule : la page renvoie ses données quand elles changent.</li><li>Les fichiers que la page lit doivent en autoriser la lecture (CORS) s’ils sont hébergés ailleurs.</li><li>Ce qui n’est pas un contrat : l’adresse publique suit la dernière version. Les hôtes qui veulent une version figée copient le dossier.</li></ul>
+    <ul class="liste-simple"><li>Au-delà de 100 000 objets par couche, agréger avant d’envoyer (hexagones, grille ou unités administratives).</li><li>Le composant n’utilise que des polices du système : une police propre au site est ramenée à la famille la plus proche.</li><li>La carte ne se rafraîchit pas seule : la page renvoie ses données quand elles changent.</li><li>Les fichiers que la page lit doivent en autoriser la lecture (CORS) s’ils sont hébergés ailleurs.</li><li>Ce qui n’est pas un contrat : l’adresse publique suit la dernière version. Les hôtes qui veulent une version figée copient le dossier.</li></ul>
     
     
     
@@ -398,14 +403,15 @@ await carte.setFilter(&#39;f-type&#39;, [&#39;a&#39;, &#39;b&#39;]);           /
     bouton.hidden = false;
     bouton.addEventListener('click', function () {
       var texte = b.querySelector('code').textContent;
-      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = 'Copier'; }, 1800); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit('Copié'); }, function () { dit('Sélectionner le code'); });
-      else dit('Sélectionner le code');
+      var EN = document.documentElement.lang === 'en';
+      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = EN ? 'Copy' : 'Copier'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit(EN ? 'Copied' : 'Copié'); }, function () { dit(EN ? 'Select the code' : 'Sélectionner le code'); });
+      else dit(EN ? 'Select the code' : 'Sélectionner le code');
     });
   });
 </script>
 <footer class="pied">
-  <p><a href="../">← Retour à la page d’Atlas</a></p>
+  <p><a href="../">Retour à la page d’Atlas</a></p>
 </footer>
 <script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
 </body>

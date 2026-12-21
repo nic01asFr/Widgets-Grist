@@ -50,11 +50,8 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
         run: node scripts/generate-manifest.js
 
-      - name: Generate vitrine (accueil, moteur commun)
+      - name: Generate vitrine (pages des widgets en français et en anglais, accueil, plans)
         run: node site/generate.mjs
-
-      - name: Generate vitrine (pages des widgets)
-        run: node scripts/generate-vitrine.js
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

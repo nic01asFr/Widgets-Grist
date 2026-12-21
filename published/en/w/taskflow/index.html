@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-pack="maison">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskFlow — Grist widget</title>
+<meta name="description" content="A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.">
+<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/">
+<link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/Widgets-Grist/w/taskflow/">
+<link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/">
+<link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/Widgets-Grist/w/taskflow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Widgets Grist">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/">
+<meta property="og:title" content="TaskFlow — Grist widget">
+<meta property="og:description" content="A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TaskFlow — Grist widget">
+<meta name="twitter:description" content="A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TaskFlow","description":"A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.","url":"https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/tasks_app","dateModified":"2026-12-05"}</script>
+<link rel="preload" href="../../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../maison/maison.css">
+<link rel="stylesheet" href="../../../maison/hote.css">
+<style>
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--encre);
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
+main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
+  line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+p { margin: 0 0 1rem; color: var(--plume); }
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--plume); margin-bottom: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
+  border: 1px solid var(--filet); color: var(--plume); }
+.faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+.faits b { color: var(--encre); font-weight: 600; }
+.vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
+.pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
+  padding: .1rem .35rem; }
+
+:root { --marque-principale: #3E5DE7; }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+.v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
+.v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
+.v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
+.v-nom svg { color: var(--kit-texte-2); }
+.v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+.v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
+.v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
+@media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
+
+.retour { display: inline-block; font-size: .88rem; color: var(--plume);
+  text-decoration: none; margin-bottom: 2rem; }
+.retour:hover { color: var(--accent); }
+.chapeau { font-size: 1.15rem; line-height: 1.55; color: var(--encre);
+  max-width: 40rem; margin: 1rem 0 0; }
+.accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
+.boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
+  font-size: .95rem; font-weight: 600; text-decoration: none;
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
+.bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
+  font-weight: 500; }
+.bouton.creux:hover { border-color: var(--accent); }
+section { margin: 0 0 3rem; }
+.liste { display: flex; flex-direction: column; gap: .6rem; }
+.vue { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; padding: .9rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-moyen); }
+.vue b { font-weight: 600; min-width: 8.5rem; }
+.vue span { color: var(--plume); font-size: .9rem; flex: 1 1 12rem; }
+.vue a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--accent);
+  white-space: nowrap; }
+/* Une version precedente reste atteignable — son adresse vit dans des
+   documents — mais elle ne se presente plus comme le chemin a prendre. */
+.vue.passee { background: none; border-style: dashed; }
+.vue.passee b { color: var(--plume); }
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
+  color: var(--plume); }
+.points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.points li { padding-left: 1.1rem; position: relative; color: var(--plume);
+  line-height: 1.55; }
+.points li::before { content: ''; position: absolute; left: 0; top: .55em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.points li b { color: var(--encre); font-weight: 600; }
+.journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
+.journal div { margin-bottom: 1.1rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
+.journal p { margin: .2rem 0 0; font-size: .92rem; }
+.encart { background: var(--surface); border: 1px solid var(--filet);
+  border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
+.encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
+.apercu { margin-top: 0; }
+.cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
+  overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
+.cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
+/* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
+   hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
+.cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
+.lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
+  padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
+.lancer:hover { filter: brightness(1.08); }
+.mention { font-size: .875rem; margin-top: .7rem; }
+</style>
+</head>
+<body>
+<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/en/" title="All projects"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><a class="v-nom" href="../../" title="Grist">Widgets-Grist <svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg></a>
+<nav class="v-menu" aria-label="Navigation"><a href="../../#s-apercu-1">All widgets</a><a href="../../#s-demarrer-6">Get started</a><a class="v-langue" href="https://nic01asfr.github.io/Widgets-Grist/w/taskflow/" hreflang="fr">Français</a></nav></div></header>
+<main>
+  <p class="eyebrow">Grist widget</p>
+  <h1>TaskFlow</h1>
+  <p class="chapeau">A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.</p>
+  
+  <div class="tags"><span class="tag">Project management</span><span class="tag">Planning</span><span class="tag">Time</span></div>
+  <div class="faits">
+    <span><b>8</b> widgets</span>
+    <span>Access <b>read and write</b></span>
+    <span>Updated 16 days ago</span>
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="https://nic01asFr.github.io/Widgets-Grist/taskflow/" target="_blank" rel="noopener">Open the widget</a>
+    <a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/tasks_app" target="_blank" rel="noopener">The code</a>
+    <a class="bouton creux" href="https://forum.grist.libre.sh/t/kanban-gantt-calendar-suite-de-widgets-pour-la-gestion-de-taches/2337" target="_blank" rel="noopener"
+       title="Kanban, Gantt, Calendar: a widget suite for task management">Discuss it</a>
+  </div>
+  <section class="apercu">
+    <div class="cadre" data-widget="https://nic01asFr.github.io/Widgets-Grist/taskflow/?vitrine=1">
+      <img src="../../../w/taskflow/apercu.png" alt="Preview of the TaskFlow widget" loading="lazy">
+      <button type="button" class="lancer">Launch the preview</button>
+    </div>
+    <p class="mention">The preview runs in the browser, with no Grist document: its data is fictitious.</p>
+  </section>
+  <section>
+    <h2>What it does</h2>
+    <ul class="points">
+      <li><b>Eight views, one set of data</b> — Kanban, Gantt, Calendar, Dashboard, Workload plan, Timesheet, Org chart, Whiteboard: all on the same tables.</li>
+      <li><b>A context shared by the views</b> — filters, sorting, colour and level carry over from one widget to the next; named views are available everywhere.</li>
+      <li><b>Workload plan</b> — capacity and workload per person, planned / done / remaining / available, dated absences and part-time work.</li>
+      <li><b>Timesheet</b> — weekly entry of time spent per task, approved by the line manager.</li>
+      <li><b>Configurable statuses</b> — Kanban columns follow the document’s statuses, not a fixed list.</li>
+      <li><b>Permissions respected</b> — in read-only mode, writing is refused cleanly: the document’s access rules apply to all eight views.</li>
+      <li><b>A chosen footprint</b> — only the Plan creates the tables it needs; a document without it stays unchanged.</li>
+    </ul>
+
+  </section>
+  <section>
+      <h2>The views</h2>
+      <div class="liste">
+        <div class="vue">
+        <b>TaskFlow — Full suite</b>
+        <span>All-in-one suite: Dashboard, Kanban, Gantt, Calendar, Plan, Timesheet, Org chart, Whiteboard in a single widget</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Kanban</b>
+        <span>Kanban board with drag and drop for task management</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/kanban/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Gantt</b>
+        <span>Interactive Gantt chart for planning</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/gantt/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Calendar</b>
+        <span>Interactive calendar with month, week and day views</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/calendar/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Dashboard</b>
+        <span>Dashboard with KPIs and task statistics</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/dashboard/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Plan</b>
+        <span>Workload plan: capacity and workload per person, planned / done / remaining / available, availability</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/plan/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Timesheet</b>
+        <span>Weekly entry of time spent per task, approved by the manager</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/cra/" target="_blank" rel="noopener">open</a>
+      </div>
+      <div class="vue">
+        <b>TaskFlow Org chart</b>
+        <span>Directory and org chart of the entities, with access rights derived from the hierarchy</span>
+        <a href="https://nic01asFr.github.io/Widgets-Grist/taskflow/orgchart/" target="_blank" rel="noopener">open</a>
+      </div>
+      </div>
+    </section>
+  <section>
+      <h2>Changelog</h2>
+      <div class="journal">
+        <div><b>v1.5.0</b><p>The order set by hand in the Kanban and the Gantt (drag and drop in Manual sort) is now kept after reloading and shared between the two views. The Kanban’s “Board order” sort is renamed “Manual”, to match the Gantt. A meeting’s location shows again in demo mode.</p></div>
+      <div><b>v1.4.0</b><p>The eight views can now take on the document’s style guide (Theme_document table) or, failing that, the Grist instance’s: colours, light/dark mode and font, with nothing to configure. A “no theme” setting remains available per widget for anyone who prefers the original look. Geolocated meeting place and attachment of external objects to tasks (Kanban, Gantt, Calendar). Fixed a Gantt bug in the attached tasks panel.</p></div>
+      <div><b>v1.3.1</b><p>Outside a Grist document (live preview on this page, launcher opened on its own), the Dashboard, Kanban, Gantt and Calendar stayed on their skeleton: they show their sample data again, straight away. Inside a Grist document, nothing changes.</p></div>
+      <div><b>v1.3.0</b><p>The parent task follows its subtasks: when a subtask is moved outside its bounds, the parent adjusts in a single step, which Ctrl+Z undoes. Filters, sorting and named views shared between the Kanban, Gantt, Calendar and Dashboard; status in the Gantt and Calendar; full, scrolling Gantt timeline; done / cancelled / active statuses; a series of fixes from the audit (dates shifted by one day, disappearing tasks, deleting a parent).</p></div>
+      <div><b>v1.2.0</b><p>Timesheet and Org chart, access rights derived from the hierarchy, dated actuals in the Workload plan.</p></div>
+      <div><b>v1.1.2</b><p>Whiteboard harmonised: automatic dark theme, readable notes, silent initialisation.</p></div>
+      <div><b>v1.1.1</b><p>Editable checklist, navigation from a subtask to its parent task.</p></div>
+      <div><b>v1.1.0</b><p>Workload plan, the fifth view: editable allocation, dated capacity, dated actuals.</p></div>
+      </div>
+    </section>
+</main>
+<script>
+  function armer(cadre) {
+    var bouton = cadre.querySelector('.lancer');
+    if (!bouton) return;
+    var origine = cadre.innerHTML;
+    var grand = !!cadre.closest('figure.vivante');
+    bouton.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = cadre.dataset.widget;
+      var EN = document.documentElement.lang === 'en';
+      f.title = EN ? 'Preview' : 'Aperçu';
+      f.loading = 'lazy';
+      f.allow = 'fullscreen';
+      cadre.innerHTML = '';
+      cadre.appendChild(f);
+      cadre.classList.add('vivant');
+      if (!grand) return;
+      cadre.classList.add('plein');
+      var barre = document.createElement('div'); barre.className = 'barre';
+      var libelleDemo = cadre.dataset.titre || (EN ? 'Demo, fictitious data' : 'Démonstration, données fictives');
+      var titre = document.createElement('span'); titre.textContent = libelleDemo; barre.appendChild(titre);
+      f.title = libelleDemo; cadre.setAttribute('role', 'dialog'); cadre.setAttribute('aria-modal', 'true'); cadre.setAttribute('aria-label', libelleDemo);
+      var garde = function (e) { if (!cadre.contains(e.target)) x.focus(); };   // tant que la démonstration est ouverte, le focus ne sort pas du cadre
+      document.addEventListener('focusin', garde);
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'fermer'; x.textContent = EN ? 'Close' : 'Fermer';
+      barre.appendChild(x);
+      x.addEventListener('click', function () {
+        cadre.classList.remove('vivant', 'plein');
+        cadre.removeAttribute('role'); cadre.removeAttribute('aria-modal'); cadre.removeAttribute('aria-label');
+        document.removeEventListener('focusin', garde);
+        cadre.innerHTML = origine;
+        armer(cadre);
+        var relancer = cadre.querySelector('.lancer'); if (relancer) relancer.focus();   // le focus revient au bouton qui a ouvert la démonstration
+      });
+      cadre.insertBefore(barre, f);
+      x.focus();
+    });
+  }
+  document.querySelectorAll('.cadre').forEach(armer);
+  document.addEventListener('keydown', function (e) {
+    var x = e.key === 'Escape' && document.querySelector('.cadre.plein .fermer');
+    if (x) x.click();
+  });
+</script>
+<footer class="pied">
+  <p>In Grist: <em>Add New</em>, <em>Add Widget to Page</em>, widget <em>Custom</em>, then
+     <em>Enter Custom URL</em> with the address <code>https://nic01asFr.github.io/Widgets-Grist/taskflow/</code>; the widget
+     asks for <b>read and write</b> (<em>Full document access</em>).</p>
+</footer>
+<script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en" data-pack="maison">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas — Grist widget</title>
+<meta name="description" content="Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.">
+<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/">
+<link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/">
+<link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/">
+<link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Widgets Grist">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/">
+<meta property="og:title" content="Atlas — Grist widget">
+<meta property="og:description" content="Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/apercu.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Atlas — Grist widget">
+<meta name="twitter:description" content="Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Atlas","description":"Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.","url":"https://nic01asfr.github.io/Widgets-Grist/en/w/atlas/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas","dateModified":"2026-12-17"}</script>
+<link rel="preload" href="../../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../maison/maison.css">
+<link rel="stylesheet" href="../../../maison/hote.css">
+<style>
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--encre);
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
+main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
+  line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+p { margin: 0 0 1rem; color: var(--plume); }
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--plume); margin-bottom: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
+  border: 1px solid var(--filet); color: var(--plume); }
+.faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+.faits b { color: var(--encre); font-weight: 600; }
+.vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
+.pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
+  padding: .1rem .35rem; }
+
+:root { --marque-principale: #3E5DE7; }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+.v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
+.v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
+.v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
+.v-nom svg { color: var(--kit-texte-2); }
+.v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+.v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
+.v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
+@media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
+
+.retour { display: inline-block; font-size: .88rem; color: var(--plume);
+  text-decoration: none; margin-bottom: 2rem; }
+.retour:hover { color: var(--accent); }
+.chapeau { font-size: 1.15rem; line-height: 1.55; color: var(--encre);
+  max-width: 40rem; margin: 1rem 0 0; }
+.accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
+.boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
+  font-size: .95rem; font-weight: 600; text-decoration: none;
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
+.bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
+  font-weight: 500; }
+.bouton.creux:hover { border-color: var(--accent); }
+section { margin: 0 0 3rem; }
+.liste { display: flex; flex-direction: column; gap: .6rem; }
+.vue { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; padding: .9rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-moyen); }
+.vue b { font-weight: 600; min-width: 8.5rem; }
+.vue span { color: var(--plume); font-size: .9rem; flex: 1 1 12rem; }
+.vue a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--accent);
+  white-space: nowrap; }
+/* Une version precedente reste atteignable — son adresse vit dans des
+   documents — mais elle ne se presente plus comme le chemin a prendre. */
+.vue.passee { background: none; border-style: dashed; }
+.vue.passee b { color: var(--plume); }
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
+  color: var(--plume); }
+.points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.points li { padding-left: 1.1rem; position: relative; color: var(--plume);
+  line-height: 1.55; }
+.points li::before { content: ''; position: absolute; left: 0; top: .55em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.points li b { color: var(--encre); font-weight: 600; }
+.journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
+.journal div { margin-bottom: 1.1rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
+.journal p { margin: .2rem 0 0; font-size: .92rem; }
+.encart { background: var(--surface); border: 1px solid var(--filet);
+  border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
+.encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
+.apercu { margin-top: 0; }
+.cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
+  overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
+.cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
+/* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
+   hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
+.cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
+.lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
+  padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
+.lancer:hover { filter: brightness(1.08); }
+.mention { font-size: .875rem; margin-top: .7rem; }
+
+.chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  padding: 1.6rem 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+.chiffres b { display: block; font-family: var(--ff-titre); font-size: 2rem;
+  line-height: 1; color: var(--accent); font-weight: 500; }
+.chiffres span { font-size: .88rem; color: var(--plume); }
+.contexte { display: grid; gap: 1.4rem; margin-bottom: 2.8rem;
+  grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .contexte { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem; } }
+.contexte h3 { font-size: 1.12rem; margin-bottom: .4rem; }
+.contexte p { font-size: .94rem; margin: 0 0 .7rem; }
+.contexte .role { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+.contexte .exemple { font-size: .875rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
+.contexte .exemple b { color: var(--encre); font-weight: 600; margin-right: .3rem; }
+.contexte .utilise { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .9rem 0 0; }
+.contexte .utilise li { font-size: .875rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
+/* Ce que ce contexte apporte que les autres n'apportent pas : c'est la seule
+   raison de montrer une capture de plus. */
+.contexte .pourquoi { font-size: .88rem; padding-left: .85rem;
+  border-left: 2px solid var(--accent); margin-bottom: 0; }
+.contexte figure { margin: 0 0 1rem; }
+.contexte .large img { width: 100%; height: auto; display: block; border-radius: 12px;
+  border: 1px solid var(--filet); }
+.contexte figcaption { font-size: .875rem; color: var(--plume); margin-top: .6rem; }
+.telephones { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+/* Un cadre : sans lui, une capture verticale se lit comme une image mal recadree. */
+/* Un téléphone n'est pas plus large qu'un téléphone : seul dans sa colonne, il ne s'étire pas. */
+.telephone { max-width: 17rem; }
+.telephone .ecran { border: 8px solid var(--encre); border-radius: 26px; overflow: hidden;
+  background: var(--encre); box-shadow: var(--kit-ombre); }
+/* Le cadre suit l image, au lieu de lui imposer un rapport : une capture prise
+   sur un autre appareil se trouvait rognee, et c est le haut de l ecran — la
+   barre du produit — qui disparaissait. */
+.telephone .ecran img { width: 100%; height: auto; display: block; }
+.telephone figcaption { text-align: center; }
+.sequence ol { list-style: none; counter-reset: pas; padding: 0; margin: 0;
+  display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.sequence li { counter-increment: pas; padding-top: 2.6rem; position: relative; }
+.sequence li::before { content: counter(pas); position: absolute; top: 0; left: 0;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: .875rem; font-weight: 600; color: var(--sur-accent); background: var(--accent); }
+.sequence li b { display: block; margin-bottom: .3rem; }
+.sequence li p { font-size: .93rem; margin: 0; }
+.facons .groupes { display: grid; gap: 2rem 2.6rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .facons .groupes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.facons h3 { font-size: 1.12rem; margin-bottom: .4rem; }
+.groupe-points { font-size: 1rem; margin: 1.4rem 0 .6rem; color: var(--plume); font-weight: 600; }
+.facons .intro { font-size: .92rem; color: var(--plume); margin: 0 0 .9rem; }
+.facons ul { list-style: none; padding: 0; margin: 0; }
+.facons li { padding: .8rem 0; border-top: 1px solid var(--filet); }
+.facons li p { font-size: .9rem; margin: .25rem 0 0; }
+.facons .porte { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
+/* Ou la porte tourne : c'est ce qui decide laquelle choisir. */
+.facons .ou { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; }
+.contexte code, .sequence code, .facons code, .journal code, .mention code { font-size: .88em; padding: .05em .3em;
+  border-radius: 4px; background: var(--filet); overflow-wrap: anywhere; }
+/* La revelation accompagne le defilement ; elle ne le commande pas. */
+.reveler { opacity: 0; transform: translateY(14px);
+  transition: opacity .5s ease, transform .5s ease; }
+.reveler.vu { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveler { opacity: 1; transform: none; transition: none; }
+}
+
+.statut { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .88rem; color: var(--plume); margin: -1.6rem 0 2.4rem; }
+.statut b { color: var(--encre); font-weight: 600; }
+.ancres { position: sticky; top: 0; z-index: 20; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1.5rem 2rem; padding: .35rem 1.5rem;
+  background: color-mix(in srgb, var(--papier) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--filet); }
+.ancres::-webkit-scrollbar { display: none; }
+.ancres a { white-space: nowrap; text-decoration: none; font-size: .9rem; color: var(--plume); padding: .45rem .8rem; border-radius: 999px; min-height: 2.5rem; display: inline-flex; align-items: center; }
+.ancres a:hover { background: var(--filet); color: var(--encre); }
+.partie { margin: 0; padding: 3.2rem 0 .5rem; scroll-margin-top: 4rem; }
+.entete { max-width: 44rem; margin-bottom: 1.8rem; } .entete h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); margin-bottom: .6rem; } .entete p { font-size: 1.02rem; margin: 0; }
+.avant-apres, .preuves { margin: 0 0 2.6rem; padding: 0; }
+.comparaison { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--filet); font-size: .93rem; }
+.comparaison caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
+.comparaison th, .comparaison td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--filet); vertical-align: top; font-weight: 400; }
+.comparaison thead th { background: var(--papier); font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; }
+.comparaison tbody th { color: var(--plume); } .comparaison td:last-child { color: var(--encre); font-weight: 500; }
+.preuves ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.preuves li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1rem 1.1rem; }
+.preuves b { display: block; font-family: var(--ff-titre); font-weight: 500; font-size: 1.9rem; line-height: 1.1; color: var(--encre); }
+.preuves span { display: block; font-size: .88rem; color: var(--plume); margin-top: .3rem; } .preuves em { display: block; font-size: .875rem; color: var(--plume); margin-top: .5rem; font-style: normal; }
+.chap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.4rem; align-items: start; padding: 2.2rem 0; border-top: 1px solid var(--filet); }
+.chap.haut { display: block; } .chap.inverse .dit { order: 2; } .chap > .detail, .chap > .pleine { grid-column: 1 / -1; }
+.chap > .pleine:empty { display: none; }
+.chap .dit { max-width: 46rem; } .chap .dit h3 { font-size: 1.45rem; margin-bottom: .7rem; }
+.chap .num { display: block; font-size: .875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
+.chap .dit p { font-size: .97rem; }
+.chap .pourquoi { font-size: .93rem; padding-left: .9rem; border-left: 3px solid var(--accent); color: var(--encre); }
+.chap .liens { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+.chap .lien { color: var(--accent); }
+.chap figure { margin: 0; } .chap figure img { width: 100%; height: auto; display: block; border: 1px solid var(--filet); border-radius: 12px; } .chap figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
+.chap .montre figure.vivante .cadre { aspect-ratio: 1200 / 760; }
+.demo-parcours { margin: 0 0 1rem; } .demo-parcours figure { margin: 0; } .demo-parcours figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
+.demo-parcours .cadre { aspect-ratio: 16 / 9; }
+.detail { background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; margin: 1rem 0 .6rem; }
+.detail > summary { cursor: pointer; padding: .9rem 1.1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
+.detail > summary::-webkit-details-marker { display: none; } .detail > summary::after { content: "+"; color: var(--accent); font-size: 1.3rem; line-height: 1; } .detail[open] > summary::after { content: "−"; }
+.detail > div { padding: 0 1.1rem 1rem; } .detail h4 { margin: .8rem 0 .2rem; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--plume); font-weight: 600; } .detail h4:first-child { margin-top: 0; }
+.detail p, .detail li { font-size: .93rem; } .detail .comparaison { margin-top: .4rem; }
+.liste-simple { margin: 0 0 .6rem; padding-left: 1.2rem; color: var(--plume); } .liste-simple li { margin-bottom: .35rem; }
+.flux { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+.flux > li { background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; padding: 1.1rem 1.2rem; } .flux h3 { font-size: 1.1rem; margin-bottom: .4rem; } .flux p { font-size: .92rem; margin: 0 0 .6rem; }
+.flux .d { display: block; font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--plume); margin: .7rem 0 .2rem; font-weight: 600; } .flux ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--plume); }
+.titre-flux { font-size: 1.3rem; margin: 0 0 .4rem; }
+main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
+.bloc-code pre { scrollbar-color: var(--kit-bord-champ) var(--kit-surface-2); }
+.annexe-bloc { margin: 0 0 2.4rem; max-width: 46rem; } .annexe-bloc h2 { font-size: 1.4rem; } .annexe-bloc .bloc-code, .annexe-bloc .comparaison { max-width: 100%; margin: .6rem 0 1rem; } .annexe-bloc .liens { display: flex; flex-wrap: wrap; gap: .6rem; } .annexe-bloc .lien { color: var(--accent); }
+.bloc-code { background: var(--kit-surface-2); color: var(--kit-texte); border-radius: 14px; overflow: hidden; }
+.entete-code { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem .55rem 1.2rem; border-bottom: 1px solid var(--kit-bord); font-size: .875rem; color: var(--kit-texte-2); }
+.copier { min-height: 2.6rem; padding: .35rem .9rem; border-radius: 8px; border: 1px solid var(--kit-bord-champ); background: transparent; color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; } .copier:hover { background: var(--kit-surface); }
+.bloc-code pre { margin: 0; padding: 1.1rem 1.2rem; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; tab-size: 2; }
+.bloc-code code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+.carrousel { margin-top: 1.6rem; position: relative; }
+.pistes { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding: .2rem 0 .6rem; }
+.pistes::-webkit-scrollbar { display: none; }
+.pistes::after { content: ""; flex: 0 0 calc(12% - 1rem); }
+.diapo { flex: 0 0 88%; scroll-snap-align: start; display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.6rem; padding: 1.2rem; align-items: start; background: var(--surface); border: 1px solid var(--filet); border-radius: 14px; }
+.diapo img { opacity: .45; transition: opacity .25s; }
+.diapo.actif img, .carrousel:not(.pret) .diapo img { opacity: 1; }
+.diapo.tel { grid-template-columns: 14rem 1fr; }
+.diapo figure { margin: 0; } .diapo img { border: 1px solid var(--filet); border-radius: 10px; width: 100%; height: auto; display: block; } .diapo.tel img { width: auto; max-height: 30rem; margin: 0 auto; }
+.diapo figcaption { font-size: .875rem; color: var(--plume); margin-top: .5rem; }
+.diapo h4 { font-family: var(--ff-titre); font-weight: 500; font-size: 1.3rem; line-height: 1.2; margin: 0 0 .7rem; text-wrap: balance; } .diapo p { font-size: .95rem; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: .8rem 0 0; padding: 0; } .etiquettes li { font-size: .875rem; border: 1px solid var(--filet); border-radius: 999px; padding: .1rem .55rem; color: var(--plume); }
+.prec, .suiv { position: absolute; top: 38%; z-index: 3; width: 3.2rem; height: 3.2rem; border-radius: 50%; border: 1px solid var(--filet); background: var(--surface); color: var(--encre); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--kit-ombre); }
+.prec { left: -1.2rem; } .suiv { right: -1.2rem; } .prec:hover:not(:disabled), .suiv:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .prec:disabled, .suiv:disabled { opacity: 0; pointer-events: none; }
+.carrousel:not(.pret) .prec, .carrousel:not(.pret) .suiv { display: none; }
+.commandes { display: flex; align-items: center; gap: .8rem; margin-top: .4rem; }
+.compteur { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--plume); min-width: 3.4rem; }
+.sommaire { display: flex; flex-wrap: nowrap; gap: .35rem; margin: 0; padding: .2rem 0; list-style: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; position: relative; }
+.sommaire button { white-space: nowrap; font: inherit; font-size: .875rem; min-height: 2.2rem; padding: .2rem .7rem; border-radius: 999px; border: 1px solid var(--filet); background: none; color: var(--plume); cursor: pointer; }
+.sommaire button:hover { border-color: var(--encre); color: var(--encre); } .sommaire button[aria-current="true"] { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+@media (prefers-reduced-motion: reduce) { .diapo img { transition: none; } }
+@media (max-width: 52rem) {
+  .chap { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .chap.inverse .dit { order: 0; }
+  .diapo, .diapo.tel { grid-template-columns: 1fr; gap: 1rem; flex-basis: 90%; } .pistes::after { flex-basis: calc(10% - 1rem); } .diapo.tel img { max-height: 24rem; }
+  .prec { left: .3rem; } .suiv { right: .3rem; } .prec, .suiv { width: 2.9rem; height: 2.9rem; }
+}
+</style>
+</head>
+<body>
+<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/en/" title="All projects"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><a class="v-nom" href="../../" title="Grist">Widgets-Grist <svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg></a>
+<nav class="v-menu" aria-label="Navigation"><a href="../../#s-apercu-1">All widgets</a><a href="../../#s-demarrer-6">Get started</a><a class="v-langue" href="https://nic01asfr.github.io/Widgets-Grist/w/atlas/" hreflang="fr">Français</a></nav></div></header>
+<main>
+  <p class="eyebrow">Web component · Grist widget · Android app</p>
+  <h1>Atlas</h1>
+  <p class="chapeau">Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.</p>
+  
+  <div class="tags"><span class="tag">Mapping</span><span class="tag">Editing</span><span class="tag">3D</span><span class="tag">Field</span><span class="tag">Story</span><span class="tag">Route</span><span class="tag">Lighting</span><span class="tag">Surveys</span></div>
+  <div class="faits">
+    <span><b>1</b> widget</span>
+    <span>Access <b>read and write</b></span>
+    <span><span class="vif"></span>Updated 4 days ago</span>
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="#cas">See a case from end to end</a>
+    <a class="bouton creux" href="#composant">Put a map in a site</a>
+    <a class="bouton creux" href="https://nic01asFr.github.io/Widgets-Grist/atlas/" target="_blank" rel="noopener">Open the widget</a>
+    <a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/Atlas" target="_blank" rel="noopener">The code</a>
+    <a class="bouton creux" href="https://forum.grist.libre.sh/t/atlas-un-widget-carte-pour-grist-lignes-polygones-3d-edition-et-partage-en-lecture/4205" target="_blank" rel="noopener"
+       title="The Atlas thread on the French-speaking Grist forum: questions, feedback and release announcements">Discuss it</a>
+  </div>
+  <p class="statut"><span><b>In service</b> in Grist</span><span><b>Android app</b> in testing</span><span><b>Web component</b> in active development</span><span><b>Open-source code</b> (MIT)</span></p>
+  <nav class="ancres" aria-label="On this page"><a href="#cas">A complete case</a><a href="#composant">In a site</a><a href="#savoir">Good to know</a><a href="#nouveautes">What’s new</a></nav>
+  <section class="avant-apres" aria-label="A standard web map, or Atlas?">
+    <h2>A standard web map, or Atlas?</h2>
+    <table class="comparaison">
+      <thead><tr><th scope="col">A standard web map</th><th scope="col">With Atlas</th></tr></thead>
+      <tbody><tr><th scope="row">An export to redo after every change</th><td>Nothing to export: the map follows the table</td></tr><tr><th scope="row">Access rights to manage separately</th><td>Grist’s access rules apply</td></tr><tr><th scope="row">Data copied to a third party</th><td>The data stays on its instance</td></tr><tr><th scope="row">A frozen map</th><td>Colours, filters, story, terrain: as wished</td></tr></tbody>
+    </table>
+  </section>
+  <section class="preuves" aria-label="In figures"><ul>
+    <li><b>0</b><span>external service contacted at startup</span><em>with the <code>base=&quot;aucune&quot;</code> option; without it, the basemap comes from OpenFreeMap</em></li>
+    <li><b>1</b><span>tag to add to the page</span><em><code>&lt;atlas-bi&gt;</code>, the code is further down</em></li>
+    <li><b>1.4 MB</b><span>for the map alone, uncompressed</span><em>measured on 16/10/2026, changelog of version 1.21.0</em></li>
+    <li><b>MIT</b><span>open-source code, self-hostable</span><em>the repository’s LICENSE file</em></li>
+  </ul></section>
+  <section class="partie" id="cas" aria-labelledby="t-cas">
+    <header class="entete"><h2 id="t-cas">A case from end to end: the Palais Longchamp</h2><p>A single Grist document, from the park in 3D to the survey on a phone. Open data (IGN, City of Marseille, Licence Ouverte 2.0); the counts are fictitious, and stated as such. Each step is one use of Atlas.</p></header>
+    <div class="demo-parcours"><figure class="vivante">
+    <div class="cadre" data-widget="https://nic01asfr.github.io/Widgets-Grist/atlas/?scene=https%3A%2F%2Fnic01asfr.github.io%2FWidgets-Grist%2Fatlas%2Fdemos%2Fpalais-longchamp%2Fscene.json" data-titre="The Palais Longchamp: published scene, fictitious counts">
+      <img src="../../../w/atlas/cas-nuit.jpg" alt="The Palais Longchamp at night, lit by its light fixtures" loading="lazy">
+      <button type="button" class="lancer">Explore the case live</button>
+    </div>
+      <figcaption>The scene is published on its own: it opens here without a Grist document. Touch an object, change the time, start the story.</figcaption>
+    </figure></div>
+
+    <article class="chap haut">
+      <div class="dit">
+        <span class="num">1 · Bring the data to life</span><h3>Make the data speak</h3>
+        <p>Colours, sizes and labels come from the columns; the legend builds itself. Terrain, buildings, daylight, 3D objects, volumes, simulated traffic, story: each setting is saved with the document, and whoever opens the scene finds the same map.</p>
+        <p class="pourquoi">A table of rows becomes something understood at a glance.</p>
+        
+      </div>
+      <section class="carrousel" aria-roledescription="carousel" aria-label="Make the data speak" id="c-cas-1">
+      <div class="pistes" tabindex="0" aria-label="Make the data speak : left and right arrows to browse">
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="1 of 12">
+        <figure><img src="../../../w/atlas/cas-image-cale.jpg" alt="The 1925 plan of the Palais Longchamp laid over today’s map: its alleys, boulevards and pool overlap the city plan" width="1100" height="720"><figcaption>The plan of the Palais Longchamp (1925, public domain, Wikimedia Commons), georeferenced on the map: an offset of about one metre.</figcaption></figure>
+        <div class="texte"><h4>A 1925 plan georeferenced on the map</h4><p>An image becomes a layer. It is placed by hand, then landmarks are set: a recognisable point on the image, the same one on the map. Atlas computes the scale and rotation and gives each landmark’s offset in metres. The image is kept in the Grist document, with its landmarks and settings.</p><ul class="etiquettes"><li>Plan or old map</li><li>Landmarks and offset in metres</li><li>Kept in the document</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="2 of 12">
+        <figure><img src="../../../w/atlas/cas-image-papier-transparent.jpg" alt="The same plan without its paper: only the black lines stand out on the map, whose streets show through" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The same plan, with the “papier transparent” (transparent paper) option: only the drawing remains on the map.</figcaption></figure>
+        <div class="texte"><h4>The paper becomes transparent</h4><p>A scan has a paper background that hides the map. Transparent paper keeps only the ink: the old plan and today’s city read at a single glance. Opacity, brightness, contrast, saturation and hue are set as for any raster.</p><ul class="etiquettes"><li>Transparent paper</li><li>Image settings</li><li>Old / current overlay</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="3 of 12">
+        <figure><img src="../../../w/atlas/cas-symbolisation.jpg" alt="Setting a layer’s symbology: mode, source field, colours" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The Colour tab: the “Classe” field refers to a table, whose colours Atlas offers to reuse.</figcaption></figure>
+        <div class="texte"><h4>Colour, size, label</h4><p>By category, or in classes with chosen thresholds; size and label follow a field. When the field refers to another table, Atlas reuses its colours and its order of severity instead of inventing a palette.</p><ul class="etiquettes"><li>Colour by category</li><li>Threshold classes</li><li>Reference table</li><li>Labels</li><li>Legend</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="4 of 12">
+        <figure><img src="../../../w/atlas/cas-jour.jpg" alt="The Palais Longchamp park by day, in 3D, with terrain, trees and buildings" width="1100" height="720" loading="lazy" decoding="async"><figcaption>By day, on the 3D basemap: terrain, buildings and trees.</figcaption></figure>
+        <div class="texte"><h4>Terrain, buildings and daylight</h4><p>Terrain comes from IGN’s LiDAR HD digital terrain model, buildings are extruded and cast shadows. The sun is set by date and time.</p><ul class="etiquettes"><li>IGN terrain</li><li>Buildings in volume</li><li>Cast shadows</li><li>Sun and date</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="5 of 12">
+        <figure><img src="../../../w/atlas/cas-nuit.jpg" alt="The Palais Longchamp at nightfall, on the aerial photograph, with its light fixtures" width="1100" height="720" loading="lazy" decoding="async"><figcaption>At nightfall, on the orthophotograph.</figcaption></figure>
+        <div class="texte"><h4>And at night, on the aerial photo</h4><p>Four basemaps to choose from: plan, light basemap, IGN orthophotography or 3D basemap. Each step of a story keeps its basemap, its time and its date.</p><ul class="etiquettes"><li>Basemaps</li><li>Globe or flat</li><li>Viewpoints</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="6 of 12">
+        <figure><img src="../../../w/atlas/cas-pieges-3d.jpg" alt="3D models of traps placed in the park, of varying size, and light fixtures switched on with their halos" width="1100" height="720" loading="lazy" decoding="async"><figcaption>One 3D model per trap, whose size follows a value; the lit fixtures leave their halos.</figcaption></figure>
+        <div class="texte"><h4>3D objects set like a layer</h4><p>A point can become a model from the library, a realistic model from the catalogue (light fixtures, street furniture) or a supplied glTF file. The model can depend on a field; a light fixture switches on according to its status and the sun’s time.</p><ul class="etiquettes"><li>3D library</li><li>Object catalogue</li><li>Lighting</li><li>glTF file</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="7 of 12">
+        <figure><img src="../../../w/atlas/cas-releves.jpg" alt="3D columns set on the map, three per trap, with a height proportional to the counts" width="1100" height="720" loading="lazy" decoding="async"><figcaption>Three columns per trap: June, July, September. Fictitious counts.</figcaption></figure>
+        <div class="texte"><h4>Volumes from a figure</h4><p>A surface rises according to one numeric field and is coloured according to another. Totals, averages and grid cells are computed in Grist, with formulas: Atlas shows the volume.</p><ul class="etiquettes"><li>Extrusion by a field</li><li>Graduated palette</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="8 of 12">
+        <figure><img src="../../../w/atlas/cas-grille.jpg" alt="A grid of 50-metre cells, whose height and colour follow two measures" width="1100" height="720" loading="lazy" decoding="async"><figcaption>50 m cells: height by installed luminous flux, colour by average temperature.</figcaption></figure>
+        <div class="texte"><h4>An analysis grid in relief</h4><p>The same idea for a grid: the height states one measure, the colour another. Volumes are opaque, so that two layers do not pass through each other.</p><ul class="etiquettes"><li>Flat or volume mode</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="9 of 12">
+        <figure><img src="../../../w/atlas/cas-trafic.jpg" alt="3D cars and buses driving on the IGN streets around the Palais Longchamp" width="1100" height="687" loading="lazy" decoding="async"><figcaption>Vehicles (white: cars, orange: heavy goods vehicles) on streets imported from IGN; the park alleys, on the right, stay empty. Simulated traffic.</figcaption></figure>
+        <div class="texte"><h4>Traffic on the roads</h4><p>On imported roads, “Animer le trafic” (animate traffic) sets cars and heavy goods vehicles moving; they respect one-way streets and give way at roundabouts. Alleys and paths stay empty. Density and destinations are assumptions: Atlas says it is simulated.</p><ul class="etiquettes"><li>Simulated traffic</li><li>One-way streets</li><li>IGN or OSM roads</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="10 of 12">
+        <figure><img src="../../../w/atlas/cas-recit.jpg" alt="The story panel, step by step, with the Play button" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The Story panel: each step keeps its title, its text and the chips it offers.</figcaption></figure>
+        <div class="texte"><h4>A story, step by step</h4><p>Each step keeps the framing, the visible layers, the filters, the time and the basemap; in playback, the camera moves from one to the next. A route can be set on a line, or traced on a network of roads and paths.</p><ul class="etiquettes"><li>Captured steps</li><li>Route</li><li>Route on a network</li><li>Playback</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="11 of 12">
+        <figure><img src="../../../w/atlas/cas-zone-sombre.jpg" alt="A step of the story in plan view and at night, without the model, showing the areas the light does not reach" width="1100" height="720" loading="lazy" decoding="async"><figcaption>A step in plan view, at night, without the model: what the light does not reach.</figcaption></figure>
+        <div class="texte"><h4>A step for reading the dark areas</h4><p>The example’s story has twelve steps, five of them contexts. This one shows, in plan view and at night, the places the lighting does not cover.</p></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="12 of 12">
+        <figure><img src="../../../w/atlas/cas-controles.jpg" alt="The “Teinte de la lumière” (light colour) chip open, with five values and their counts" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The “Teinte de la lumière” (light colour) chip open: five values, with their counts.</figcaption></figure>
+        <div class="texte"><h4>Controls the reader can handle</h4><p>Each column takes the control its type calls for: checkboxes, slider, date range, search. The author chooses which ones to publish, in their own words; they appear as chips on the map.</p><ul class="etiquettes"><li>Filters per column</li><li>Chips</li></ul></div>
+      </div>
+      </div>
+      <button type="button" class="prec" aria-label="Previous slide" disabled>←</button>
+      <button type="button" class="suiv" aria-label="Next slide">→</button>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / 12</span><ul class="sommaire" aria-label="Go to a slide"><li><button type="button" data-n="0" aria-current="true">A 1925 plan georeferenced on the map</button></li><li><button type="button" data-n="1">The paper becomes transparent</button></li><li><button type="button" data-n="2">Colour, size, label</button></li><li><button type="button" data-n="3">Terrain, buildings and daylight</button></li><li><button type="button" data-n="4">And at night, on the aerial photo</button></li><li><button type="button" data-n="5">3D objects set like a layer</button></li><li><button type="button" data-n="6">Volumes from a figure</button></li><li><button type="button" data-n="7">An analysis grid in relief</button></li><li><button type="button" data-n="8">Traffic on the roads</button></li><li><button type="button" data-n="9">A story, step by step</button></li><li><button type="button" data-n="10">A step for reading the dark areas</button></li><li><button type="button" data-n="11">Controls the reader can handle</button></li></ul></div>
+    </section>
+      
+      
+    </article>
+    <article class="chap haut">
+      <div class="dit">
+        <span class="num">2 · Use it with Grist</span><h3>The Grist table, shown and editable on the map</h3>
+        <p>A table of the document that contains places shows on the map in one click, with no export. A click on an object opens its record, with the fields of its row. Correcting it, or redrawing the object on the map, updates the table row. A row changed in Grist, and the map follows.</p>
+        <p>Whoever may read sees the map, whoever may write can edit it: these are Grist’s rules, Atlas adds none.</p>
+        <p class="pourquoi">No copy to keep up to date: the map and the table are the same data.</p>
+        
+      </div>
+      <section class="carrousel" aria-roledescription="carousel" aria-label="The Grist table, shown and editable on the map" id="c-cas-2">
+      <div class="pistes" tabindex="0" aria-label="The Grist table, shown and editable on the map : left and right arrows to browse">
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="1 of 7">
+        <figure><img src="../../../w/atlas/cas-couches.jpg" alt="The layers panel: five layers, each linked to a table of the document" width="1100" height="720"><figcaption>The layers panel: five layers, each linked to a table of the document.</figcaption></figure>
+        <div class="texte"><h4>Tables become layers</h4><p>Any table that carries a geometry (coordinates, WKT) is recognised and offered as a layer. A file can also be added (GeoJSON, GPX, KML, CSV), OpenStreetMap imported or an empty layer created. A layer is not a copy: editing the table edits the map, and the other way round.</p><ul class="etiquettes"><li>Geographic tables</li><li>GeoJSON, GPX, KML, CSV</li><li>OpenStreetMap</li><li>QGIS</li><li>Search ⌘K</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="2 of 7">
+        <figure><img src="../../../w/atlas/cas-ign.jpg" alt="The BD TOPO roads around the Palais Longchamp, coloured by type of way" width="1100" height="687" loading="lazy" decoding="async"><figcaption>The BD TOPO roads around the Palais Longchamp, by type of way: streets in blue, restricted-access park alleys in purple, paths in green, stairs in grey.</figcaption></figure>
+        <div class="texte"><h4>IGN roads, buildings and water</h4><p>The IGN button imports BD TOPO and Admin Express for the area being viewed. Atlas first counts the objects, refuses an area that is too large, imports page by page and allows cancelling and resuming. The layer arrives with a readable style, its origin, its licence and the source credit.</p><ul class="etiquettes"><li>IGN import</li><li>Estimate before import</li><li>Origin and licence</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="3 of 7">
+        <figure><img src="../../../w/atlas/cas-fiche.jpg" alt="A trap’s record next to the map: the fields of the table row" width="1100" height="720" loading="lazy" decoding="async"><figcaption>An object’s record, on the right; the selection stays visible on the map.</figcaption></figure>
+        <div class="texte"><h4>The clicked object is the row</h4><p>Clicking an object opens its record: the table row, with its typed fields, its choice lists and its references. What is written there goes into the document. Several objects can be selected together and browsed with the previous and next arrows.</p><ul class="etiquettes"><li>Object record</li><li>Typed fields</li><li>Review with previous and next arrows</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="4 of 7">
+        <figure><img src="../../../w/atlas/cas-dessin-trace.jpg" alt="A surface being drawn on the map, with its area and perimeter live" width="1100" height="720" loading="lazy" decoding="async"><figcaption>A surface being drawn: area and perimeter follow the vertices placed.</figcaption></figure>
+        <div class="texte"><h4>Draw a shape</h4><p>Atlas creates an empty layer (a name, a type, the Grist table that will hold it), then it is drawn on: each vertex snaps to neighbouring objects, and the header gives the length or area live. No detour through QGIS.</p><ul class="etiquettes"><li>New layer</li><li>Snapping</li><li>Undo / redo</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="5 of 7">
+        <figure><img src="../../../w/atlas/cas-dessin-fiche.jpg" alt="The record of a drawn shape, ready to be sent to the table" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The shape is ready; the record is filled in, and “Envoyer” (send) writes a row.</figcaption></figure>
+        <div class="texte"><h4>Fill in the record, then send</h4><p>A submission writes a single row, geometry and fields together. An existing shape can be reworked vertex by vertex, and every gesture can be undone.</p><ul class="etiquettes"><li>Edit the shape</li><li>Creation in series</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="6 of 7">
+        <figure><img src="../../../w/atlas/cas-bulle.jpg" alt="The bubble of trap P14, with its title, its status and a few fields" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The bubble of trap P14. Fictitious counts.</figcaption></figure>
+        <div class="texte"><h4>A bubble on the touched object</h4><p>When browsing, touching an object opens a bubble the team composes: title, photos, colour-coded status, a few fields, last visit, useful actions. Atlas suggests a first version from the table’s schema.</p><ul class="etiquettes"><li>Object bubble</li><li>Field labels</li></ul></div>
+      </div>
+      <div class="diapo" role="group" aria-roledescription="slide" aria-label="7 of 7">
+        <figure><img src="../../../w/atlas/cas-postures.jpg" alt="Choosing the mode: Préparer, Exploiter or Lecture (prepare, use, read)" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The modes menu.</figcaption></figure>
+        <div class="texte"><h4>Prepare, use, read</h4><p>In Préparer (prepare), the author sets layers, forms, controls and story. In Exploiter (use), the field officer surveys. In Lecture (read), the map is browsed without writing anything. Grist’s permissions decide: a mode the document does not allow is not offered.</p><ul class="etiquettes"><li>Modes</li><li>Grist permissions</li></ul></div>
+      </div>
+      </div>
+      <button type="button" class="prec" aria-label="Previous slide" disabled>←</button>
+      <button type="button" class="suiv" aria-label="Next slide">→</button>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / 7</span><ul class="sommaire" aria-label="Go to a slide"><li><button type="button" data-n="0" aria-current="true">Tables become layers</button></li><li><button type="button" data-n="1">IGN roads, buildings and water</button></li><li><button type="button" data-n="2">The clicked object is the row</button></li><li><button type="button" data-n="3">Draw a shape</button></li><li><button type="button" data-n="4">Fill in the record, then send</button></li><li><button type="button" data-n="5">A bubble on the touched object</button></li><li><button type="button" data-n="6">Prepare, use, read</button></li></ul></div>
+    </section>
+      
+      
+    </article>
+    <article class="chap">
+      <div class="dit">
+        <span class="num">3 · Publish it, share it</span><h3>A link, a page, a scene</h3>
+        <p>In Grist, the document is shared: the map follows, with the document’s permissions. For a page, embedding takes two forms: <code>?embed=true</code>, a minimal read-only page, or <code>?style=singlePage</code>, where the signed-in person’s permissions apply. A scene can also be published on its own and opened by its address (<code>?scene=</code>), without a Grist document.</p>
+        <p>What the map shows can be taken back out: GeoJSON, CSV, KML, GPX, an image of the map, or an Atlas project that reopens layers and settings.</p>
+        <p class="pourquoi">Removing access to the document or to the published scene is enough: nothing was copied anywhere else.</p>
+        
+      </div>
+      <div class="montre"><figure><img src="../../../w/atlas/cas-export.jpg" alt="The export menu: GeoJSON, CSV, KML, GPX, image, Atlas project" width="1100" height="720" loading="lazy" decoding="async"><figcaption>The export menu: everything can be taken back out, with no lock-in.</figcaption></figure></div>
+      
+      
+    </article>
+    <article class="chap haut">
+      <div class="dit">
+        <span class="num">4 · In the field</span><h3>Survey on site, even without a network</h3>
+        <p>The field officer touches an object or picks “Le plus proche de moi” (nearest to me), fills in the form, and the row arrives in the table. A round lists the objects to visit, in order, with its route. The Android app prepares the scene the day before and sends the entries back when the network returns.</p>
+        <p class="pourquoi">No separate collection tool, and no export to reimport.</p>
+        <p class="liens"><a class="lien" href="https://github.com/nic01asFr/Widgets-Grist/releases/latest/download/atlas.apk" target="_blank" rel="noopener">Download the Android app (test version)</a></p>
+      </div>
+      <section class="carrousel" aria-roledescription="carousel" aria-label="Survey on site, even without a network" id="c-cas-4">
+      <div class="pistes" tabindex="0" aria-label="Survey on site, even without a network : left and right arrows to browse">
+      <div class="diapo tel" role="group" aria-roledescription="slide" aria-label="1 of 6">
+        <figure><img src="../../../w/atlas/cas-releve-mobile.jpg" alt="The night survey form on a phone, open on trap P14" width="780" height="1688"><figcaption>The survey form, open on trap P14.</figcaption></figure>
+        <div class="texte"><h4>The survey form</h4><p>The field officer picks an object from a list, picks “Le plus proche de moi” (nearest to me) or touches it: the form offered by the team opens on it, with required fields marked and default values (today’s date, the signed-in person). A submission writes the row to the table. This works in a phone’s browser as well as in the app.</p><ul class="etiquettes"><li>Grist forms</li><li>“Le plus proche de moi” (nearest to me)</li><li>Default values</li></ul></div>
+      </div>
+      <div class="diapo tel" role="group" aria-roledescription="slide" aria-label="2 of 6">
+        <figure><img src="../../../w/atlas/cas-tournee.jpg" alt="The “Luminaires à remplacer” (light fixtures to replace) context on a phone: the round’s line and the chip that starts it" width="780" height="1688" loading="lazy" decoding="async"><figcaption>On a phone, the “Luminaires à remplacer” (light fixtures to replace) context: the line of the 1.8 km round, and the chip that starts it.</figcaption></figure>
+        <div class="texte"><h4>A round on the phone</h4><p>A context sets up the map for a specific job: layers, filters, time, surveys offered. It can carry a round, traced on a network whose traffic directions it respects.</p><ul class="etiquettes"><li>Contexts</li><li>Round</li><li>Traffic direction</li></ul></div>
+      </div>
+      <div class="diapo tel" role="group" aria-roledescription="slide" aria-label="3 of 6">
+        <figure><img src="../../../w/atlas/cas-tournee-bulle.jpg" alt="A light fixture’s record during a round on a phone, with arrows to the next structure" width="780" height="1688" loading="lazy" decoding="async"><figcaption>After “Démarrer la tournée” (start the round): the first of 24 structures, with its ‹ 1 / 24 › arrows to the next one.</figcaption></figure>
+        <div class="texte"><h4>One structure after another</h4><p>The Round chip starts with the nearest object, counts progress and moves on to the next; each object’s bubble offers its arrows to the neighbouring one.</p><ul class="etiquettes"><li>Choose an object</li><li>Route</li></ul></div>
+      </div>
+      <div class="diapo tel" role="group" aria-roledescription="slide" aria-label="4 of 6">
+        <figure><img src="../../../w/atlas/cas-app-menu.jpg" alt="The Android app’s menu: mode, synchronisation, offline availability, recent scenes" width="780" height="1688" loading="lazy" decoding="async"><figcaption>The menu: mode, synchronisation, offline availability (scene ready, 485 KB, 11 tables), recent scenes, new scene.</figcaption></figure>
+        <div class="texte"><h4>The Android app: the menu</h4><p>To work without a network, the scene is prepared: tables, forms and photos are kept on the device. Surveys entered offline wait in a queue and are sent when the network returns. The app is a test version.</p><ul class="etiquettes"><li>Offline</li><li>Outbox</li><li>Scene on the device</li></ul></div>
+      </div>
+      <div class="diapo tel" role="group" aria-roledescription="slide" aria-label="5 of 6">
+        <figure><img src="../../../w/atlas/cas-app-contexte.jpg" alt="Choosing a context on the phone" width="780" height="1688" loading="lazy" decoding="async"><figcaption>Choosing a context, on the phone.</figcaption></figure>
+        <div class="texte"><h4>Choose a context</h4><p>The author prepares a context by capturing a step of the story: what the author sees in the dock is what the field officer finds.</p><ul class="etiquettes"><li>Chips per step</li></ul></div>
+      </div>
+      <div class="diapo tel" role="group" aria-roledescription="slide" aria-label="6 of 6">
+        <figure><img src="../../../w/atlas/cas-liste-scenes.jpg" alt="The app’s project list, with each scene’s thumbnail" width="780" height="1688" loading="lazy" decoding="async"><figcaption>The project list, with the scene’s thumbnail.</figcaption></figure>
+        <div class="texte"><h4>The scene list</h4><p>The app opens scenes from an account (instance and key set once), with their role, their date and a thumbnail chosen by the author.</p><ul class="etiquettes"><li>Scene list</li><li>Thumbnail</li></ul></div>
+      </div>
+      </div>
+      <button type="button" class="prec" aria-label="Previous slide" disabled>←</button>
+      <button type="button" class="suiv" aria-label="Next slide">→</button>
+      <div class="commandes"><span class="compteur" aria-live="polite">1 / 6</span><ul class="sommaire" aria-label="Go to a slide"><li><button type="button" data-n="0" aria-current="true">The survey form</button></li><li><button type="button" data-n="1">A round on the phone</button></li><li><button type="button" data-n="2">One structure after another</button></li><li><button type="button" data-n="3">The Android app: the menu</button></li><li><button type="button" data-n="4">Choose a context</button></li><li><button type="button" data-n="5">The scene list</button></li></ul></div>
+    </section>
+      
+      <details class="detail"><summary>Depending on the device</summary><div><table class="comparaison">
+      <thead><tr><th scope="col">Device</th><th scope="col">Data entry</th><th scope="col">Offline</th></tr></thead>
+      <tbody><tr><th scope="row">A phone’s browser</th><td>Yes</td><td>No</td></tr><tr><th scope="row">Android app (test version, unsigned; it may lag behind the widget)</th><td>Yes</td><td>Yes</td></tr><tr><th scope="row">iPhone</th><td>Browser: not tested</td><td>No app</td></tr></tbody>
+    </table></div></details>
+    </article>
+  </section>
+  <section class="partie" id="composant" aria-labelledby="t-composant">
+    <header class="entete"><h2 id="t-composant">Atlas in a site, in its colours</h2><p>The same maps, outside Grist: a tag in a page or an app. They are customised, then embedded.</p></header>
+    <h3 class="titre-flux">Three feeds, which can come from elsewhere</h3><p>A map is made of three independent things. Each is given as a block in the page, or by the address of a file the page reads: that file can be hosted on the site or elsewhere, provided reading it from the page is allowed.</p>
+    <ul class="flux">
+      <li><h3>A style</h3><p>The style guide: four colours, a font family. Atlas derives palettes, legend, bubbles and basemap from it, then measures readability.</p><span class="d">Comes from</span><ul><li>a JSON file at its address</li><li>a block in the page</li><li>the page itself (<code>charte=&quot;herite&quot;</code>)</li></ul></li>
+      <li><h3>A scene</h3><p>The manifest: which layers, which camera, which filters, which legend.</p><span class="d">Comes from</span><ul><li>a JSON file at its address</li><li>a block in the page</li><li>with the full profile, an Atlas scene the page sends through <code>setScene</code></li></ul></li>
+      <li><h3>Data</h3><p>Geographic objects (GeoJSON), supplied by the page. In the app, GPX, KML and CSV can also be imported.</p><span class="d">Comes from</span><ul><li>a GeoJSON file hosted on a site</li><li>what the page already has (a Grist table it reads, an API)</li><li>an open feed reread continuously, like “Rennes en direct”</li></ul></li>
+    </ul>
+    <article class="chap">
+      <div class="dit">
+        <span class="num">5 · Customise and embed it</span><h3>In the site’s colours, in the page, with one tag</h3>
+        <p>Three colours are enough: the brand’s, the text’s and the background’s. Atlas picks the closest font family among the system’s, with nothing to download, and flags what does not work, for example a yellow too pale on a white background. The workshop shows the result and writes the code as it goes: it is pasted into the page.</p>
+        <p>Nothing shows until the page has declared its address: an unknown map stays silent. With the <code>base=&quot;aucune&quot;</code> option, no external service is contacted at startup.</p>
+        <p class="pourquoi">Visitors do not see a foreign map stuck into the page, and there is no map server to set up.</p>
+        <p class="liens"><a class="lien" href="integrer/">The full embedding guide</a></p>
+      </div>
+      <div class="montre"><figure class="vivante">
+    <div class="cadre" data-widget="../../../atlas/demos/hote-atelier/index.html" data-titre="The style workshop: fictitious data">
+      <img src="../../../w/atlas/cas-atelier.jpg" alt="The style workshop: settings on the left, map and site preview in the centre, code to copy at the bottom" loading="lazy">
+      <button type="button" class="lancer">Try the workshop</button>
+    </div>
+      <figcaption>The workshop, with five fictitious starter style guides. It opens right here.</figcaption>
+    </figure></div>
+      <div class="pleine"><div class="bloc-code" role="group" aria-label="HTML: to paste into the page">
+      <div class="entete-code"><span>HTML: to paste into the page</span><button type="button" class="copier" hidden>Copy</button></div>
+      <pre><code class="langage-html">&lt;!-- 1. The Atlas component (one line) --&gt;
+&lt;script type=&quot;module&quot; src=&quot;https://nic01asfr.github.io/Widgets-Grist/atlas/lib/bi/atlas-bi-element.js&quot;&gt;&lt;/script&gt;
+
+&lt;!-- 2. The map: style, scene and data by address --&gt;
+&lt;atlas-bi src=&quot;https://nic01asfr.github.io/Widgets-Grist/atlas/index.html&quot;
+          charte=&quot;/carte/charte.json&quot;
+          manifeste=&quot;/carte/scene.json&quot;
+          donnees=&quot;/carte/sites.geojson&quot;
+          fond=&quot;plan&quot; style=&quot;display:block; height:480px&quot;&gt;&lt;/atlas-bi&gt;</code></pre>
+    </div></div>
+      
+    </article>
+    <article class="chap inverse">
+      <div class="dit">
+        <span class="num">Without hosting anything</span><h3>A complete app from a simple GitHub page</h3>
+        <p>Atlas is served by GitHub Pages: the page only has one tag to add, with no server or database. The one on the right reads Rennes traffic and buses live, and stores nothing.</p>
+        <p>To work with one’s own data, the path goes through Grist: data entry, forms and permissions are set there, and the same map opens there too.</p>
+        <p class="pourquoi">An app that works the same day, with no infrastructure.</p>
+        
+      </div>
+      <div class="montre"><figure class="vivante">
+    <div class="cadre" data-widget="../../../atlas/demos/hote-direct/index.html" data-titre="Rennes en direct: open data, read live">
+      <img src="../../../w/atlas/cas-direct.jpg" alt="Rennes en direct: traffic dashboard and map" loading="lazy">
+      <button type="button" class="lancer">See Rennes en direct</button>
+    </div>
+      <figcaption>Open data from Rennes Métropole and the STAR network (ODbL), reread every 30 to 60 seconds. The image is a capture from the evening of 17 October.</figcaption>
+    </figure></div>
+      
+      <details class="detail"><summary>Good to know for a public page</summary><div><h4>What is public</h4><p>Everything in a public page is public: no secret should go in it.</p><h4>Where the data comes from</h4><p>The page must be able to read it from a browser: an open data portal, a hosted file that allows reading, or a Grist document shared read-only.</p></div></details>
+    </article>
+    <article class="chap">
+      <div class="dit">
+        <span class="num">Over time</span><h3>See a phenomenon move</h3>
+        <p>A heat map and a clock: an event is watched spreading and moving hour after hour. The demo simulates a storm crossing the Rennes area in six hours; the page sets the time, starts or pauses playback, and the map follows.</p>
+        <p>This is a prototype: the composition exists in the component (heat map and time dimension), but it does not have the maturity of the rest. The data is invented for the demo.</p>
+        <p class="pourquoi">A phenomenon that moves is better understood than a series of frozen maps.</p>
+        
+      </div>
+      <div class="montre"><figure class="vivante">
+    <div class="cadre" data-widget="../../../atlas/demos/hote-chaleur/index.html" data-titre="A storm crossing the metropolitan area: simulated data, prototype">
+      <img src="../../../w/atlas/cas-chaleur.jpg" alt="A dark blue patch, the storm cell, over Rennes at 4:15 pm, with the clock and the time slider on the left" loading="lazy">
+      <button type="button" class="lancer">See the storm</button>
+    </div>
+      <figcaption>A simulated storm at 4:15 pm, at its strongest: about 42 mm/h. Data invented for the demo.</figcaption>
+    </figure></div>
+      
+      
+    </article>
+  </section>
+  <section class="partie" id="savoir" aria-labelledby="t-savoir">
+    <header class="entete"><h2 id="t-savoir">Good to know before adopting</h2><p>What there is to know, said simply.</p></header>
+    <details class="detail"><summary>Licences</summary><div><ul class="liste-simple"><li>Atlas code: published under the MIT licence. Third-party content (data, images, 3D models) keeps its own licence: see the repository’s list of credits.</li><li>IGN data: Licence Ouverte 2.0, with source attribution. OpenStreetMap: ODbL.</li><li>3D object catalogue shipped with Atlas: Licence Ouverte 2.0.</li></ul></div></details>
+    <details class="detail"><summary>Accessibility</summary><div><p>In the component: keyboard navigation on the map (n and p keys to move from one element to the next, Enter to select), sentences announced to screen readers, high-contrast preference taken into account. No formal audit or test on a real device to date: better to say so.</p><p>This presentation page, its embedding guide and the heat map demo score 100 in the Lighthouse automated accessibility audit (measured on 18 October 2026); the other demos have not been measured. An automated audit does not replace a full audit by people.</p></div></details>
+    <details class="detail"><summary>External services contacted</summary><div><p>By default, the basemap comes from OpenFreeMap and OpenStreetMap. With <code>base=&quot;aucune&quot;</code>, no service is contacted at startup. IGN data is only contacted when importing.</p></div></details>
+    <details class="detail"><summary>Limits</summary><div><ul class="liste-simple"><li>Flat map by default when embedded; beyond 100,000 objects per layer, aggregate before sending.</li><li>No automatic refresh: the page sends its data again.</li><li>By address, the component reads JSON files (style, scene) and GeoJSON; GPX, KML and CSV are imported in the app, not yet by address in the component.</li><li>The server hosting the files must allow reading them from the page (CORS).</li><li>The component only uses system fonts: a site’s own font is not loaded in the map.</li><li>No vector tiles or PMTiles.</li></ul></div></details>
+    <details class="detail"><summary>Maturity by part</summary><div><ul class="liste-simple"><li>In Grist: in service.</li><li>Web component: in active development, version contract 0.3.</li><li>Android app: test version.</li></ul></div></details>
+  </section>
+  <section class="partie" id="nouveautes" aria-labelledby="t-nouveautes">
+    <header class="entete"><h2 id="t-nouveautes">What’s new</h2></header>
+    <div class="journal">
+      <div><b>v1.48.0</b><p>Atlas connects to a PostgreSQL / PostGIS database: a table becomes a layer (live if it is small, as tiles if it is large), read-only, with synchronisation with Grist and the document remembering which tables are shown. A plan or an old map can also be laid over the map, georeferenced on landmarks and kept in the Grist document. The app is redesigned for three screen sizes (phone, tablet, large screen): main menu, scene home, mode selector, story on the right, end-of-entry screen, Android back button. The BI map component, contract 0.8 and the host client do not change.</p></div>
+      <div><b>v1.46.0</b><p>Atlas opens faster: the page no longer waits for forms, file import and export or 3D until they are needed (first display of the standalone page down from 660 to 204 ms locally). At night, building shadows on façades lit by street lamps can be turned on as an option. For applications that embed the map: a warning now says that a tile or service layer (xyz, WMS…) stays empty in the bare map, and the contract specifies the duration of an animated move. The BI map component, contract 0.8 and the host client do not change.</p></div>
+      <div><b>v1.45.0</b><p>Atlas starts without flicker and in the colours of the DINUM Grist instance. No more logo appearing then disappearing: by default, neither logo nor name, just the project’s name. In a Grist document, the document’s or the instance’s theme is read before the scene and the layers, instead of arriving afterwards and recolouring everything. The original look, without a host theme, is the instance’s (blue, the instance’s fonts) instead of the cream and terracotta palette, which remains available with ?theme=atlas. The secondary text and the links on the home screen are easier to read. The BI map component and contract 0.8 do not change.</p></div>
+      <div><b>v1.44.0</b><p>For applications that embed the Atlas map: they can now read an elevation grid of the terrain shown, read the story’s steps and play one (and know when the person changes step), and get an image of the map with its source credits, for a printed figure. The component also says faster and more clearly why the map does not start, and waits longer on a slow connection. Nothing changes for existing applications. The Android app remains an unsigned test version.</p></div>
+      <div><b>v1.43.0</b><p>For applications that embed the Atlas map: a lightweight “map only” package that works under a strict content security policy, with a tool that checks the copy. The map’s labels no longer depend on an external server (the fonts are bundled), and if a text needs characters they lack, the map shows it without labels and says so, instead of making the points disappear.</p></div>
+    </div>
+    <details class="detail"><summary>All versions (75)</summary><div class="journal">
+      <div><b>v1.42.2</b><p>In the Android app, address searches and OpenStreetMap imports were refused (error 406): Atlas now identifies itself better to the service, and if the service still refuses, the request goes out again through the page’s web engine. A request refused because the service is overloaded is retried automatically, with a clear message.</p></div>
+      <div><b>v1.42.1</b><p>The previous and next arrows, the close cross and the play buttons of the selection bar and the story are real icons, no longer characters that showed as emoji on some devices.</p></div>
+      <div><b>v1.42.0</b><p>Atlas follows the theme of the hosting Grist instance more closely: it takes its background, its text and its action colour, in light and dark mode alike, and follows the switch from one to the other without reloading. The person’s forced colours and high contrast come before any theme, and what is set stays readable. For applications that embed the map, the scene’s sun can be set (date, time, cast shadows) and read, and the 3D export takes it into account.</p></div>
+      <div><b>v1.41.0</b><p>The exported 3D scene can now have terrain: a grid at real altitudes, the map draped over it, a model slice, objects and buildings set on the slope. Buildings that spilled over are cut to the footprint, the detailed basemap is written lighter (JPEG) and its attribution carries its licence.</p></div>
+      <div><b>v1.40.0</b><p>The exported 3D scene can now have a ground: a flat surface in the theme’s colours, a model slab, or the basemap rendered flat, so the buildings no longer float on a table. The catalogue’s light fixtures are exported with their licences.</p></div>
+      <div><b>v1.39.1</b><p>Fix: exporting the 3D scene as GLB failed on the published site (a file of the exporter was missing). It works, and a check prevents it from happening again.</p></div>
+      <div><b>v1.39.0</b><p>The Atlas 3D scene comes out as a single GLB file: objects, extruded surfaces (with their courtyards) and, optionally, the background buildings, placed as on screen, in metres, with their licences. Enough to view them in augmented reality, print them as a QR code or open them in any 3D viewer.</p></div>
+      <div><b>v1.38.0</b><p>Atlas opens cleanly: in Grist, the first image already has the theme’s colours, the matching basemap and the view where it was left, with no visible sequence or loading screen. Placeholder texts (project name, empty legend) only appear with the data.</p></div>
+      <div><b>v1.37.0</b><p>Atlas takes on the colours of where it opens: the document’s theme, otherwise the Grist instance’s (colours, font, dark theme), with a matching basemap. The logo shrinks to a neutral glyph that follows these colours, and italics disappear from the interface. The map of a site that embeds Atlas does not change.</p></div>
+      <div><b>v1.36.0</b><p>A page that redraws or extrudes the figure (exploded view, augmented reality preview) can read a layer’s geometries: surfaces, lines and points, with their properties, their styling and their legend. A document theme seed is written as six hexadecimal digits, #RRGGBB.</p></div>
+      <div><b>v1.35.0</b><p>A row chosen in Grist brings the map to its object. The pix2hdr 3D models, whose textures are compressed, are displayed, including when their server asks for an identifier (entered in the page, never saved). A page that keeps the map flat can read the view, the visible buildings and the position of a click, and lock the flat view.</p></div>
+      <div><b>v1.34.0</b><p>3D objects from a catalogue can be recognised by their scientific name (a plane tree, whatever the spelling), keep a sign’s measured orientation instead of being rotated at random, and a catalogue newer than Atlas is refused with a clear message.</p></div>
+      <div><b>v1.33.0</b><p>A map layer can now be declared non-clickable, so it no longer steals clicks from the objects it covers, and lines can be drawn dashed.</p></div>
+      <div><b>v1.32.3</b><p>When the full Atlas is driven by a host page, the base app, the default map and then the intended map no longer flash past: a neutral screen waits for the host’s scene, then the map appears as configured.</p></div>
+      <div><b>v1.32.2</b><p>The compass’s north needle takes the theme’s main colour and no longer touches the letter N; and a host page now sees a single legend, the map’s.</p></div>
+      <div><b>v1.32.1</b><p>A “Choisir comment utiliser Atlas” (choose how to use Atlas) page sets out the ways to use it, the shape of scene to send, how to follow or pin a version, and what Atlas does not promise. And each version now has its frozen web package, downloadable with its checksums.</p></div>
+      <div><b>v1.32.0</b><p>The Atlas interface no longer uses emoji: line icons, consistent with one another, that follow the theme’s colours. And the header’s brand can be set: the logo alone, or only the project’s name, through a URL parameter.</p></div>
+      <div><b>v1.31.0</b><p>A Grist document can now carry its visual identity (colours, font) in a dedicated table: Atlas reads it on its own and is styled the same way in the widget, in the bare map and in the full app, without ever modifying the document.</p></div>
+      <div><b>v1.30.0</b><p>The bare map can now show terrain, buildings in volume, the sky and the sunlight at a chosen time, declared in the scene description, without downloading the full app.</p></div>
+      <div><b>v1.29.1</b><p>The full Atlas app starts again: version 1.29.0 had made it unreadable, the fix is online. And when a host page gives its colours to the map, the full app’s interface takes them as well, so there is no longer any difference between the bare map, the component and the app.</p></div>
+      <div><b>v1.29.0</b><p>The bare map can extrude surfaces by a height and write the name of points under their marker. A story finds a scene’s layers again, and a slow start is no longer reported as a failure.</p></div>
+      <div><b>v1.28.4</b><p>Applications that drive the map can check their scene description before sending it: a style, field or control error is reported instead of turning into an empty legend. The initial state of the filters is declared in the scene description.</p></div>
+      <div><b>v1.28.3</b><p>Markers no longer disappear when a basemap font is unavailable: markers without a value show a simple dash, which does not force the map to load an extra font range.</p></div>
+      <div><b>v1.28.2</b><p>The map no longer goes offline by mistake: a basemap font that answered with an error (seen on the IGN plan) made it switch to the plain background while the network was fine. When an automatic fallback happens, the map now says what triggered it.</p></div>
+      <div><b>v1.28.1</b><p>A style workshop to put Atlas in a site’s colours: the style guide is set, the map follows live and the code to copy updates. And the “Rennes en direct” app says clearly when a data portal reaches its daily quota, instead of claiming the connection is lost.</p></div>
+      <div><b>vitrine</b><p>A heat map over time: a simulated storm crosses the Rennes area in six hours, the page starts or pauses playback and the map follows. This is a prototype of the component, on invented data; the demo opens from the page.</p></div>
+      <div><b>v1.26.1</b><p>A bubble declared on a map of municipalities or départements finally opens when one is chosen, as on any other layer.</p></div>
+      <div><b>v1.26.0</b><p>The map can now show its own legend and time slider, in the colours of the app that embeds it, without that app writing any interface code. An object’s bubble also shows its history: the latest rows of a linked table (for example a building’s condition ratings), updated live.</p></div>
+      <div><b>v1.25.0</b><p>A demo page shows how an app embeds the Atlas canvas: send a scene, receive clicks, show a 3D model. 3D models are shown with more accurate lighting, a highlighted object is also visible on a surface or a line, and a map in a frame too small for its margins still fits.</p></div>
+      <div><b>v1.24.0</b><p>Atlas can now show a city 3D model served like a basemap: nearby tiles load first, coarse then detailed, without ever leaving a hole. An app that embeds Atlas also now knows what the person points at and clicks on its layers. And an app that shows only its own data can ask for a map without a basemap, so without any call to a third-party service.</p></div>
+      <div><b>v1.23.0</b><p>An app that embeds the whole of Atlas can now send it a complete Atlas scene (terrain, 3D, lighting, object layers) and drive it: show it, hide a layer, frame it, replace it. Data addresses must use https, and the map alone remains the lightweight choice.</p></div>
+      <div><b>v1.22.0</b><p>An app can now embed the whole of Atlas (its interface, its terrain and its 3D) while driving it: it sends its data, filters and selections, and receives clicks in return, as with the map alone. The map alone remains the lightweight choice; the full mode is for apps that want the Atlas canvas in their own pages.</p></div>
+      <div><b>v1.21.1</b><p>Status markers gain a legend that counts each status, flag an unreadable colour instead of showing a black marker, and the plain background now follows an app’s dark theme.</p></div>
+      <div><b>v1.21.0</b><p>The map embedded in an app starts with three times less data to download: it no longer loads the full app, only the map and its component. Existing addresses keep working with nothing to change in the apps that embed it.</p></div>
+      <div><b>v1.20.0</b><p>A map embedded in a page can now take on that page’s colours and style: the host app has nothing to configure but a brand colour, and the map, its legend and its bubbles match it, including when the page switches to dark mode. Insufficient contrasts are flagged rather than hidden.</p></div>
+      <div><b>v1.19.0</b><p>A map embedded in an app can show an object’s bubble (title, a few fields, action buttons) in the organisation’s look, and send each click back to the app, which decides what happens next. It can also leave room for a side panel of the app. The default category colours are easier to read (the first four meet the minimum contrast), missing basemap icons no longer fill the console, and the tests run faster.</p></div>
+      <div><b>v1.18.0</b><p>A map fits in one line: give a geographic data file and the map infers the rest (the object type, their identifiers, a key, colours per category taken from the app’s style guide, a filter) and says what it decided. A hand-written manifest always keeps priority.</p></div>
+      <div><b>v1.17.0</b><p>An Atlas map is embedded in a web page with a single tag, without writing code: point to the scene file, the style guide and the basemap, or place them directly in the page, and the map mounts and updates itself. Atlas can also describe itself (its commands, its events, its limits, examples and a ten-line guide) so that a person or an assistant can embed it without reading the code.</p></div>
+      <div><b>v1.16.9</b><p>An app that embeds the map can cap the drawing resolution on very high-resolution screens so that it stays smooth on a phone, and the map warns when a single layer exceeds 50,000 objects, with advice to cluster them. The contract’s changelog and the dependency inventory are published for teams that embed or audit Atlas.</p></div>
+      <div><b>v1.16.8</b><p>Atlas no longer depends on any external site to start: the map, the sun, the 3D and the fonts are bundled, which makes it faster, usable behind a firewall and free of third-party tracking. Control filters are nearly forty times faster on large layers, and malformed data passed to the map is reported plainly (coordinates out of range, features without geometry, duplicate identifiers) instead of a technical message or an empty map.</p></div>
+      <div><b>v1.16.7</b><p>The map embedded in an app loads faster (nearly one megabyte less to download) and, when it cannot start, says why (a blocked dependency, a network that is too slow) instead of staying on an endless loading screen. The hosting app is told as well.</p></div>
+      <div><b>v1.16.6</b><p>In “3D models only” mode, vehicles shrink like the rest of the map when zooming out, instead of seeming to grow; they are only enlarged when they would become too small to see.</p></div>
+      <div><b>v1.16.5</b><p>Vehicle headlights and lights at night are more discreet: their halos keep the vehicle’s size instead of forming large white blotches that hid it, and the beam on the road is thinner.</p></div>
+      <div><b>v1.16.4</b><p>Simulated traffic is shown the way it is wanted: points from afar and 3D cars up close, 3D models only (with no points at all, enlarged from afar to stay visible), or simple points. The choice can be changed along the way. At night, 3D vehicles turn on their headlights (with their beam on the road) and their red lights, following the scene’s sun: they switch on at sunset and off at sunrise, like the street lamps.</p></div>
+      <div><b>v1.16.3</b><p>Simulated traffic becomes smooth and readable: vehicles glide from one point to the next instead of jumping five times a second, fade in and out, and up close (from street scale) they are real 3D cars and buses, facing the direction of travel. From afar, simple points; further still, nothing, and only the vehicles on screen are drawn. A setting keeps the points on a modest machine.</p></div>
+      <div><b>v1.16.2</b><p>Simulated traffic no longer freezes the map on a large network: computing where trajectories cross, which took several seconds on a whole neighbourhood, takes a fraction of a second; a degenerate segment no longer makes the engine fail on every frame, and if the engine fails, the traffic stops and says so instead of saturating the page. When a project opens, an error restoring the basemap’s 3D buildings no longer interrupts it.</p></div>
+      <div><b>v1.16.1</b><p>Roads imported from IGN are distinguished by type of way: roads, restricted-access roads (park alleys, private ways), tracks, paths, stairs, cycle tracks, railways, each with its own colour in the legend instead of a single blue for everything. Simulated traffic now only drives on roads open to traffic: park alleys, paths, stairs and cycle tracks stay empty, and Atlas says what it left out. It is set (layer, density, restricted-access roads) and animated in “Vue &amp; rendu” (view and rendering).</p></div>
+      <div><b>v1.16.0</b><p>Roads imported from IGN or OpenStreetMap can be animated: a palette entry, “Animer le trafic (simulé)” (animate simulated traffic), sets cars and heavy goods vehicles moving; they follow one-way streets, stop in queues and go through junctions and roundabouts. This is a traffic mock-up, not a measurement: density, destinations and traffic lights are assumptions, and Atlas says so.</p></div>
+      <div><b>v1.15.0</b><p>An IGN button, next to OSM in the Layers panel, imports IGN data for the visible area: roads (with their direction of traffic and number of lanes), buildings extruded by their height, rivers, bodies of water, vegetation, railways, road markers, facilities, municipalities and départements. The import first announces how many objects it will read, moves forward page by page, can be cancelled and resumes where it stopped; the layer arrives with its origin, its licence and the source credit on the map. Imported roads are immediately used by routes that respect one-way streets.</p></div>
+      <div><b>v1.14.2</b><p>Roads imported from OpenStreetMap carry their one-way rules: a route drawn on them no longer goes the wrong way up a one-way street or round a roundabout (the direction in IGN’s BD TOPO comes before OpenStreetMap’s when both exist). For apps that show the map: the pointer leaving is announced, “automatique” hands control back to network detection instead of keeping a forced offline mode, and the source credit given by the app is shown at the bottom of the map.</p></div>
+      <div><b>v1.14.1</b><p>When an app shows the Atlas map, the map no longer appears with the default basemap before being configured: a neutral “Chargement de la carte…” (loading the map) screen stays in place until the app has set its scene, then gives way to the map as the app wanted it. The app can also ask at opening for a basemap and a colour scheme (plan, aerial photography, high contrast), or do without the waiting screen.</p></div>
+      <div><b>v1.14.0</b><p>When road segments carry their direction of traffic, like those in IGN’s BD TOPO or OpenStreetMap, a route follows the direction of the streets: the suggested path no longer goes the wrong way up a one-way street, and a “Respecter les sens de circulation” (respect traffic directions) checkbox, ticked by default, leaves it open to ignore them. In the field, an arrow around the blue dot shows the direction of travel. An organisation’s web app can also show the Atlas map in its pages (a dashboard, a monitoring tool) and drive it, without the data leaving the app. The map stays usable when the basemap is down.</p></div>
+      <div><b>v1.13.2</b><p>Opening a scene received from elsewhere (a link, a shared catalogue) is safe: a layer name, a label or a source credit is always shown as text and can no longer act on the page or on the keys kept on the device.</p></div>
+      <div><b>v1.13.1</b><p>The phone, without a navigation bar. A view composed on a large screen replays at the size of the small one: the opening view zooms out so the features stay in the frame. Choosing a context folds the panel, and the touched object with its bubble is centred in what remains visible. The map’s buttons are all round and the same size, and the scrolling row of chips fades out with a progressive blur at its edge.</p></div>
+      <div><b>v1.13.0</b><p>A “Tournée” (round) chip: it starts the context’s round with the nearest object ahead, shows its progress and its length, and offers “Précédent”, “Suivant” and “Arrêter” (previous, next, stop). The object bubble has a round close button and ‹ n / N › arrows to the neighbouring object, along the round or the list. In Lecture (reading) mode, and during a round, an object opens through its bubble. The Context panel becomes compact (folding instructions, icon and length of rounds). The legend sits on the attribution line and also targets in Préparer (prepare) mode; the selection bar compacts with the map’s width; “Me localiser” (locate me) only appears if location is usable.</p></div>
+      <div><b>v1.12</b><p>The Forms module is rebuilt: a field or a form is created from Atlas, a form can edit the object or add a row, a geometry is drawn for each row added, an object’s Fiche (record) can be edited, and “Date et heure” (date and time) becomes a field type. The “Relevé” (survey) chip no longer shows when there is nothing to survey; the layer of a form’s rows is created coloured by its choice field; 3D objects are selected by touch with a tolerance zone.</p></div>
+      <div><b>v1.11.0</b><p>Scenes that are easy to find again, surveys done without a network, rounds that can be followed. Contexts with a round (a line placed or traced on a network of roads and paths, objects chosen in the order of the route, chips specific to each step); a scene list with role, a thumbnail chosen by the author and search; scenes available offline, an outbox for surveys entered without a network; a new scene in a new Grist document or on the device alone; GPX, KML and CSV import; GeoJSON, CSV, KML, GPX, image or project export; a compact Layers panel, grouped tabs, a Lieu (place) field that opens the map on the data; point clustering, threshold classes, outline by field, adding an object in Exploiter (use) mode, “Moi” (me) as a form’s default value; steps created all at once along a route; automatic saving of the appearance with undo and redo. The page now presents Atlas function by function, with one example that ties them together: the street lighting of the Palais Longchamp and its effect on nocturnal wildlife, on real positions and declared fictitious counts. The Aygalades demo gives way to this example’s scene.</p></div>
+      <div><b>v1.10.2</b><p>Published controls read in full: a long category label wraps instead of being cut, the list is taller, a range’s sliders are no longer clipped, and the values follow the legend’s order.</p></div>
+      <div><b>v1.10.1</b><p>Playing a context or a step of the story no longer removes the control chips the author published: the filter is lifted, the chip stays available.</p></div>
+      <div><b>v1.10.0</b><p>Realistic objects set like a layer: a “Spécifications” panel for the object and for the layer, table fields linked to the settings, the origin of each value shown, and “figer dans la table” (freeze into the table) without ever overwriting a filled cell. Lighting switches on according to status and the sun, and the record, the legend and the bubble say why a light fixture is off. An object’s placement and settings are no longer lost when the table does not yet have its column: Atlas creates it at the first setting, or warns that it is not allowed to. Field surveys take shape: native Grist forms are read, an object bubble composed by the team, a list for choosing an object and a search in its fields, the categories’ appearance read from reference tables, geometry read and written as WKT. Three modes (Préparer, Exploiter, Lecture: prepare, use, read) under a ceiling set by the link, permissions learned table by table; a story with a stable key, written without erasing someone else’s; contexts replayed without the sequence; the scene opening chosen by the author. The document’s texts (step, layer name, place search result) are no longer executed. Large surfaces are laid flat on the terrain.</p></div>
+      <div><b>v1.9.1</b><p>A realistic object catalogue shipped with Atlas, starting with street lighting: ten light fixtures recognised from the EclExt sheets (pole with bracket at six mounting heights, wall-mounted, suspended, floodlight, recessed), under the Licence Ouverte 2.0. In the app, the top bar leaves the map in reading mode (menu, search and back to editing move onto the map), and OpenStreetMap import and place search work again: Atlas now identifies itself to the services.</p></div>
+      <div><b>v1.9.0</b><p>Drawing in the map: create an empty layer, then points, lines and surfaces, with a single row written per object, record included, and creation in series. Edit an object’s shape vertex by vertex, with conflict detection and a return to the original. The story can be anchored to a route that playback follows. The Sun chip covers twenty-four hours, and the night lights up. On phones and tablets, the camera aims at what the sheets leave visible, and the current object stands out from the others.</p></div>
+      <div><b>v1.7.1</b><p>Controls follow the type of each Grist column (dates, numbers, categories, lists, text search) and “sans valeur” (no value) becomes a choice; a form can be removed from a layer and put back. The Aygalades demo switches to IGN aerial photography and LiDAR terrain, with its canopy surveyed in the same LiDAR.</p></div>
+      <div><b>v1.7.0</b><p>An object’s record is a form: the table row, with its fields, which the scene can offer outside editing for the field. The bottom of the map is tidied up (legend, story, attribution, each in its place) and <code>?navbar=false</code> removes the bar for embedding in a frame.</p></div>
+      <div><b>vitrine</b><p>Contexts with a round and surveys chosen per context, “Choisir un objet” (choose an object) in the order of the line, automatic saving with undo and redo. Described before the version that delivers them: these points are only online with it.</p></div>
+      <div><b>vitrine</b><p>Sheet aligned with the current runtime: document sharing (embed / singlePage), Grist ACLs, and opening a published scene without a document (<code>?scene=</code>). The preview will be enriched with loadable examples.</p></div>
+      <div><b>v1.2.0</b><p>Atlas knows where it runs: inside a document it does not change, opened on its own it explains and offers the app, on a phone the panels become sheets that are swiped away. Save, load and export become available on mobile, where they were missing.</p></div>
+      <div><b>v1.1.3</b><p>3D placement fixed: the scene’s viewport did not follow a panel opening. Read permissions respected when editing. Story saved atomically.</p></div>
+      <div><b>v1.1.2</b><p>Seven fixes, including the fitting of volumes to the terrain: extruded surfaces were measured from sea level, not from the ground.</p></div>
+      <div><b>v1.1.1</b><p>Palette and classification method reach the map; the buildings setting no longer hides Atlas layers.</p></div>
+    </div></details>
+  </section>
+</main>
+<script>
+  function armer(cadre) {
+    var bouton = cadre.querySelector('.lancer');
+    if (!bouton) return;
+    var origine = cadre.innerHTML;
+    var grand = !!cadre.closest('figure.vivante');
+    bouton.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = cadre.dataset.widget;
+      var EN = document.documentElement.lang === 'en';
+      f.title = EN ? 'Preview' : 'Aperçu';
+      f.loading = 'lazy';
+      f.allow = 'fullscreen';
+      cadre.innerHTML = '';
+      cadre.appendChild(f);
+      cadre.classList.add('vivant');
+      if (!grand) return;
+      cadre.classList.add('plein');
+      var barre = document.createElement('div'); barre.className = 'barre';
+      var libelleDemo = cadre.dataset.titre || (EN ? 'Demo, fictitious data' : 'Démonstration, données fictives');
+      var titre = document.createElement('span'); titre.textContent = libelleDemo; barre.appendChild(titre);
+      f.title = libelleDemo; cadre.setAttribute('role', 'dialog'); cadre.setAttribute('aria-modal', 'true'); cadre.setAttribute('aria-label', libelleDemo);
+      var garde = function (e) { if (!cadre.contains(e.target)) x.focus(); };   // tant que la démonstration est ouverte, le focus ne sort pas du cadre
+      document.addEventListener('focusin', garde);
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'fermer'; x.textContent = EN ? 'Close' : 'Fermer';
+      barre.appendChild(x);
+      x.addEventListener('click', function () {
+        cadre.classList.remove('vivant', 'plein');
+        cadre.removeAttribute('role'); cadre.removeAttribute('aria-modal'); cadre.removeAttribute('aria-label');
+        document.removeEventListener('focusin', garde);
+        cadre.innerHTML = origine;
+        armer(cadre);
+        var relancer = cadre.querySelector('.lancer'); if (relancer) relancer.focus();   // le focus revient au bouton qui a ouvert la démonstration
+      });
+      cadre.insertBefore(barre, f);
+      x.focus();
+    });
+  }
+  document.querySelectorAll('.cadre').forEach(armer);
+  document.addEventListener('keydown', function (e) {
+    var x = e.key === 'Escape' && document.querySelector('.cadre.plein .fermer');
+    if (x) x.click();
+  });
+</script>
+<script>
+  document.querySelectorAll('.carrousel').forEach(function (c) {
+    var piste = c.querySelector('.pistes'), diapos = [].slice.call(piste.querySelectorAll('.diapo')), n = diapos.length;
+    var prec = c.querySelector('.prec'), suiv = c.querySelector('.suiv'), cpt = c.querySelector('.compteur'), sommaire = c.querySelector('.sommaire'), puces = [].slice.call(sommaire.querySelectorAll('button'));
+    var doux = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; };
+    var courant = function () {
+      if (piste.scrollLeft >= piste.scrollWidth - piste.clientWidth - 2) return n - 1;
+      var k = 0, d = Infinity;
+      diapos.forEach(function (x, j) { var e = Math.abs(x.offsetLeft - piste.offsetLeft - piste.scrollLeft); if (e < d) { d = e; k = j; } });
+      return k;
+    };
+    var aller = function (k) { k = Math.max(0, Math.min(n - 1, k)); piste.scrollTo({ left: diapos[k].offsetLeft - piste.offsetLeft, behavior: doux() }); };
+    var maj = function () {
+      var k = courant(); cpt.textContent = (k + 1) + ' / ' + n; prec.disabled = k === 0; suiv.disabled = k === n - 1;
+      diapos.forEach(function (x, j) { x.classList.toggle('actif', j === k); });
+      puces.forEach(function (p, j) {
+        if (j === k) { p.setAttribute('aria-current', 'true'); sommaire.scrollTo({ left: p.offsetLeft - sommaire.clientWidth / 2 + p.clientWidth / 2, behavior: 'auto' }); }
+        else p.removeAttribute('aria-current');
+      });
+    };
+    prec.addEventListener('click', function () { aller(courant() - 1); });
+    suiv.addEventListener('click', function () { aller(courant() + 1); });
+    puces.forEach(function (p) { p.addEventListener('click', function () { aller(Number(p.dataset.n)); }); });
+    piste.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); aller(courant() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); aller(courant() - 1); }
+    });
+    var t; piste.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(maj, 50); }, { passive: true });
+    addEventListener('resize', maj);
+    c.classList.add('pret'); maj();
+  });
+  document.querySelectorAll('.bloc-code').forEach(function (b) {
+    var bouton = b.querySelector('.copier'); if (!bouton) return;
+    bouton.hidden = false;
+    bouton.addEventListener('click', function () {
+      var texte = b.querySelector('code').textContent;
+      var EN = document.documentElement.lang === 'en';
+      var dit = function (m) { bouton.textContent = m; setTimeout(function () { bouton.textContent = EN ? 'Copy' : 'Copier'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { dit(EN ? 'Copied' : 'Copié'); }, function () { dit(EN ? 'Select the code' : 'Sélectionner le code'); });
+      else dit(EN ? 'Select the code' : 'Sélectionner le code');
+    });
+  });
+</script>
+<script>
+  (function () {
+    var blocs = document.querySelectorAll('.reveler');
+    if (!('IntersectionObserver' in window)) {
+      blocs.forEach(function (b) { b.classList.add('vu'); });
+      return;
+    }
+    var o = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('vu'); o.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    blocs.forEach(function (b) { o.observe(b); });
+  })();
+</script>
+<footer class="pied">
+  <p>In Grist: <em>Add New</em>, <em>Add Widget to Page</em>, widget <em>Custom</em>, then
+     <em>Enter Custom URL</em> with the address <code>https://nic01asFr.github.io/Widgets-Grist/atlas/</code>; the widget
+     asks for <b>read and write</b> (<em>Full document access</em>).</p>
+</footer>
+<script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
+</body>
+</html>

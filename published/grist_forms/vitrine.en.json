@@ -1,0 +1,357 @@
+{
+  "nom": "Form Builder",
+  "pitch": "A form is not a mailbox: what is answered lands in the document’s columns, to the second. Composing, publishing and reviewing happen in the same document, and the summary reads the answers back with the definition that produced them.",
+  "couleur": "#000091",
+  "themeVisiteur": true,
+  "tags": [
+    "Forms",
+    "Collection",
+    "Survey",
+    "Field",
+    "Map",
+    "Drawing",
+    "Summary",
+    "Theme",
+    "Design system"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/grist_forms",
+  "points": [
+    {
+      "titre": "Linked to columns",
+      "texte": "each question targets a column of the table: no intermediate database, nothing to copy, nothing to export."
+    },
+    {
+      "titre": "A journey, not a list",
+      "texte": "questions are grouped into steps, a whole step can be skipped for anyone it does not concern, and progress stays in view."
+    },
+    {
+      "titre": "A welcome page",
+      "texte": "who publishes, why, for how long, what happens to the answers: what people read before deciding to answer."
+    },
+    {
+      "titre": "Every kind of input",
+      "texte": "capped lists, “Other: …” in its own column, matrix scales, grid ranking, attachments and a photo taken on the spot."
+    },
+    {
+      "titre": "A place on a map",
+      "texte": "a point is placed with a finger, a route or an outline is traced vertex by vertex. IGN basemaps, and each vertex placed is recorded."
+    },
+    {
+      "titre": "An address that exists",
+      "texte": "the person picks from the list of the Base adresse nationale (France’s national address database): the full address, postcode, municipality and coordinates are written to the planned columns. Free text remains possible if the service does not answer."
+    },
+    {
+      "titre": "A place that fills itself in",
+      "texte": "touching the map fills in the address, municipality, building and altitude from public services, and the form says what is sent and to whom. The point is placed by touching the map or by choosing an address: the result is the same."
+    },
+    {
+      "titre": "A scanned code identifies the equipment",
+      "texte": "a QR code stuck on a street lamp opens the form with the equipment already identified: the person only says what is wrong."
+    },
+    {
+      "titre": "Checked formats",
+      "texte": "IBAN, SIRET, postcode, phone number: a calculation, never a third-party service, done again on the Grist side for submissions from outside Grist."
+    },
+    {
+      "titre": "Inputs that fit",
+      "texte": "a slider, a counter, a time, a period, tags, coloured dots, a default value: each one states its bounds, and anyone who has not answered writes nothing."
+    },
+    {
+      "titre": "A canvas to compose on",
+      "texte": "circle a defect on a photo, sketch a layout, sign a report: the drawing is sent as an attachment, with its background."
+    },
+    {
+      "titre": "Illustrate any question",
+      "texte": "an image, a map with markers, or a whole embedded page: a published view, a dashboard, another widget."
+    },
+    {
+      "titre": "Publishing that freezes",
+      "texte": "the published version stays stable while editing continues alongside. The form lives in the document, with its permissions."
+    },
+    {
+      "titre": "A summary that makes sense",
+      "texte": "a table of answers does not read on its own: a scale writes “4”, a ranking is split into three columns. The summary restores what the definition knows."
+    },
+    {
+      "titre": "Places that hold",
+      "texte": "a maximum per choice or for the whole form, an opening window, a single answer per person: the form closes what is full, and the table decides by order of arrival. Nothing is specific to one case: places, time slots, servings, rooms."
+    },
+    {
+      "titre": "Answers that are not shown",
+      "texte": "the “Mettre en ligne” (publish) step proposes the access rules: add without reading anything, without editing or deleting anything. They are only set after confirmation, without touching any existing rule."
+    },
+    {
+      "titre": "In the document’s colours, or Grist’s",
+      "texte": "a form takes on the theme the document carries; failing that, Grist’s, light or dark, with the instance’s button colour. This is the composer’s choice: forms already published do not change."
+    },
+    {
+      "titre": "A design system applied in one step",
+      "texte": "a page captures an organisation’s identity, measures the contrasts, and applies the theme to the document after confirmation: the form, the composer and the other widgets that read this theme take it on."
+    }
+  ],
+  "encart": {
+    "titre": "Everything stays in the document",
+    "texte": "No third-party service between the answer and the table, no account to create. The published form is a Grist page: it is shared like any other page, with the chosen permissions. Display conditions serve reading comfort; Grist permissions are what protect, and they alone. Two exceptions, stated under the field: an address field sends the typed characters to the Géoplateforme (a French government service) to suggest addresses, on validation rather than on each keystroke unless set otherwise; a place that fills itself in sends the chosen position to the public services concerned."
+  },
+  "produit": {
+    "accroche": "Compose, publish, review: three screens of the same tool, on the same table. Nothing passes through anywhere else, and the summary needs no reformatting.",
+    "chiffres": [
+      {
+        "valeur": "0",
+        "libelle": "third-party service between the answer and the table"
+      },
+      {
+        "valeur": "0",
+        "libelle": "copies between collection and review"
+      },
+      {
+        "valeur": "29",
+        "libelle": "question types, from free text to tracing on a map"
+      }
+    ],
+    "titreSequence": "From question to summary",
+    "sequence": [
+      {
+        "titre": "Compose",
+        "texte": "Questions are set in steps, each targeting a column. The preview alongside shows what the public will see, on a phone, since that is where people will answer."
+      },
+      {
+        "titre": "Publish",
+        "texte": "A dedicated page appears in the document, with a frozen copy of the form. The next version is prepared while the public answers the previous one."
+      },
+      {
+        "titre": "Answer",
+        "texte": "A welcome page announces how long it takes and what happens to the answers. Steps follow one another, some are skipped depending on the profile, and the timer only starts when answering really begins."
+      },
+      {
+        "titre": "Review",
+        "texte": "What is asked for, what is going well, what is preferred. Rankings as points, lists as quotes, free answers as they are, and the count next to every percentage."
+      }
+    ],
+    "titreContextes": "Four ways to use it",
+    "contextes": [
+      {
+        "role": "For a local authority",
+        "titre": "Consult the public",
+        "texte": "A questionnaire that adapts: a whole step is skipped for anyone it does not concern, scales are grouped into a matrix to fit on one screen, and ranking is done in a grid rather than a list to drag.",
+        "pourquoi": "Answers arrive in the document’s table, not at a contractor’s.",
+        "exemple": "redesigning a square: use, perception, priorities, and a spot to point at on the map.",
+        "utilise": [
+          "Steps and conditions",
+          "Matrix scales",
+          "Ranking",
+          "Map with markers"
+        ],
+        "images": [
+          {
+            "image": "cas-matrice.jpeg",
+            "legende": "Five statements, one scale announced: the matrix fits on one screen."
+          },
+          {
+            "image": "cas-classement.jpeg",
+            "legende": "The map places the proposals, and each letter appears in the grid. Touching a marker selects its row; the chosen rank is written in the circle."
+          }
+        ]
+      },
+      {
+        "role": "For a field officer",
+        "titre": "Survey on site",
+        "texte": "One record per piece of equipment, filled in standing in front of it: its type, its condition, its position touched on the map, and the photo taken there and then.",
+        "pourquoi": "No app to install: a page, a link, and the row is in the table.",
+        "exemple": "a neighbourhood’s street furniture (bench, bin, bike rack) with its condition and position.",
+        "utilise": [
+          "Map and position",
+          "Photo taken on site",
+          "Conditions"
+        ],
+        "format": "mobile",
+        "images": [
+          {
+            "image": "cas-terrain.jpeg",
+            "legende": "The IGN aerial imagery, the point placed with a finger, and the photo straight after."
+          }
+        ]
+      },
+      {
+        "role": "For a report",
+        "titre": "Show, and sign",
+        "texte": "The defect is shown on the image rather than described in words. The signature is drawn in its frame, and is sent as an attachment like the rest.",
+        "pourquoi": "What reaches the database is what the person saw: the background is part of the image produced.",
+        "exemple": "damaged paving, circled on the sector plan, then signed.",
+        "utilise": [
+          "Annotation on a background",
+          "Signature",
+          "Attachments"
+        ],
+        "images": [
+          {
+            "image": "cas-annotation.jpeg",
+            "legende": "The affected spot is circled; the stroke and its background are sent together."
+          },
+          {
+            "image": "cas-signature.jpeg",
+            "legende": "The signature has a single gesture: erase and start again."
+          }
+        ]
+      },
+      {
+        "role": "For whoever composes",
+        "titre": "Compose, then review",
+        "texte": "Three columns: the steps on the left, what the public will see in the middle, the settings of what is being worked on on the right. And a fifth screen that reads the answers back with the definition that produced them.",
+        "pourquoi": "A table of answers does not read on its own: a scale writes “4”, a ranking is split into three columns.",
+        "exemple": "what is asked for, what is going well, what is preferred, with the count always written next to the percentage.",
+        "utilise": [
+          "Live preview",
+          "Frozen publishing",
+          "Summary"
+        ],
+        "images": [
+          {
+            "image": "cas-compositeur.jpeg",
+            "legende": "On the left the journey, in the middle what the public will read, on the right the settings."
+          },
+          {
+            "image": "cas-synthese.jpeg",
+            "legende": "The summary of twenty-five answers: the headline figures, then what stands out."
+          }
+        ]
+      },
+      {
+        "role": "For whoever owns a document’s identity",
+        "titre": "One identity, everywhere in the document",
+        "texte": "The identity is captured on a dedicated page: the name, the colours, the dark mode. Each choice is measured, since the text must stay readable, and the preview shows a real form styled live. With one confirmed step, the theme is applied to the document; forms that follow it take it on the next time they open. With no theme in the document, a form takes Grist’s: light or dark, with the instance’s colour.",
+        "pourquoi": "A public form should look like the organisation that publishes it, without restyling each form one by one.",
+        "exemple": "a local authority that changes its style guide: the new theme is applied to the document, and the forms follow.",
+        "utilise": [
+          "Design system page",
+          "Document theme",
+          "Grist theme, light and dark",
+          "A form’s appearance"
+        ],
+        "images": [
+          {
+            "image": "cas-theme-instance.jpeg",
+            "titre": "With no settings",
+            "alt": "A contact form in Grist, with its title, field rules and “Envoyer” (send) button in the instance’s blue, on a light background.",
+            "legende": "In Grist, with no theme in the document: the form takes the instance’s button colour."
+          },
+          {
+            "image": "cas-theme-sombre.jpeg",
+            "titre": "In dark mode",
+            "alt": "The same contact form in dark theme: black background, title and “Envoyer” (send) button in light purple.",
+            "legende": "When the person switches Grist to dark mode, the same form follows, without reloading."
+          },
+          {
+            "image": "cas-design-system.jpeg",
+            "titre": "Capture the identity",
+            "alt": "The Design system page at the Colours step: the colours entered on the left, three swatches and a measured contrast of 6 to 1 on the right.",
+            "legende": "The Design system page: the colours entered on the left, the measured contrasts on the right. Shown here as a demo, with no Grist document behind it."
+          },
+          {
+            "image": "cas-activation.jpeg",
+            "titre": "Confirm",
+            "alt": "The “Appliquer ce thème au document” (apply this theme to the document) panel: the theme’s name, a note that no theme is active, and a “Créer la table et appliquer le thème” (create the table and apply the theme) button.",
+            "legende": "Before writing anything, the page says what will change and, if the theme table does not exist, asks permission to create it."
+          },
+          {
+            "image": "cas-theme-document.jpeg",
+            "titre": "The document changes",
+            "alt": "The same contact form once the theme is applied to the document: title and rules in copper, “Envoyer” (send) button in green.",
+            "legende": "Once a theme is applied to the document, the same form takes it on: here a green and a copper."
+          },
+          {
+            "image": "cas-theme-compositeur.jpeg",
+            "titre": "The tool too",
+            "alt": "The form composer, with tabs, page panel and settings in the same green and copper tones.",
+            "legende": "The composer takes on the theme as well (here a theme file tried out in the demo)."
+          }
+        ],
+        "carrousel": true
+      }
+    ],
+    "apercu": {
+      "url": "https://nic01asfr.github.io/Widgets-Grist/grist_forms/demo/?cas=consultation",
+      "mention": "The preview is the demo itself: six forms to fill in, with no Grist document behind them. The maps really load, the drawing really produces an image; only the submission is simulated."
+    },
+    "demonstration": {
+      "titre": "Six forms, to fill in for real",
+      "texte": "A public consultation with its scales and its ranking on a map, a field survey as it is filled in on a phone, a report that is annotated and signed, a three-question registration, an incident report whose official address identifies the municipality, a fault on a piece of equipment identified by a scanned code. Nothing is saved: there is no document behind it.",
+      "url": "https://nic01asfr.github.io/Widgets-Grist/grist_forms/demo/",
+      "image": "apercu.jpeg",
+      "alt": "The demo: several cases to choose from, and the form alongside",
+      "libelle": "Open the demo",
+      "mention": "The maps come from IGN basemaps, the drawing produces a real PNG. The submit button shows what would be written to the table."
+    }
+  },
+  "journal": [
+    {
+      "version": "v1.8.0",
+      "texte": "Four inputs for the field: a photo taken on site, an audio recording, voice dictation and code scanning. In a Grist document, nothing changes for whoever fills in the form: a Grist widget has access neither to the microphone nor to the location, so each input appears as an ordinary field (choose an image or audio file, a text area, a field to type the code), never as an error. No artificial intelligence service is called from Grist. An application that can do better declares it through a contract, “hote-capacites-0.1”: the form then uses the microphone or the location, dictation is added to the text without ever overwriting it, and the warning says which service the audio is sent to. The service, the address and the key remain the person’s choice and never enter the form’s definition. A choice can also be shown with a label different from the stored value. One more command for agents, “forms_besoins_hote”, says what a form asks of its application. Existing forms are read and rendered exactly as before."
+    },
+    {
+      "version": "v1.7.1",
+      "texte": "The tools offered to agents follow the current form of WebMCP. The “Pour un agent” (for an agent) page registers them through `document.modelContext`, the form described in Chrome’s documentation, and keeps the older form as a fallback: a browser that exposes either one receives the twelve calculation commands, returned as text, all marked as having no side effects since none writes to a document. Nothing changes for anyone reading the page or calling the commands by hand."
+    },
+    {
+      "version": "v1.7.0",
+      "texte": "Form Builder can be described and driven by an agent. A “Pour un agent” (for an agent) page says what the widget can do, command by command, with its input and output, and what it does not cover yet. The same description feeds a file for search engines and assistants (llms.txt), a ready-to-use skill, a command line, an MCP server and, on the page, WebMCP tools that compatible browsers offer to agents. Twelve calculation commands, which never write to a document: derive a form from a table’s columns, check it, test a format, compute the creation plan for a table or a page, read answers back. No mainstream browser exposes WebMCP yet: the page stays readable without it, and the commands remain callable by hand. The commands also say more precisely what they do: a plan states that it reads no document, and a form that follows the contract but has no list of choices is flagged before it fails."
+    },
+    {
+      "version": "v1.6.1",
+      "texte": "A page outside Grist that bypasses the form can no longer pass off an out-of-scale score as a valid answer. On a scale from 1 to 5, a 9, or a missing answer that Grist then writes as 0, is now marked non-compliant in the “Conforme” (compliant) column. For a document already prepared, running “Préparer la table” (prepare the table) again updates the formula."
+    },
+    {
+      "version": "v1.6.0",
+      "texte": "A form takes on Grist’s theme, and a document receives its theme in one step. In Grist, a form that chooses “Celle du document, sinon celle de Grist” (the document’s, otherwise Grist’s) takes the document’s active theme; if there is none, it takes the person’s, light or dark, with the instance’s button colour, and follows it when it changes, without reloading. This is a choice: forms already composed do not change, and only new forms take it by default. The composer is styled the same way, and a theme file (ThemeDef) can be tried there for a session. A “Design system” page captures an organisation’s identity (name, colours, dark mode, down to shapes and spacing), checks that the text stays readable, and shows a real form styled live. An “Appliquer ce thème au document” (apply this theme to the document) button writes it into the document: the page first says what will change, only creates the theme table after a confirmation that says so, refuses an unreadable theme without writing anything, and “Retirer” (remove) deactivates it without deleting anything. In the engine, three optional additions: the repeatable group (a list of rows stored in a single column), the colour question, and the input pattern that constrains an answer. Forms already published do not change: they are only updated at the next publication."
+    },
+    {
+      "version": "v1.5.3",
+      "texte": "A clearer form from start to finish, reviewed by an independent usability audit. At the end, a screen says that the answer is saved, on what date and at what time, and offers to fill in another one. An answer in progress survives a page reload, in the tab only: nothing leaves the device, and nothing is kept for files. On the map, the point’s text (“POINT (…)”) is no longer shown to the public, who read “Lieu retenu” (selected place); coordinates by hand remain available, folded away. The composer speaks to the people composing: input types carry job-related names, a condition reads as a sentence (“La question s’affiche si…”, the question is shown if…), “Mettre en ligne” (publish) fits in three simple cards, and the canvas follows what is typed. Review follow-ups: accessibility of the journey (steps, matrices named for a screen reader, a single focus ring on a choice card), security (injections and denial of service ruled out), reliability (a “not” condition is no longer rewritten as “and” by the editor, an answer made of spaces does not count as filled in, a date-time with a time zone no longer blocks saving). Forms already published do not change: they are only updated at the next publication."
+    },
+    {
+      "version": "v1.5.2",
+      "texte": "The person who has just submitted knows where their answer stands: the form reads its own row back and says “retenue” (accepted), “sur liste d’attente” (on the waiting list) or “une réponse existe déjà pour cette personne” (an answer already exists for this person), which is the case for someone registering again to change their choice. The three sentences are set in the composer; without the “Place” column, nothing is shown. Two settings did not follow a change made after the first publication and now do: the “Place” formula is recalculated when a maximum changes (a formula edited by hand is left alone), and an “Mettre à jour les règles” (update the rules) button changes in place the list of columns participants can read, without removing any rule, so never leaving the document unprotected. Fixed: a maximum per choice added after the rules were set showed wrong remaining places to people without an account."
+    },
+    {
+      "version": "v1.5.1",
+      "texte": "A question can wait for a previous answer: the composer offers “est renseigné” (is filled in) and “n’est pas renseigné” (is not filled in) for every answer type, with no value to enter. This is what makes it possible to show the group only once the département is chosen; “différent de (vide)” (different from empty) left the question visible as long as nothing had been answered."
+    },
+    {
+      "version": "v1.5.0",
+      "texte": "A registration with limited places can be composed from start to finish. The form announces the places left, closes what is full and says so; the table decides by order of arrival (“Confirmé”, confirmed; “Liste d’attente”, waiting list) and only one answer per person is kept, the following ones being marked “Doublon” (duplicate). The maximum is set in the question itself, with its real choices, for places, time slots, servings or rooms. Who is answering is set in one step: surname, first name and email, alone or as a group; a name is corrected without ever being refused, and “McDonald” is left untouched. The “Mettre en ligne” (publish) step sets who sees the answers: participants add without reading anything, without changing or deleting anything; for a document shared with the public, the rest of the document is hidden by default. Measured on a test document: a visitor without an account adds an answer, reads only one column with no name or email, and can neither edit, nor delete, nor touch the structure. In the composer: clicking a question opens it, a redraw no longer moves the window, and the layout fills the widget’s height. Fixed: a question without a column no longer causes the whole row to be refused, and the “Place” column is no longer recreated on every save."
+    },
+    {
+      "version": "v1.4.0",
+      "texte": "A form takes on the colours of the page hosting it: the host sets a 26-variable theme, nothing changes without a theme, and forced or increased contrast requested by the person comes first. It can also be mounted in a page that is not a Grist widget, and conditions now follow a shared, closed grammar: an unknown operator is an error, never “true”. The answer can record the GPS accuracy and the email of the person known to the host; the composer sets these columns, offers every answer type and the phone keyboard, and no text goes below 14 px. Fixed: an input followed by an immediate submission let the form replace the confirmation, even though the answer had been sent."
+    },
+    {
+      "version": "v1.3.0",
+      "texte": "A form can be served outside Grist and write to the document with the key of a native form: the “Mettre en ligne” (publish) step prepares the table (“Conforme” and “Motifs” sorting columns, a private processing table for status and notes), then generates a standalone page. This mode protects nothing (anyone who has the page can submit) and cannot send attachments; the step says so. Around it: a question can receive its value from the page’s address (a scanned code identifies a piece of equipment), require a format (IBAN, SIREN, SIRET, postcode, INSEE code, email, phone number, with the same rule in JavaScript and in Python), and a place set on the map completes the address, municipality, building and altitude from public services. A sixth demo case shows the whole. On inputs: bounds applied in the browser (they were only applied in Grist), a slider that writes nothing until it is touched, a counter, free tags, coloured dots, a time on its own, an end that cannot come before its start, and default values (today’s date, now, the last entry). The contract of an input is guarded by a test: the schema declares every widget and every option the engine reads, and a “Dessin” (drawing) or “Signature” question finally reads back as such in the composer."
+    },
+    {
+      "version": "v1.2.2",
+      "texte": "The address field can now also be chosen with a screen reader and when an option is activated: choosing a suggestion only happened on mouse press, which a screen reader does not emit. It now happens on click, once, and mouse press only keeps the focus in the field."
+    },
+    {
+      "version": "v1.2.1",
+      "texte": "A fifth case in the demo: reporting a problem in a public space. The address is chosen from the official list, and its INSEE code and coordinates are sent with the answer: in the table, a formula can then find the municipality and the competent department, without the person having an account or knowing the organisation. A study note (docs/ENVOI-EXTERNE.md) reports what was measured on a real Grist document for a form served outside Grist: what the key of a native form allows, and what it forbids."
+    },
+    {
+      "version": "v1.2.0",
+      "texte": "An address field: the person types, validates, and chooses from the list of the Base adresse nationale. The full address is written to the question’s column, and the postcode, municipality, INSEE code and coordinates to annex columns named as wished, only for an address actually chosen. The search starts on validation by default, and a note under the field says so. Other fixes: the conditions of the four demo forms did not work (they were written in a form the engine ignored), and the “créer le schéma” (create the schema) mode now creates the columns the engine actually writes (a ranking’s ranks, an “Other” clarification, an address’s annex columns)."
+    },
+    {
+      "version": "v1.1.0",
+      "texte": "A questionnaire no longer starts with its first question: a welcome page announces who publishes, why and for how long, and a banner stays on screen from start to finish. Any question can carry an illustration: an image, a map with markers, or a whole embedded page. A place is entered on a map: a point with a finger, a route and an outline by tracing. A canvas makes it possible to annotate a photo, sketch or sign, and is sent as an attachment with its background. Four inputs that real surveys were missing are here: yes/no in two words, “Other: …” in its own column, capped checkboxes, grid ranking. Finally, a summary reads the answers back with the definition that produced them: what is asked for, what is going well, what is preferred, with the count always written next to the percentage."
+    },
+    {
+      "version": "v1.0.0",
+      "texte": "Compose a form wired to a table’s columns, preview it, publish it on a page of the document. Steps, conditions per field and per section, paths depending on the answers, recognition of the signed-in person and a pool of questions per audience."
+    }
+  ],
+  "forum": {
+    "url": "https://forum.grist.libre.sh/t/formseeder-generateur-de-formulaire-multi-etapes-a-conditions/1591",
+    "titre": "FormSeeder: the project’s original thread, under its first name",
+    "postId": 3261
+  }
+}
