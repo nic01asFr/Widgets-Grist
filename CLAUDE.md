@@ -76,6 +76,16 @@ françaises puis déplacées sous `en/w/` : images et démonstrations restent ce
 liens vers une page qui existe en anglais mènent à l'anglaise. La page « Pour un agent » n'a pas
 de version anglaise (elle est déduite de fichiers écrits en français).
 
+**Vues et vignettes** : `site/apercus.json` déclare, pour chaque widget, ses vues (une principale et
+deux secondaires, ou pour TaskFlow une mosaïque des sept vues), avec leur légende en français et en
+anglais. `node scripts/composer-apercus.mjs [widget]` compose `published/w/<widget>/vignette.jpg`
+(carte de l'accueil, image de partage) et `site/assets/widgets.jpg` (les cinq, en tête de l'accueil et
+sur le hub). Le script demande Playwright, qui n'est pas une dépendance du dépôt : il se lance à la main
+quand une vue change, et ses sorties sont versionnées. Sur la page, la vue principale tient lieu
+d'aperçu et les deux autres s'affichent dessous, sauf celles que la fiche montre déjà plus bas. Une
+capture : fenêtre 1120 × 700, échelle 2, mode clair, données de démonstration, rangée sous
+`published/w/<widget>/vues/`.
+
 **Apparence** : les pages de la vitrine suivent le design system maison, avec Grist en couleur
 principale (les widgets vivent dans Grist). `published/maison/` est une copie à l'identique du dossier
 `ds/` du hub nic01asfr.github.io (thème, polices, vérificateur) ; `published/maison/hote.css` se

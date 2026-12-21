@@ -133,7 +133,7 @@ function rendre(id) {
       bloc.push('');
     }
   } else {
-    const ap = ['apercu.png', 'apercu.jpg'].find((f) => fs.existsSync(path.join(PUBLIE, 'w', id, f)));
+    const ap = ['vignette.jpg', 'apercu.png', 'apercu.jpg'].find((f) => fs.existsSync(path.join(PUBLIE, 'w', id, f)));
     if (ap) bloc.push(SEPARATEUR, image(base, id, ap, `${nom} en fonctionnement`));
   }
 

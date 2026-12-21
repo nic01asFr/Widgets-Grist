@@ -173,9 +173,9 @@ function majProjet(projet) {
   try {
     // La fiche de presentation est exclue : elle vit dans le dossier du widget,
     // et l'y avoir ajoutee datait tous les projets du jour ou la vitrine est
-    // nee — « mis a jour aujourd'hui » partout, donc nulle part.
+    // nee — « mis a jour aujourd'hui » partout, donc nulle part. Sa traduction anglaise de meme.
     const d = execFileSync('git', ['log', '-1', '--format=%cI', '--',
-      `published/${projet.id}`, `:(exclude)published/${projet.id}/vitrine.json`],
+      `published/${projet.id}`, `:(exclude)published/${projet.id}/vitrine.json`, `:(exclude)published/${projet.id}/vitrine.en.json`],
       { cwd: RACINE, encoding: 'utf8' }).trim();
     if (d) return d;
   } catch (_) { /* pas d'historique ici : on retombe sur le manifeste */ }
@@ -223,7 +223,8 @@ function baseDe(widgets) {
  * avec ou sans barre finale, ou suivie d'un parametre de campagne.
  */
 function entete({ url, titre, description, image, langues = null }) {
-  const abs = image && url ? new URL(image, url).href : '';
+  // Les images restent a cote de la page francaise : une page anglaise (en/w/…) les y cherche.
+  const abs = image && url ? new URL(image, langues ? langues.fr : url).href : '';
   const lignes = [
     `<link rel="canonical" href="${echapper(url)}">`,
     ...(langues ? [`<link rel="alternate" hreflang="fr" href="${echapper(langues.fr)}">`, `<link rel="alternate" hreflang="en" href="${echapper(langues.en)}">`,
@@ -1274,6 +1275,11 @@ section { margin: 0 0 3rem; }
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
 .encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
 .apercu { margin-top: 0; }
+.vues { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vues figure { margin: 0; }
+.vues img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--kit-bord); border-radius: var(--rayon-grand, 4px); background: var(--kit-surface); }
+.vues .portrait img { object-fit: contain; background: var(--kit-accent-fond); padding: .5rem; }
+.vues figcaption { font-size: .9375rem; margin-top: .4rem; color: var(--kit-texte-2); }
 .cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
   overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
 .cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1308,12 +1314,53 @@ section { margin: 0 0 3rem; }
  * difference invisible a l'oeil.
  */
 function apercuDe(id) {
+  // Les vues declarees dans site/apercus.json d'abord : la vue principale, ou pour une suite
+  // (« mosaique ») la vignette qui les montre toutes.
+  const spec = vuesDe(id);
+  if (spec && spec.forme === 'principale' && fs.existsSync(path.join(PUBLIE, 'w', id, spec.vues[0].image))) return spec.vues[0].image;
+  if (spec && spec.forme === 'mosaique' && vignetteDe(id)) return vignetteDe(id);
   // `jpeg` en dernier : un widget qui a deja un png ou un jpg garde le sien,
   // et une capture enregistree en .jpeg cesse d'etre ignoree en silence.
   for (const ext of ['png', 'jpg', 'jpeg']) {
     if (fs.existsSync(path.join(PUBLIE, 'w', id, `apercu.${ext}`))) return `apercu.${ext}`;
   }
   return '';
+}
+
+/**
+ * Les vues d'un widget, telles que site/apercus.json les declare (scripts/composer-apercus.mjs en
+ * compose la vignette). Rien pour un widget qui n'en declare pas.
+ */
+let APERCUS = null;
+function vuesDe(id) {
+  if (!APERCUS) {
+    const f = path.join(RACINE, 'site', 'apercus.json');
+    APERCUS = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).widgets || {} : {};
+  }
+  return APERCUS[id] || null;
+}
+
+/** La vignette composee (scripts/composer-apercus.mjs) : carte de l'accueil et image de partage. */
+function vignetteDe(id) {
+  return fs.existsSync(path.join(PUBLIE, 'w', id, 'vignette.jpg')) ? 'vignette.jpg' : '';
+}
+
+/**
+ * Les deux vues secondaires, sous l'aperçu de tete. Une vue que la fiche montre deja plus bas n'est
+ * pas repetee : seules restent celles qui n'apparaissent nulle part ailleurs sur la page.
+ */
+function blocVues(p) {
+  const spec = vuesDe(p.id);
+  if (!spec || spec.forme !== 'principale') return '';
+  const fiche = JSON.stringify(p.presentation || {});
+  const vues = spec.vues.slice(1).filter((v) => !fiche.includes(`"${v.image}"`) && fs.existsSync(path.join(PUBLIE, 'w', p.id, v.image)));
+  if (!vues.length) return '';
+  return `    <div class="vues">
+${vues.map((v) => {
+    const legende = v.legende[LANGUE] || v.legende.fr;
+    return `      <figure${v.portrait ? ' class="portrait"' : ''}><img src="${echapper(v.image)}" alt="${echapper(legende)}" loading="lazy"${v.cadrage ? ` style="object-position:${echapper(v.cadrage)}"` : ''}><figcaption>${echapper(legende)}</figcaption></figure>`;
+  }).join('\n')}
+    </div>`;
 }
 
 /**
@@ -1405,6 +1452,7 @@ function sectionApercu(p, image) {
   return `  <section class="apercu">
 ${cadre({ url, image, alt: LANGUE === 'en' ? `Preview of the ${p.presentation.nom || p.id} widget` : `Aperçu du widget ${p.presentation.nom || p.id}` })}
     <p class="mention">${enLigne(mention)}</p>
+${blocVues(p)}
   </section>`;
 }
 
@@ -1570,7 +1618,7 @@ function rendreProjet(p, maintenant, base = '') {
     description,
     racine: '../../',
     autre,
-    meta: url ? entete({ url, titre, description, image, langues }) : '',
+    meta: url ? entete({ url, titre, description, image: vignetteDe(p.id) || image, langues }) : '',
     ld: url ? donneesStructurees({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',

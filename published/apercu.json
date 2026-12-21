@@ -8,10 +8,10 @@
   },
   "og": "https://nic01asfr.github.io/Widgets-Grist/og.png",
   "image": {
-    "src": "https://nic01asfr.github.io/Widgets-Grist/assets/widgets.webp",
+    "src": "https://nic01asfr.github.io/Widgets-Grist/assets/widgets.jpg",
     "alt": {
-      "fr": "Aperçus des cinq widgets : carte 3D d’Atlas, Kanban de TaskFlow, formulaire, import qgis2grist, éditeur d’Artefactory",
-      "en": "Previews of the five widgets: Atlas 3D map, TaskFlow Kanban, a form, qgis2grist import, Artefactory editor"
+      "fr": "Les cinq widgets : la scène 3D d’Atlas, le Kanban de TaskFlow, un formulaire publié, l’analyse d’un projet par qgis2grist, un composant dans Artefactory",
+      "en": "The five widgets: the Atlas 3D scene, the TaskFlow Kanban, a published form, a project analysed by qgis2grist, a component in Artefactory"
     }
   }
 }

@@ -44,6 +44,7 @@
         /* Header */
         .header { background: var(--bg); border-bottom: 1px solid var(--border); padding: 8px 12px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .header.hidden { display: none; }
+        .demo-badge { background: #FEF3C7; color: #78350F; border-radius: 4px; padding: 1px 6px; margin-right: 8px; font-weight: 600; }
         .header-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--ai-gradient); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
         .header-info { flex: 1; min-width: 0; }
         .header-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -490,7 +491,7 @@
             <span id="footerLines">📝 -</span>
             <span id="footerCursor">Ln 1, Col 1</span>
         </div>
-        <span>Artefactory AI v11</span>
+        <span><span id="demoBadge" class="demo-badge" hidden>Démonstration : rien n’est enregistré</span> Artefactory AI v11</span>
     </div>
     
     <!-- Quick Prompt Overlay (Ctrl+K) -->
@@ -938,6 +939,144 @@ function injectGristBridge(html) {
     );
 }
 
+// ============ DÉMO (hors Grist) ============
+// Ouvert seul dans un navigateur (page de présentation, lien direct), le widget n'a pas de document :
+// chaque appel à grist.docApi échouait et l'écran s'ouvrait sur un bandeau d'erreur. Hors Grist, un
+// document en mémoire prend le relais, avec quelques artefacts d'exemple. Rien n'est enregistré.
+function estDemo() {
+    try {
+        if (/[?&](demo|vitrine)(=|&|$)/.test(location.search)) return true;
+        return window.self === window.top;
+    } catch (e) { return false; }
+}
+
+const DEMO_PROJETS = {
+    id: [1, 2, 3, 4, 5, 6],
+    Nom: ['Refonte du portail', 'Application terrain', 'Migration des données', 'Tableau de bord RH', 'Formulaire de consultation', 'Catalogue des services'],
+    Statut: ['En cours', 'En cours', 'Terminé', 'À faire', 'En revue', 'En cours'],
+    Avancement: [60, 35, 100, 0, 80, 45],
+    Budget: [42, 28, 15, 12, 9, 20]
+};
+
+const DEMO_ARTEFACTS = [
+    { Nom: 'Tableau de bord des projets', Type: 'react', Description: 'Avancement et budget, lus dans la table Projets', IsDoc: false, Code: `const PROJETS = [
+  { nom: 'Portail', avancement: 60, budget: 42, statut: 'En cours' },
+  { nom: 'Terrain', avancement: 35, budget: 28, statut: 'En cours' },
+  { nom: 'Migration', avancement: 100, budget: 15, statut: 'Terminé' },
+  { nom: 'RH', avancement: 0, budget: 12, statut: 'À faire' },
+  { nom: 'Consultation', avancement: 80, budget: 9, statut: 'En revue' },
+  { nom: 'Catalogue', avancement: 45, budget: 20, statut: 'En cours' }
+];
+
+const App = () => {
+  const total = PROJETS.reduce((s, p) => s + p.budget, 0);
+  const moyenne = Math.round(PROJETS.reduce((s, p) => s + p.avancement, 0) / PROJETS.length);
+  return (
+    <div className="min-h-screen bg-slate-50 p-6 space-y-4">
+      <h1 className="text-2xl font-bold text-slate-800">Projets de l'année</h1>
+      <div className="grid grid-cols-3 gap-4">
+        <Card><CardContent className="p-4"><p className="text-sm text-slate-500">Projets</p><p className="text-3xl font-bold">{PROJETS.length}</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-sm text-slate-500">Avancement moyen</p><p className="text-3xl font-bold">{moyenne} %</p></CardContent></Card>
+        <Card><CardContent className="p-4"><p className="text-sm text-slate-500">Budget engagé</p><p className="text-3xl font-bold">{total} k€</p></CardContent></Card>
+      </div>
+      <Card><CardContent className="p-4">
+        <p className="font-semibold text-slate-700 mb-2">Avancement par projet</p>
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={PROJETS}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="nom" /><YAxis unit="%" /><Tooltip />
+            <Bar dataKey="avancement" name="Avancement" fill="#3E5DE7" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </CardContent></Card>
+      <div className="flex flex-wrap gap-2">
+        {PROJETS.map(p => <Badge key={p.nom} variant={p.statut === 'Terminé' ? 'success' : 'default'}>{p.nom} : {p.statut}</Badge>)}
+      </div>
+    </div>
+  );
+};` },
+    { Nom: 'Circuit de validation', Type: 'mermaid', Description: 'Le parcours d\u2019une demande, de la saisie à la décision', IsDoc: false, Code: `flowchart LR
+  A[Demande saisie] --> B{Complète ?}
+  B -- non --> C[Retour au demandeur]
+  C --> A
+  B -- oui --> D[Instruction]
+  D --> E{Avis du service}
+  E -- favorable --> F[Validation]
+  E -- réservé --> G[Arbitrage]
+  G --> F
+  F --> H[Notification]` },
+    { Nom: 'Liste des projets', Type: 'grist', Description: 'Widget Grist : lit la table Projets du document', IsDoc: false, Code: `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://docs.getgrist.com/grist-plugin-api.js"><\/script>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-50 p-4">
+  <h1 class="text-xl font-bold text-slate-800 mb-3">Projets</h1>
+  <div id="liste" class="space-y-2">Chargement…</div>
+  <script>
+    grist.ready({ requiredAccess: 'read table' });
+    grist.docApi.fetchTable('Projets').then(t => {
+      document.getElementById('liste').innerHTML = t.id.map((id, i) => \`
+        <div class="bg-white rounded-lg shadow-sm p-3 flex items-center gap-3">
+          <span class="flex-1 font-medium text-slate-800">\${t.Nom[i]}</span>
+          <span class="text-sm text-slate-500">\${t.Statut[i]}</span>
+          <span class="w-24 h-2 bg-slate-200 rounded"><span class="block h-2 rounded bg-blue-600" style="width:\${t.Avancement[i]}%"></span></span>
+        </div>\`).join('');
+    });
+  <\/script>
+</body>
+</html>` },
+    { Nom: 'Pictogramme de service', Type: 'svg', Description: 'Un pictogramme simple, en SVG', IsDoc: false, Code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect x="20" y="20" width="160" height="160" rx="28" fill="#3E5DE7"/>
+  <rect x="56" y="56" width="40" height="40" rx="6" fill="#fff"/>
+  <rect x="104" y="56" width="40" height="40" rx="6" fill="#fff" opacity=".7"/>
+  <rect x="56" y="104" width="40" height="40" rx="6" fill="#fff" opacity=".7"/>
+  <rect x="104" y="104" width="40" height="40" rx="6" fill="#C83F49"/>
+</svg>` },
+    { Nom: 'Conventions des artefacts', Type: 'markdown', Description: 'Documentation fournie à l\u2019assistant comme contexte', IsDoc: true, Code: `# Conventions des artefacts
+
+- Un artefact par besoin, nommé par ce qu'il montre.
+- Les couleurs viennent du thème du document.
+- Un widget Grist lit ses tables par \`grist.docApi\` et n'écrit qu'avec l'accord de la personne.
+- Texte en français, ton impersonnel.` }
+];
+
+function installerDemo() {
+    const tables = { Artefacts: { id: [] }, Projets: DEMO_PROJETS };
+    TABLE_COLS.forEach(c => tables.Artefacts[c.id] = []);
+    const ajouter = (t, champs) => {
+        const tab = tables[t]; const id = (tab.id.length ? Math.max(...tab.id) : 0) + 1;
+        tab.id.push(id);
+        Object.keys(tab).forEach(k => { if (k !== 'id') tab[k].push(champs[k] !== undefined ? champs[k] : null); });
+        return id;
+    };
+    DEMO_ARTEFACTS.forEach(a => ajouter('Artefacts', a));
+    const copie = t => JSON.parse(JSON.stringify(t));
+    window.grist = Object.assign(window.grist || {}, {
+        ready: () => {},
+        docApi: {
+            listTables: async () => Object.keys(tables),
+            fetchTable: async (t) => { if (!tables[t]) throw new Error('Table inconnue : ' + t); return copie(tables[t]); },
+            applyUserActions: async (actions) => {
+                const res = [];
+                for (const [op, t, id, champs] of actions) {
+                    const tab = tables[t];
+                    if (op === 'AddRecord' && tab) res.push(ajouter(t, champs || {}));
+                    else if (op === 'UpdateRecord' && tab) { const i = tab.id.indexOf(id); if (i >= 0) Object.entries(champs || {}).forEach(([k, v]) => { if (tab[k]) tab[k][i] = v; }); res.push(null); }
+                    else if (op === 'RemoveRecord' && tab) { const i = tab.id.indexOf(id); if (i >= 0) Object.keys(tab).forEach(k => tab[k].splice(i, 1)); res.push(null); }
+                    else res.push(null);
+                }
+                return { retValues: res };
+            },
+            getAccessToken: async () => { throw new Error('Pas de document en démonstration'); }
+        },
+        onRecords: () => {}, onRecord: () => {}, onOptions: () => {}, setCursorPos: () => {}
+    });
+    document.getElementById('demoBadge').hidden = false;
+}
+
 // ============ INITIALIZATION ============
 async function init() {
     console.log('🚀 Artefactory AI v11 - Documentation contextuelle');
@@ -950,6 +1089,7 @@ async function init() {
     window.addEventListener('message', onMessage);
     window.addEventListener('keydown', onKeyDown);
     
+    if (estDemo()) installerDemo();
     grist.ready({ requiredAccess: 'full' });
     
     try {
@@ -1494,6 +1634,7 @@ const REACT_TEMPLATE = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta n
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"><\/script>
 <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"><\/script>
 <script src="https://cdn.tailwindcss.com"><\/script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"><\/script>
 <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"><\/script>
 <style>*{box-sizing:border-box}html,body,#root{margin:0;min-height:100%;height:auto}body{font-family:system-ui,sans-serif}.err-box{padding:20px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;margin:16px;color:#991b1b}</style>
 </head><body><div id="root"></div>
@@ -1600,7 +1741,7 @@ async function renderMermaid(code) {
     }
     
     const id = 'mm-' + Date.now();
-    frame.innerHTML = `<div style="width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px;background:#f8fafc"><div id="${id}"></div></div>`;
+    frame.innerHTML = `<div style="width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px;background:#f8fafc"><div id="${id}" style="width:100%;text-align:center"></div></div>`;
     
     try {
         const { svg } = await mermaid.render(id + '-svg', code);
@@ -1748,7 +1889,9 @@ function onMessage(e) {
     }
     if (d.type === 'console') {
         addConsole(d.method, d.args);
-        if (d.method === 'error') {
+        // Les avertissements de React en développement passent par console.error (« Warning: … ») sans
+        // être des erreurs : Recharts en émet à chaque rendu, et chacun déclenchait une correction.
+        if (d.method === 'error' && !/^Warning:/.test(String(d.args[0] || ''))) {
             state.consoleErrors.push(d.args.join(' '));
             checkAutoCorrect();
         }
@@ -2016,6 +2159,8 @@ function handleAIResponse(result) {
 
 function checkAutoCorrect() {
     if (!document.getElementById('autoCorrect').checked) return;
+    // Sans assistant branché, une correction ne peut qu'échouer : rien à lancer.
+    if (!document.getElementById('webhookUrl').value.trim()) return;
     if (state.aiProcessing) return;
     if (state.aiCorrectionCount >= 3) {
         addAIMessage('system', '⚠️ Limite de corrections automatiques atteinte (3/3)');

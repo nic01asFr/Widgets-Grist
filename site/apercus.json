@@ -1,0 +1,54 @@
+{
+  "_source": "Les vignettes des widgets : scripts/composer-apercus.mjs compose published/w/<widget>/vignette.jpg à partir de ces vues ; les légendes s'affichent sous l'aperçu de la page. Les images sont relatives à published/w/<widget>/. Captures : fenêtre 1120 x 700, échelle 2, mode clair, données de démonstration.",
+  "widgets": {
+    "atlas": {
+      "nom": "Atlas",
+      "forme": "principale",
+      "vues": [
+        { "image": "cas-jour.jpg", "cadrage": "35% 50%", "legende": { "fr": "La scène en 3D, de jour", "en": "The 3D scene, by day" } },
+        { "image": "cas-nuit.jpg", "cadrage": "55% 45%", "legende": { "fr": "La même scène, de nuit", "en": "The same scene, at night" } },
+        { "image": "cas-releve-mobile.jpg", "portrait": true, "legende": { "fr": "Un relevé sur téléphone", "en": "A survey on a phone" } }
+      ]
+    },
+    "taskflow": {
+      "nom": "TaskFlow",
+      "forme": "mosaique",
+      "vues": [
+        { "image": "vues/kanban.jpg", "cadrage": "0% 0%", "legende": { "fr": "Kanban", "en": "Kanban" } },
+        { "image": "vues/gantt.jpg", "cadrage": "0% 0%", "legende": { "fr": "Gantt", "en": "Gantt" } },
+        { "image": "vues/calendar.jpg", "cadrage": "0% 0%", "legende": { "fr": "Calendrier", "en": "Calendar" } },
+        { "image": "vues/dashboard.jpg", "cadrage": "0% 0%", "legende": { "fr": "Tableau de bord", "en": "Dashboard" } },
+        { "image": "vues/plan.jpg", "cadrage": "0% 0%", "legende": { "fr": "Plan de charge", "en": "Workload" } },
+        { "image": "vues/cra.jpg", "cadrage": "0% 0%", "legende": { "fr": "Feuille de temps", "en": "Timesheet" } },
+        { "image": "vues/orgchart.jpg", "cadrage": "0% 0%", "legende": { "fr": "Organigramme", "en": "Org chart" } }
+      ]
+    },
+    "grist_forms": {
+      "nom": "Form Builder",
+      "forme": "principale",
+      "vues": [
+        { "image": "apercu.jpeg", "cadrage": "38% 0%", "legende": { "fr": "Un formulaire publié", "en": "A published form" } },
+        { "image": "cas-terrain.jpeg", "portrait": true, "legende": { "fr": "Sur le terrain", "en": "In the field" } },
+        { "image": "cas-synthese.jpeg", "cadrage": "35% 20%", "legende": { "fr": "La synthèse des réponses", "en": "The summary of the answers" } }
+      ]
+    },
+    "qgis2grist": {
+      "nom": "qgis2grist",
+      "forme": "principale",
+      "vues": [
+        { "image": "vues/analyse.jpg", "cadrage": "0% 30%", "legende": { "fr": "Les champs QGIS et leur type dans Grist", "en": "QGIS fields and their Grist type" } },
+        { "image": "vues/carte.jpg", "cadrage": "50% 60%", "legende": { "fr": "La carte des couches importées", "en": "The map of the imported layers" } },
+        { "image": "vues/carte-originale.jpg", "cadrage": "50% 60%", "legende": { "fr": "La carte d’origine, pour comparer", "en": "The original map, to compare" } }
+      ]
+    },
+    "artefactory": {
+      "nom": "Artefactory",
+      "forme": "principale",
+      "vues": [
+        { "image": "vues/tableau-de-bord.jpg", "cadrage": "0% 0%", "legende": { "fr": "Un composant React, son code à côté", "en": "A React component, with its code" } },
+        { "image": "vues/diagramme.jpg", "cadrage": "50% 55%", "legende": { "fr": "Un diagramme Mermaid", "en": "A Mermaid diagram" } },
+        { "image": "vues/widget-et-assistant.jpg", "cadrage": "100% 0%", "legende": { "fr": "Un widget Grist et l’assistant", "en": "A Grist widget and the assistant" } }
+      ]
+    }
+  }
+}

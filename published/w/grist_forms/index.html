@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/">
 <meta property="og:title" content="Form Builder — widget Grist">
 <meta property="og:description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
-<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/apercu.jpeg">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/vignette.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Form Builder — widget Grist">
 <meta name="twitter:description" content="Un formulaire n&#39;est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près. Composer, mettre en ligne et dépouiller se font dans le même document — et la synthèse relit les réponses avec la définition qui les a produites.">
@@ -111,6 +111,11 @@ section { margin: 0 0 3rem; }
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
 .encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
 .apercu { margin-top: 0; }
+.vues { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vues figure { margin: 0; }
+.vues img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--kit-bord); border-radius: var(--rayon-grand, 4px); background: var(--kit-surface); }
+.vues .portrait img { object-fit: contain; background: var(--kit-accent-fond); padding: .5rem; }
+.vues figcaption { font-size: .9375rem; margin-top: .4rem; color: var(--kit-texte-2); }
 .cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
   overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
 .cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -354,6 +359,7 @@ main > .chapeau + .annexe-bloc { margin-top: 2.6rem; }
       <button type="button" class="lancer">Lancer l’aperçu</button>
     </div>
     <p class="mention">L’aperçu est la démonstration elle-même : six formulaires à remplir, sans document Grist derrière. Les cartes se chargent vraiment, le dessin produit vraiment une image — seul l’envoi est simulé.</p>
+
   </section>
   <section class="chiffres reveler">
     <div><b>0</b><span>service tiers entre la réponse et la table</span></div>

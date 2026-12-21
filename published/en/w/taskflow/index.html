@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/">
 <meta property="og:title" content="TaskFlow — Grist widget">
 <meta property="og:description" content="A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.">
-<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/en/w/taskflow/apercu.png">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/w/taskflow/vignette.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TaskFlow — Grist widget">
 <meta name="twitter:description" content="A project management suite that works on the document’s own tables: the same tasks seen as a board, a schedule, a calendar, a workload per person. The view changes, not the data.">
@@ -111,6 +111,11 @@ section { margin: 0 0 3rem; }
   border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
 .encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
 .apercu { margin-top: 0; }
+.vues { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vues figure { margin: 0; }
+.vues img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--kit-bord); border-radius: var(--rayon-grand, 4px); background: var(--kit-surface); }
+.vues .portrait img { object-fit: contain; background: var(--kit-accent-fond); padding: .5rem; }
+.vues figcaption { font-size: .9375rem; margin-top: .4rem; color: var(--kit-texte-2); }
 .cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
   overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
 .cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -155,10 +160,11 @@ section { margin: 0 0 3rem; }
   </div>
   <section class="apercu">
     <div class="cadre" data-widget="https://nic01asFr.github.io/Widgets-Grist/taskflow/?vitrine=1">
-      <img src="../../../w/taskflow/apercu.png" alt="Preview of the TaskFlow widget" loading="lazy">
+      <img src="../../../w/taskflow/vignette.jpg" alt="Preview of the TaskFlow widget" loading="lazy">
       <button type="button" class="lancer">Launch the preview</button>
     </div>
     <p class="mention">The preview runs in the browser, with no Grist document: its data is fictitious.</p>
+
   </section>
   <section>
     <h2>What it does</h2>

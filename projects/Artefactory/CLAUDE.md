@@ -17,6 +17,20 @@ SVG, Mermaid, Markdown) stockés directement comme lignes d'une table Grist.
   plusieurs artefacts en application multi-routes. C'est une factory simple,
   pas un runtime.
 
+## Démonstration hors Grist
+
+Ouvert seul dans un navigateur (page de la vitrine, lien direct, `?demo` ou `?vitrine`), le widget n'a
+pas de document. `installerDemo()` (section `DÉMO`) remplace alors `grist.docApi` par un document en
+mémoire : une table `Artefacts` avec cinq artefacts d'exemple (React, Mermaid, widget Grist, SVG,
+Markdown de documentation) et une table `Projets` que le widget Grist d'exemple lit par le pont. Rien
+n'est enregistré, et la barre d'état le dit. Avant, chaque appel échouait et l'écran s'ouvrait sur
+« Erreur: Unknown forward destination: grist ».
+
+Deux corrections sont venues avec : Recharts 2 (UMD) a besoin de `PropTypes` en global, chargé avant
+lui dans `REACT_TEMPLATE` (sinon tout graphique échouait) ; et les avertissements de React en
+développement (`console.error("Warning: …")`) ne déclenchent plus l'auto-correction, qui ne part pas
+non plus sans webhook configuré.
+
 ## Architecture
 
 Fichier unique : [index.html](index.html). Sections par marqueurs `// ============ XXX ============` :

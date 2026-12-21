@@ -738,3 +738,46 @@ test('les pages anglaises existent, sont en anglais, passent le vérificateur et
   }
   assert.deepEqual(morts, []);
 });
+
+/* ---------- les vues et les vignettes ---------- */
+
+test('chaque widget déclare ses vues, légendées en deux langues, et sa vignette est composée', () => {
+  const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'apercus.json'), 'utf8')).widgets;
+  const manques = [];
+  for (const [id, w] of Object.entries(spec)) {
+    const dossier = path.join(__dirname, '..', 'published', 'w', id);
+    if (!['principale', 'mosaique'].includes(w.forme)) manques.push(`${id} : forme inconnue ${w.forme}`);
+    if (w.forme === 'principale' && w.vues.length !== 3) manques.push(`${id} : une vue principale et deux secondaires`);
+    for (const v of w.vues) {
+      if (!fs.existsSync(path.join(dossier, v.image))) manques.push(`${id} : ${v.image} absente`);
+      if (!v.legende || !v.legende.fr || !v.legende.en) manques.push(`${id} : ${v.image} sans légende fr et en`);
+    }
+    if (!fs.existsSync(path.join(dossier, 'vignette.jpg'))) manques.push(`${id} : vignette.jpg absente (node scripts/composer-apercus.mjs ${id})`);
+  }
+  for (const id of fichesBilingues()) if (!spec[id]) manques.push(`${id} : pas de vues dans site/apercus.json`);
+  assert.deepEqual(manques, []);
+});
+
+test('l’image de partage de chaque page existe, en français comme en anglais', () => {
+  const racine = path.join(__dirname, '..', 'published');
+  const base = 'https://nic01asfr.github.io/Widgets-Grist/';
+  const pages = [];
+  const parcourir = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+    const c = path.join(d, f.name); if (f.isDirectory()) parcourir(c); else if (f.name === 'index.html') pages.push(c); } };
+  parcourir(path.join(racine, 'w')); parcourir(path.join(racine, 'en', 'w'));
+  const morts = [];
+  for (const f of pages) {
+    const m = fs.readFileSync(f, 'utf8').match(/property="og:image" content="([^"]+)"/);
+    if (!m) continue;
+    if (!m[1].startsWith(base) || !fs.existsSync(path.join(racine, m[1].slice(base.length)))) morts.push(`${path.relative(racine, f)} → ${m[1]}`);
+  }
+  assert.deepEqual(morts, []);
+});
+
+test('une vue déjà montrée plus bas dans la page n’est pas répétée sous l’aperçu', () => {
+  // Form Builder montre le terrain et la synthèse dans ses contextes : pas de bandeau de vues.
+  const forms = fs.readFileSync(path.join(__dirname, '..', 'published', 'w', 'grist_forms', 'index.html'), 'utf8');
+  assert.ok(!forms.includes('class="vues"'));
+  const q = fs.readFileSync(path.join(__dirname, '..', 'published', 'w', 'qgis2grist', 'index.html'), 'utf8');
+  assert.match(q, /class="vues"[\s\S]*vues\/carte\.jpg[\s\S]*vues\/carte-originale\.jpg/);
+});
