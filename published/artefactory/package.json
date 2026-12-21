@@ -1,6 +1,6 @@
 {
   "name": "artefactory",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "IDE no-code embarqué dans Grist : créer, éditer et prévisualiser ses widgets (React, HTML, SVG, Mermaid, Markdown) avec assistant IA optionnel",
   "authors": [
     {

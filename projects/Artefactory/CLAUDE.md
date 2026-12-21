@@ -23,7 +23,8 @@ Ouvert seul dans un navigateur (page de la vitrine, lien direct, `?demo` ou `?vi
 pas de document. `installerDemo()` (section `DÉMO`) remplace alors `grist.docApi` par un document en
 mémoire : une table `Artefacts` avec cinq artefacts d'exemple (React, Mermaid, widget Grist, SVG,
 Markdown de documentation) et une table `Projets` que le widget Grist d'exemple lit par le pont. Rien
-n'est enregistré, et la barre d'état le dit. Avant, chaque appel échouait et l'écran s'ouvrait sur
+n'est enregistré, et la barre d'état le dit. `window.grist` est remplacé par un objet neuf : les propriétés de celui de
+`grist-plugin-api.js` sont en lecture seule (`npm run test:artefactory` le vérifie). Avant, chaque appel échouait et l'écran s'ouvrait sur
 « Erreur: Unknown forward destination: grist ».
 
 Deux corrections sont venues avec : Recharts 2 (UMD) a besoin de `PropTypes` en global, chargé avant

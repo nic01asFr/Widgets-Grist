@@ -1054,7 +1054,10 @@ function installerDemo() {
     };
     DEMO_ARTEFACTS.forEach(a => ajouter('Artefacts', a));
     const copie = t => JSON.parse(JSON.stringify(t));
-    window.grist = Object.assign(window.grist || {}, {
+    // Un objet neuf, pas une modification de celui de grist-plugin-api.js : ses proprietes sont en
+    // lecture seule (accesseurs non configurables), et les reecrire levait une erreur qui bloquait
+    // l'ecran sur « Initialisation… ».
+    window.grist = {
         ready: () => {},
         docApi: {
             listTables: async () => Object.keys(tables),
@@ -1072,8 +1075,9 @@ function installerDemo() {
             },
             getAccessToken: async () => { throw new Error('Pas de document en démonstration'); }
         },
-        onRecords: () => {}, onRecord: () => {}, onOptions: () => {}, setCursorPos: () => {}
-    });
+        onRecords: () => {}, onRecord: () => {}, onOptions: () => {}, setCursorPos: () => {},
+        getTable: () => ({ create: async () => {}, update: async () => {} })
+    };
     document.getElementById('demoBadge').hidden = false;
 }
 
