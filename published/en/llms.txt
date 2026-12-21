@@ -1,6 +1,6 @@
 # Widgets-Grist
 
-> Open-source Grist widgets that turn a document into a working tool: map, schedule, form, workload, and the chain that builds them.
+> Open-source widgets to work with the data of a Grist document: maps, planning, forms, field surveys, and the chain to build them.
 
 A collaborative spreadsheet already holds the data, the permissions and the history. This repository adds what it takes to make it a working tool: views that read the tables instead of copying them (map, schedule, form, workload) and the chain that builds them.
 

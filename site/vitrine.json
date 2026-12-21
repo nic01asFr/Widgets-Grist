@@ -21,10 +21,10 @@
     }
   },
   "fr": {
-    "titre": "Widgets-Grist — des documents Grist qui deviennent des applications",
-    "description": "Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.",
+    "titre": "Widgets-Grist — des widgets pour exploiter les données de Grist",
+    "description": "Widgets libres pour exploiter les données d’un document Grist : carte, planning, formulaires, relevés de terrain, et la chaîne pour les fabriquer.",
     "sur": "Widgets libres pour Grist",
-    "h1": "Des documents Grist qui deviennent des applications métier, sur mesure",
+    "h1": "Des widgets pour exploiter les données de Grist, au bureau et sur le terrain",
     "chapo": "Un tableur collaboratif porte déjà les données, les droits et l'historique. Ce dépôt ajoute ce qui manque pour en faire un outil de travail : des vues qui lisent ces tables au lieu de les copier — carte, planning, formulaire, plan de charge — et la chaîne qui permet de les fabriquer.",
     "actions": [
       {
@@ -343,10 +343,10 @@
     ]
   },
   "en": {
-    "titre": "Widgets-Grist — Grist documents that become business apps",
-    "description": "Open-source Grist widgets that turn a document into a working tool: map, schedule, form, workload, and the chain that builds them.",
+    "titre": "Widgets-Grist — widgets to work with Grist data",
+    "description": "Open-source widgets to work with the data of a Grist document: maps, planning, forms, field surveys, and the chain to build them.",
     "sur": "Open-source widgets for Grist",
-    "h1": "Grist documents that become tailor-made business applications",
+    "h1": "Widgets to work with Grist data, at the desk and in the field",
     "chapo": "A collaborative spreadsheet already holds the data, the permissions and the history. This repository adds what it takes to make it a working tool: views that read the tables instead of copying them (map, schedule, form, workload) and the chain that builds them.",
     "actions": [
       {

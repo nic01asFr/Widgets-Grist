@@ -1,6 +1,6 @@
-# Des documents Grist qui deviennent des applications métier, sur mesure
+# Des widgets pour exploiter les données de Grist, au bureau et sur le terrain
 
-> Widgets libres qui font d’un document Grist un outil de travail : carte, planning, formulaire, plan de charge, et la chaîne pour les fabriquer.
+> Widgets libres pour exploiter les données d’un document Grist : carte, planning, formulaires, relevés de terrain, et la chaîne pour les fabriquer.
 
 - Dépôt : https://github.com/nic01asFr/Widgets-Grist
 - Catalogue Grist (manifest) : https://nic01asfr.github.io/Widgets-Grist/manifest.json
