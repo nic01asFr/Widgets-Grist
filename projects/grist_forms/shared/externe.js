@@ -311,6 +311,14 @@
         avertissements.push('« ' + libelleDe(f) + ' » : une pièce jointe ne peut pas être envoyée depuis une page hors de Grist ; cette question ne fonctionnera pas.');
       }
     });
+    var liees = [];
+    champsRef(formDef).forEach(function (f) {
+      var nom = '« ' + tableDe(f) + ' »';
+      if (liees.indexOf(nom) === -1) liees.push(nom);
+    });
+    if (liees.length) {
+      avertissements.push('Listes copiées dans la page, lisibles par quiconque l’obtient : ' + liees.join(', ') + '. Régénérez la page quand elles changent.');
+    }
     if (errors.length) return { ok: false, errors: errors, avertissements: avertissements, incompatibles: incompatibles, actions: [] };
 
     var m = formuleMotifs(formDef, t);
@@ -365,6 +373,84 @@
     return [['CreateViewSection', tableRef, 0, 'form', null, null]];
   }
 
+  // ── les listes liées ──
+
+  function tableDe(field) {
+    if (!field) return '';
+    var direct = field.refTable || (field.options && field.options.refTable);
+    if (direct) return direct;
+    var m = /^Ref(?:List)?:(.+)$/.exec(String(field.type || ''));
+    return m ? m[1] : '';
+  }
+
+  function champsRef(formDef) {
+    return champsDe(formDef).map(function (c) { return c.field; }).filter(function (f) {
+      return /^Ref(List)?(:|$)/.test(String(f.type || '')) && tableDe(f);
+    });
+  }
+
+  /**
+   * Hors de Grist, aucune table n'est lisible : on copie dans la page les lignes des
+   * tables liées, réduites à l'identifiant, au libellé et aux colonnes qui filtrent.
+   *
+   * @param {object} formDef
+   * @param {object} tables   { <tableId>: { id: [...], <colId>: [...] } } (forme colonnaire)
+   * @param {object} options  { colonneLibelle: celle du moteur, pour choisir comme lui }
+   * @returns {{ def, references, resume: [{table, colonnes, lignes}], manquantes: string[] }}
+   */
+  function figerReferences(formDef, tables, options) {
+    tables = tables || {};
+    var def = JSON.parse(JSON.stringify(formDef || {}));
+    var voulues = {};
+    var manquantes = [];
+
+    function vouloir(tableId, colId) {
+      var cols = voulues[tableId] || (voulues[tableId] = []);
+      if (colId && colId !== 'id' && cols.indexOf(colId) === -1) cols.push(colId);
+    }
+
+    var champs = champsRef(def);
+    champs.forEach(function (f) {
+      var t = tableDe(f);
+      vouloir(t);
+      var records = tables[t];
+      if (!records) return;
+      var libelle = f.options && f.options.visibleCol;
+      if (!libelle || !records[libelle]) libelle = options && options.colonneLibelle && options.colonneLibelle(records);
+      if (libelle) {
+        vouloir(t, libelle);
+        f.options = Object.assign({}, f.options, { visibleCol: libelle });
+      }
+    });
+    champs.forEach(function (f) {
+      var t = tableDe(f);
+      if (f.cascade && f.cascade.parentField) vouloir(t, f.cascade.parentRefCol);
+      var df = f.dynamicFilter;
+      if (!df || !df.parentField) return;
+      vouloir(t, df.filterColumn);
+      if (df.parentResolve !== 'refRow') return;
+      var parent = champs.filter(function (p) { return p.colId === df.parentField; })[0];
+      if (parent) vouloir(tableDe(parent), df.parentValueColumn);
+    });
+
+    var references = {};
+    var resume = [];
+    Object.keys(voulues).forEach(function (t) {
+      var records = tables[t];
+      if (!records || !records.id) { manquantes.push(t); return; }
+      var copie = { id: records.id.slice() };
+      var colonnes = [];
+      voulues[t].forEach(function (c) {
+        if (!records[c]) { manquantes.push(t + '.' + c); return; }
+        copie[c] = records[c].slice();
+        colonnes.push(c);
+      });
+      references[t] = copie;
+      resume.push({ table: t, colonnes: colonnes, lignes: copie.id.length });
+    });
+    return { def: def, references: references, resume: resume, manquantes: manquantes };
+  }
+
   // ── l'adresse du formulaire publié ──
 
   /**
@@ -376,6 +462,23 @@
     if (!m) return null;
     var racine = m[1] + m[2];
     return { racine: racine, cle: m[3], section: Number(m[4]), base: racine + '/api/s/' + m[3] };
+  }
+
+  /**
+   * L'adresse d'un document : `https://hote/o/org/<doc>/<nom>`, `.../doc/<doc>` ou `https://hote/<doc>/<nom>`.
+   * La page écrit alors dans le document lui-même, sans clé : il doit être public en écriture.
+   */
+  function lireAdresseDocument(adresse) {
+    var m = String(adresse || '').trim().match(/^(https?:\/\/[^/]+)((?:\/o\/[^/]+)?)\/(?:doc\/)?([A-Za-z0-9]{12,})(?=[/?#]|$)/);
+    if (!m) return null;
+    var racine = m[1] + m[2];
+    return { mode: 'document', racine: racine, doc: m[3], base: racine + '/api/docs/' + m[3] };
+  }
+
+  /** L'un ou l'autre : le lien d'un formulaire publié, sinon celui d'un document. */
+  function lireAdresse(adresse) {
+    var f = lireAdresseFormulaire(adresse);
+    return f ? Object.assign({ mode: 'formulaire' }, f) : lireAdresseDocument(adresse);
   }
 
   // ── la page ──
@@ -397,13 +500,13 @@
    *
    * @param {object} formDef
    * @param {object} bundles  { typesJs, sessionContextJs, carteJs, referentielJs, formatsJs, enrichirJs, saisiesJs, prefillJs, conditionsJs, limitesJs, themeJs, themeDefJs, engineJs, cssText }
-   * @param {object} opts     { adresse: <lien du formulaire publié> }
+   * @param {object} opts     { adresse: <lien du formulaire publié>, references: <lignes de figerReferences> }
    */
   function buildExternalDocument(formDef, bundles, opts) {
     bundles = bundles || {};
     opts = opts || {};
-    var guichet = lireAdresseFormulaire(opts.adresse);
-    if (!guichet) throw new Error('Adresse de formulaire publié invalide : attendu https://hôte/forms/<clé>/<section>.');
+    var guichet = lireAdresse(opts.adresse);
+    if (!guichet) throw new Error('Adresse invalide : attendu le lien d’un formulaire publié (https://hôte/forms/<clé>/<section>) ou celui d’un document.');
     var titre = (formDef && (formDef.title || formDef.id)) || 'Formulaire';
 
     var script = [
@@ -412,6 +515,7 @@
       '(function () {',
       '  var DEF = ' + jsonPourScript(formDef || {}) + ';',
       '  var GUICHET = ' + jsonPourScript(guichet.base) + ';',
+      '  var REFERENCES = ' + jsonPourScript(opts.references || {}) + ';',
       '  function nouveauRecu() {',
       '    var a = new Uint8Array(6); crypto.getRandomValues(a);',
       "    return 'R-' + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, '0'); }).join('').toUpperCase();",
@@ -441,7 +545,7 @@
       '      : { values: {}, verrouilles: [], libelles: {} };',
       '    function monter() {',
       '      window.FormEngine.mount(zone, DEF, {',
-      '        skipProbe: true, submit: envoyer,',
+      '        skipProbe: true, submit: envoyer, refRecords: REFERENCES,',
       '        values: pre.values, verrouilles: pre.verrouilles, libelles: pre.libelles,',
       '        brouillon: true',
       '      });',
@@ -488,7 +592,9 @@
     planExterne: planExterne,
     actionsFormulaireNatif: actionsFormulaireNatif,
     lireAdresseFormulaire: lireAdresseFormulaire,
+    lireAdresse: lireAdresse,
     buildExternalDocument: buildExternalDocument,
+    figerReferences: figerReferences,
     formuleMotifs: formuleMotifs,
     conditionPython: conditionPython
   };

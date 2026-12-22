@@ -285,6 +285,10 @@
   },
   "journal": [
     {
+      "version": "v1.8.1",
+      "texte": "The page served outside Grist works again, including lists taken from tables. Since its introduction, the “Prepare the table” button failed in the browser: this is fixed. Linked lists, and how they chain (pick a region, then a town of that region), are now copied into the page when it is generated: only the identifier, the label and the filtering column leave the document, and the composer asks for confirmation. The page can be shown in a frame (iframe) on another site. A question now comes first: the page saves through a published Grist form (recommended, the document stays private) or directly into the document, which then has to stay public with editing rights and can be read and changed by anyone, apart from what access rules protect. Generate the page again when the lists change. Also fixed, inside Grist and outside: a multiple-choice list filtered by another question lost the ticked choices when sending."
+    },
+    {
       "version": "v1.8.0",
       "texte": "Four inputs for the field: a photo taken on site, an audio recording, voice dictation and code scanning. In a Grist document, nothing changes for whoever fills in the form: a Grist widget has access neither to the microphone nor to the location, so each input appears as an ordinary field (choose an image or audio file, a text area, a field to type the code), never as an error. No artificial intelligence service is called from Grist. An application that can do better declares it through a contract, “hote-capacites-0.1”: the form then uses the microphone or the location, dictation is added to the text without ever overwriting it, and the warning says which service the audio is sent to. The service, the address and the key remain the person’s choice and never enter the form’s definition. A choice can also be shown with a label different from the stored value. One more command for agents, “forms_besoins_hote”, says what a form asks of its application. Existing forms are read and rendered exactly as before."
     },
