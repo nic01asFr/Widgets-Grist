@@ -1,6 +1,6 @@
 {
   "name": "grist-forms",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "Form Builder Grist — composer, remplir et dépouiller des formulaires dans un document",
   "authors": [
     {

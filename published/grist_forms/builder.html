@@ -4361,6 +4361,7 @@ function renderConditionValueInput(scope, si, fi, ruleIndex, sourceField, curren
   }
   if (sourceField.type === 'Bool') {
     return `<select class="fr-select" onchange="${onChange}">
+      ${v === '' ? '<option value="" selected>— Choisir (agit comme « Non » en attendant) —</option>' : ''}
       <option value="true" ${v === 'true' || currentValue === true ? 'selected' : ''}>Oui</option>
       <option value="false" ${v === 'false' || currentValue === false ? 'selected' : ''}>Non</option>
     </select>`;
@@ -4399,7 +4400,7 @@ function phraseConditions(compound, prior, scope) {
     const prend = FormUx.operatorTakesValue(rule.operator);
     // Une règle à moitié écrite ne se dit pas : on ne montre que ce qui est complet.
     if (!op || (prend && (rule.value == null || rule.value === ''))) return null;
-    return '« ' + (src.label || col) + ' » : ' + String(op.label).toLowerCase() + (prend ? ' « ' + String(rule.value) + ' »' : '');
+    return '« ' + (src.label || col) + ' » : ' + String(op.label).toLowerCase() + (prend ? ' « ' + (src.type === 'Bool' ? (String(rule.value) === 'true' ? 'Oui' : 'Non') : String(rule.value)) + ' »' : '');
   }).filter(Boolean);
   if (!dites.length) return '';
   const lien = compound.op === 'or' ? ' ou ' : ' et ';
@@ -5612,8 +5613,9 @@ function onSectionRule(si, ri, prop, value) {
   if (prop === 'field') {
     applyRuleSourceKey(rule, value);
     if (rule.source === 'field') {
-      rule.value = '';
       const meta = findFieldMeta(S.currentDef, rule.field);
+      // La liste Oui/Non montre « Oui » : on l'enregistre, sinon la condition n'est jamais vraie.
+      rule.value = meta && meta.type === 'Bool' ? true : '';
       const ops = FormUx.operatorsForType(meta && meta.type);
       rule.operator = (ops[0] && ops[0].value) || '==';
     }
@@ -5644,8 +5646,9 @@ function onFieldRule(si, fi, ri, prop, value) {
   if (prop === 'field') {
     applyRuleSourceKey(rule, value);
     if (rule.source === 'field') {
-      rule.value = '';
       const meta = findFieldMeta(S.currentDef, rule.field);
+      // La liste Oui/Non montre « Oui » : on l'enregistre, sinon la condition n'est jamais vraie.
+      rule.value = meta && meta.type === 'Bool' ? true : '';
       const ops = FormUx.operatorsForType(meta && meta.type);
       rule.operator = (ops[0] && ops[0].value) || '==';
     }

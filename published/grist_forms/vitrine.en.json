@@ -285,6 +285,10 @@
   },
   "journal": [
     {
+      "version": "v1.8.2",
+      "texte": "Fixed: in a condition on a Yes/No question, the “expected value” list showed “Yes” without saving it, and the condition behaved as “No”. Picking the question now saves “Yes”. On a form already saved that way, the list says so: choose the value, save, and publish again. The sentence summing up the condition says “Oui” or “Non”."
+    },
+    {
       "version": "v1.8.1",
       "texte": "The page served outside Grist works again, including lists taken from tables. Since its introduction, the “Prepare the table” button failed in the browser: this is fixed. Linked lists, and how they chain (pick a region, then a town of that region), are now copied into the page when it is generated: only the identifier, the label and the filtering column leave the document, and the composer asks for confirmation. The page can be shown in a frame (iframe) on another site. A question now comes first: the page saves through a published Grist form (recommended, the document stays private) or directly into the document, which then has to stay public with editing rights and can be read and changed by anyone, apart from what access rules protect. Generate the page again when the lists change. Also fixed, inside Grist and outside: a multiple-choice list filtered by another question lost the ticked choices when sending."
     },
