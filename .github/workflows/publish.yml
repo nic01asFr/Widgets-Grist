@@ -8,6 +8,7 @@ on:
       - 'packages/**'
       - 'scripts/**'
       - 'site/**'
+      - 'projects/lecteur_grist/**'
   workflow_dispatch:  # Permet le déclenchement manuel
 
 permissions:
@@ -49,6 +50,9 @@ jobs:
           GITHUB_USER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
         run: node scripts/generate-manifest.js
+
+      - name: Assemble le lecteur .grist (non versionné)
+        run: node scripts/build-lecteur.js
 
       - name: Generate vitrine (pages des widgets en français et en anglais, accueil, plans)
         run: node site/generate.mjs

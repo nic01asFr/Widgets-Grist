@@ -1,0 +1,52 @@
+{
+  "nom": "Lecteur .grist",
+  "pitch": "Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules. Le document peut devenir un seul fichier .html qui s’ouvre d’un double-clic.",
+  "couleur": "#3E5DE7",
+  "tags": [
+    "Application",
+    "Document .grist",
+    "Sans serveur"
+  ],
+  "depot": "https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/lecteur_grist",
+  "points": [
+    {
+      "titre": "Le fichier reste sur le poste",
+      "texte": "Le document est lu et modifié dans le navigateur. Il n’est envoyé à aucun serveur par le lecteur."
+    },
+    {
+      "titre": "Les pages du document",
+      "texte": "tableaux avec tri, filtres et édition en ligne, fiches, graphiques et widgets personnalisés."
+    },
+    {
+      "titre": "Les formules",
+      "texte": "un moteur Python embarqué recalcule les colonnes après une saisie, pour une partie des fonctions de Grist."
+    },
+    {
+      "titre": "Le code demande un accord",
+      "texte": "les widgets et les formules d’un document inconnu ne s’exécutent qu’après accord."
+    },
+    {
+      "titre": "Créer un .html",
+      "texte": "le document, son apparence et le code de ses widgets tiennent dans un seul fichier, à ouvrir d’un double-clic."
+    },
+    {
+      "titre": "Règles d’accès",
+      "texte": "un .html se crée pour un profil : les données que les règles lui interdisent sont retirées du fichier."
+    },
+    {
+      "titre": "Ses limites",
+      "texte": "ce n’est pas Grist : pas de comptes, pas de partage en direct, et les règles d’écriture ne sont pas appliquées."
+    }
+  ],
+  "produit": {
+    "apercu": {
+      "mention": "L’aperçu ouvre le document d’exemple, aux données fictives. Environ 12 Mo à charger."
+    }
+  },
+  "journal": [
+    {
+      "version": "1.0.0",
+      "texte": "Première publication."
+    }
+  ]
+}

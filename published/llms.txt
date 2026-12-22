@@ -13,3 +13,7 @@
 - [Form Builder](https://nic01asfr.github.io/Widgets-Grist/w/grist_forms/) : Un formulaire n'est pas une boîte aux lettres : ce qui est répondu atterrit dans les colonnes du document, à la seconde près.
 - [qgis2grist](https://nic01asfr.github.io/Widgets-Grist/w/qgis2grist/) : Un projet QGIS devient un document Grist : les couches, leurs attributs et leur symbologie sont importés, le schéma des tables est déduit de la donnée.
 - [TaskFlow](https://nic01asfr.github.io/Widgets-Grist/w/taskflow/) : Une suite de gestion de projet qui travaille sur les tables du document : les mêmes tâches vues en tableau, en planning, en calendrier, en charge par personne.
+
+## Applications
+
+- [Lecteur .grist](https://nic01asfr.github.io/Widgets-Grist/w/lecteur/) : Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules.

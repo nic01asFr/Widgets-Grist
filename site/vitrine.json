@@ -63,7 +63,8 @@
         "slot": "apercu",
         "titre": "Les widgets",
         "texte": [
-          "Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande."
+          "Cinq widgets publiés, chacun avec sa page : ce qu’il montre, l’adresse à coller dans Grist et le niveau d’accès qu’il demande.",
+          "Et une application : le lecteur .grist, pour ouvrir un document sans instance."
         ],
         "cartes": [
           {
@@ -109,6 +110,15 @@
             "image": {
               "src": "w/artefactory/vignette.jpg",
               "alt": "Artefactory : un composant React et son code, un diagramme Mermaid, un widget Grist et l’assistant"
+            }
+          },
+          {
+            "titre": "Lecteur .grist",
+            "href": "w/lecteur/",
+            "texte": "Ouvrir un document .grist sans instance Grist, dans le navigateur, et en faire un seul fichier .html. Ce n’est pas un widget : c’est une application.",
+            "image": {
+              "src": "w/lecteur/vignette.jpg",
+              "alt": "Lecteur .grist"
             }
           }
         ]
@@ -385,7 +395,8 @@
         "slot": "apercu",
         "titre": "The widgets",
         "texte": [
-          "Five published widgets, each with its own page: what it shows, the address to paste into Grist and the access level it asks for."
+          "Five published widgets, each with its own page: what it shows, the address to paste into Grist and the access level it asks for.",
+          "And one application: the .grist reader, to open a document with no instance."
         ],
         "cartes": [
           {
@@ -431,6 +442,15 @@
             "image": {
               "src": "w/artefactory/vignette.jpg",
               "alt": "Artefactory: a React component and its code, a Mermaid diagram, a Grist widget and the assistant"
+            }
+          },
+          {
+            "titre": ".grist reader",
+            "href": "w/lecteur/",
+            "texte": "Open a .grist document with no Grist instance, in the browser, and turn it into a single .html file. Not a widget: an application.",
+            "image": {
+              "src": "w/lecteur/vignette.jpg",
+              "alt": ".grist reader"
             }
           }
         ]

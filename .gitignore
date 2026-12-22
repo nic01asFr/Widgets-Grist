@@ -81,3 +81,6 @@ projects/Atlas/demos/_*.json
 projects/Atlas/essais-*/
 projects/Atlas/Retirer
 projects/Atlas/docs/captures-vitrine/
+
+# Lecteur .grist : assemblé à la publication (scripts/build-lecteur.js)
+published/lecteur/index.html

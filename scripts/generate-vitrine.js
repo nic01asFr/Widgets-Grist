@@ -42,6 +42,21 @@ function projetDe(url) {
   } catch (_) { return null; }
 }
 
+/**
+ * Les applications : un dossier publié dont le package.json porte `application` au lieu de `grist`. Elles ne sont pas au
+ * catalogue de Grist, mais ont leur page comme un widget. Chacune se présente comme un projet à une seule entrée.
+ */
+function applications(base, racine = PUBLIE) {
+  return fs.readdirSync(racine, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => {
+    const f = path.join(racine, d.name, 'package.json');
+    if (!fs.existsSync(f)) return null;
+    const a = JSON.parse(fs.readFileSync(f, 'utf8')).application;
+    if (!a) return null;
+    const url = a.url ? new URL(a.url, `${base}${d.name}/`).href : (base ? `${base}${d.name}/` : `../../${d.name}/`);
+    return { id: d.name, application: true, widgets: [{ widgetId: d.name, name: a.name, description: a.description, url }] };
+  }).filter(Boolean);
+}
+
 /** Regroupe les widgets du manifeste par projet, en gardant l'ordre du manifeste. */
 function grouper(widgets) {
   const projets = new Map();
@@ -114,6 +129,7 @@ const EN = {
   'La démonstration': 'The demo', 'Ouvrir la démonstration': 'Open the demo', 'Les vues': 'The views', 'version précédente': 'previous version',
   'ouvrir': 'open', 'Ouvrir le widget': 'Open the widget', 'Journal': 'Changelog', 'Le code': 'The code', 'En discuter': 'Discuss it',
   'Pour un agent': 'For an agent (in French)', 'Widget Grist': 'Grist widget',
+  'Application': 'Application', 'Ouvrir l’application': 'Open the application',
   'lecture et écriture': 'read and write', 'lecture seule': 'read only', 'aucun accès aux données': 'no data access',
   'Accès complet au document': 'Full document access', 'Lire les données source sélectionnées': 'Read selected source data', 'Pas d’accès au document': 'No document access',
 };
@@ -1440,6 +1456,12 @@ const JS_CADRES = `
  * peuvent changer sans qu'elle le sache. Une fiche peut viser une autre adresse
  * si elle en a une qui lui appartient.
  */
+function altApercu(p) {
+  const nom = p.presentation.nom || p.id;
+  if (p.application) return LANGUE === 'en' ? `Preview of ${nom}` : `Aperçu de ${nom}`;
+  return LANGUE === 'en' ? `Preview of the ${nom} widget` : `Aperçu du widget ${nom}`;
+}
+
 function sectionApercu(p, image) {
   if (!image) return '';
   // Celui qu'on met en avant, pas le premier venu du manifeste : sur
@@ -1450,7 +1472,7 @@ function sectionApercu(p, image) {
   const mention = demo.mention
     || tr('L’aperçu s’exécute dans le navigateur, sans document Grist : les données y sont fictives.');
   return `  <section class="apercu">
-${cadre({ url, image, alt: LANGUE === 'en' ? `Preview of the ${p.presentation.nom || p.id} widget` : `Aperçu du widget ${p.presentation.nom || p.id}` })}
+${cadre({ url, image, alt: altApercu(p) })}
     <p class="mention">${enLigne(mention)}</p>
 ${blocVues(p)}
   </section>`;
@@ -1535,9 +1557,9 @@ function ligneWidget(w, archive = false, vues = {}) {
  * Les boutons du haut de page. Sans `parcours.cta`, l'unique bouton d'avant (« Ouvrir le widget ») ; avec, ceux de la fiche : une ancre,
  * une adresse, ou `widget: true` pour le widget mis en avant. Le premier est plein, les autres creux.
  */
-function boutonsParcours(parcours, principal) {
+function boutonsParcours(parcours, principal, libelle = 'Ouvrir le widget') {
   const cta = (parcours && parcours.cta) || [];
-  if (!cta.length) return `<a class="bouton" href="${echapper(principal.url)}" target="_blank" rel="noopener">${tr('Ouvrir le widget')}</a>`;
+  if (!cta.length) return `<a class="bouton" href="${echapper(principal.url)}" target="_blank" rel="noopener">${tr(libelle)}</a>`;
   return cta.map((b, i) => {
     const externe = b.widget || /^https?:/.test(b.url || '');
     const href = b.widget ? principal.url : (b.ancre ? `#${b.ancre}` : (b.url || '#'));
@@ -1610,7 +1632,7 @@ function rendreProjet(p, maintenant, base = '') {
     }
   }
 
-  const titre = `${nom} — ${LANGUE === 'en' ? 'Grist widget' : 'widget Grist'}`;
+  const titre = `${nom} — ${p.application ? 'application' : LANGUE === 'en' ? 'Grist widget' : 'widget Grist'}`;
   const description = v.pitch || principal.description || '';
   const { url, langues, autre } = adresses(p, base, '');
   return page({
@@ -1639,18 +1661,18 @@ function rendreProjet(p, maintenant, base = '') {
       + ((parcours || (produit.contextes || []).some((c) => c.carrousel)) ? CSS_PARCOURS : '')
       + ((produit.contextes || []).some((c) => c.carrousel) ? CSS_CONTEXTE_CARROUSEL : ''),
     corps: `<main>
-  <p class="eyebrow">${echapper((parcours && parcours.eyebrow) || tr('Widget Grist'))}</p>
+  <p class="eyebrow">${echapper((parcours && parcours.eyebrow) || tr(p.application ? 'Application' : 'Widget Grist'))}</p>
   <h1>${echapper(nom)}</h1>
   <p class="chapeau">${echapper(v.pitch || principal.description || '')}</p>
   ${produit.accroche ? `<p class="accroche">${echapper(produit.accroche)}</p>` : ''}
   ${(v.tags || []).length ? `<div class="tags">${v.tags.map((t) => `<span class="tag">${echapper(t)}</span>`).join('')}</div>` : ''}
   <div class="faits">
-    <span><b>${p.widgets.length}</b> widget${p.widgets.length > 1 ? 's' : ''}</span>
+${p.application ? '' : `    <span><b>${p.widgets.length}</b> widget${p.widgets.length > 1 ? 's' : ''}</span>
     <span>${LANGUE === 'en' ? 'Access' : 'Accès'} <b>${echapper(acces)}</b></span>
-    ${maj ? `<span>${estRecent(maj, maintenant) ? '<span class="vif"></span>' : ''}${LANGUE === 'en' ? 'Updated' : 'Mis à jour'} ${echapper(depuis(maj, maintenant))}</span>` : ''}
+`}    ${maj ? `<span>${estRecent(maj, maintenant) ? '<span class="vif"></span>' : ''}${LANGUE === 'en' ? 'Updated' : 'Mis à jour'} ${echapper(depuis(maj, maintenant))}</span>` : ''}
   </div>
   <div class="boutons">
-    ${boutonsParcours(parcours, principal)}
+    ${boutonsParcours(parcours, principal, p.application ? 'Ouvrir l’application' : 'Ouvrir le widget')}
     ${v.depot ? `<a class="bouton creux" href="${echapper(v.depot)}" target="_blank" rel="noopener">${tr('Le code')}</a>` : ''}${p.agents ? `<a class="bouton creux" href="agents/"${LANGUE === 'en' ? ' hreflang="fr"' : ''}>${tr('Pour un agent')}</a>` : ''}
     ${v.forum ? `<a class="bouton creux" href="${echapper(v.forum.url)}" target="_blank" rel="noopener"
        title="${echapper(v.forum.titre || '')}">${tr('En discuter')}</a>` : ''}
@@ -1658,7 +1680,7 @@ function rendreProjet(p, maintenant, base = '') {
 ${parcours && (parcours.statut || []).length ? `  <p class="statut">${parcours.statut.map((x) => `<span><b>${echapper(x.niveau)}</b> ${echapper(x.texte || '')}</span>`).join('')}</p>\n` : ''}${rendu ? `${rendu.nav}\n` : ''}${sections.join('\n')}
 </main>${sections.some((x) => x.includes('class="cadre"')) ? JS_CADRES : ''}${sections.some((x) => x.includes('class="carrousel"') || x.includes('class="bloc-code"')) ? JS_PARCOURS : ''}${Object.keys(produit).length ? JS_REVELER : ''}
 <footer class="pied">
-  ${LANGUE === 'en' ? `<p>In Grist: <em>Add New</em>, <em>Add Widget to Page</em>, widget <em>Custom</em>, then
+  ${p.application ? `<p>${LANGUE === 'en' ? 'Address' : 'Adresse'} : <code>${echapper(principal.url)}</code></p>` : LANGUE === 'en' ? `<p>In Grist: <em>Add New</em>, <em>Add Widget to Page</em>, widget <em>Custom</em>, then
      <em>Enter Custom URL</em> with the address <code>${echapper(principal.url)}</code>; the widget
      asks for <b>${echapper(acces)}</b> (<em>${echapper(accesGrist)}</em>).</p>` : `<p>Dans Grist : <em>Nouveau</em>, <em>Ajouter une vue à la page</em>, vue <em>Personnalisée</em>, puis
      <em>Entrer une URL personnalisée</em> avec l’adresse <code>${echapper(principal.url)}</code> ; le widget
@@ -1737,10 +1759,9 @@ function relocaliser(html, urlFr, urlEn, base, pagesEn) {
 function generer(maintenant = Date.now()) {
   const brut = JSON.parse(fs.readFileSync(MANIFESTE, 'utf8'));
   const widgets = Array.isArray(brut) ? brut : (brut.widgets || []);
-  const projets = grouper(widgets);
-  for (const p of projets) { p.presentation = presentation(p); p.agents = agentsDe(p); }
-
   const base = baseDe(widgets);
+  const projets = [...grouper(widgets), ...applications(base)];
+  for (const p of projets) { p.presentation = presentation(p); p.agents = agentsDe(p); }
   const faits = [];
   for (const p of projets) {
     faits.push(ecrire(path.join(PUBLIE, 'w', p.id, 'index.html'), rendreProjet(p, maintenant, base)));
@@ -1789,11 +1810,14 @@ function rendreLlms(projets, base) {
   const e = accueil();
   const l = [`# ${e.h1 || 'Widgets Grist'}`, '', `> ${e.description || ''}`, '',
     `- Dépôt : https://github.com/nic01asFr/Widgets-Grist`, `- Catalogue Grist (manifest) : ${base}manifest.json`, `- Hub : https://nic01asfr.github.io/`, '', '## Widgets', ''];
-  for (const p of projets) {
+  const ligne = (p) => {
     const nom = p.presentation.nom || p.widgets[0].name;
     const pitch = (p.presentation.pitch || '').split(/(?<=[.!?])\s/)[0];
-    l.push(`- [${nom}](${base}w/${p.id}/)${pitch ? ' : ' + pitch : ''}`);
-  }
+    return `- [${nom}](${base}w/${p.id}/)${pitch ? ' : ' + pitch : ''}`;
+  };
+  l.push(...projets.filter((p) => !p.application).map(ligne));
+  const apps = projets.filter((p) => p.application);
+  if (apps.length) l.push('', '## Applications', '', ...apps.map(ligne));
   l.push('');
   return l.join('\n');
 }
@@ -1806,4 +1830,4 @@ if (require.main === module) {
   if (sans.length) console.log(`\nSans vitrine.json (presentation minimale) : ${sans.join(', ')}`);
 }
 
-module.exports = { ecrirePlans, presentation, fusionner, relocaliser, agentsDe, annexeAgents, projetDe, grouper, depuis, majProjet, estRecent, generer, rendreProjet, rendreAnnexe, annexesDe, rendreSitemap, baseDe, sectionDemo, dimensionsImage };
+module.exports = { applications, ecrirePlans, presentation, fusionner, relocaliser, agentsDe, annexeAgents, projetDe, grouper, depuis, majProjet, estRecent, generer, rendreProjet, rendreAnnexe, annexesDe, rendreSitemap, baseDe, sectionDemo, dimensionsImage };

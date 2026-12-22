@@ -77,3 +77,16 @@ Fonds de carte : [OpenFreeMap](https://openfreemap.org/) et
 
 Aucune géométrie dérivée d'OpenStreetMap (ODbL) n'est livrée ; le fond de carte est celui du service (© les contributeurs OpenStreetMap, OpenFreeMap, OpenMapTiles).
 Les profils de croissance d'arbres de SESAME (usage interne) ne sont pas livrés : les arbres prennent les modèles génériques d'Atlas.
+
+---
+
+## Logiciels embarqués dans le lecteur .grist
+
+`published/lecteur/index.html` est un fichier unique qui contient ces logiciels, chacun sous sa licence.
+
+| Élément | Source | Licence |
+|---|---|---|
+| sql.js 1.14.2 (SQLite) | [sql-js/sql.js](https://github.com/sql-js/sql.js) | MIT (SQLite : domaine public) |
+| Pyodide, avec CPython 3.14 et sa bibliothèque standard | [pyodide/pyodide](https://github.com/pyodide/pyodide) | MPL 2.0 (CPython : PSF) |
+| SortableJS 1.15.0, dans les widgets de l'exemple | [SortableJS/Sortable](https://github.com/SortableJS/Sortable) | MIT |
+| Atkinson Hyperlegible et Figtree | voir `site/maison/OFL-*.txt` | SIL Open Font License 1.1 |
