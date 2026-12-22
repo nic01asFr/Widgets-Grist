@@ -14,6 +14,7 @@
  * Deux formes :
  *  - « principale » : la vue principale à gauche, deux vues secondaires à droite ;
  *  - « mosaique »   : toutes les vues, les deux premières en grand (TaskFlow : une suite de vues).
+ * Avec « vignette: seule », la vignette montre la seule vue principale, sans marge (le lecteur : son écran d'accueil).
  *
  * La composition est une page HTML dans le design system maison (mêmes jetons, mêmes polices que
  * la vitrine), rendue par Playwright. Playwright n'est pas une dépendance du dépôt : ce script se
@@ -67,6 +68,8 @@ figcaption { position: absolute; left: 14px; bottom: 14px; max-width: calc(100% 
   border: 1px solid var(--kit-bord); border-radius: var(--rayon-pastille); padding: 6px 16px; font-weight: 700; font-size: 28px; line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mosaique > :nth-child(n + 3) figcaption, .cinq > :nth-child(n + 3) figcaption { font-size: 24px; left: 10px; bottom: 10px; padding: 4px 12px; }
+.seule { inset: 0; grid-template: 1fr / 1fr; }
+.seule > figure { border: 0; border-radius: 0; box-shadow: none; }
 `;
 
 function page(classe, tuiles) {
@@ -104,8 +107,9 @@ async function main() {
   const navigateur = await chromium.launch();
   try {
     for (const id of ids) {
-      const tuiles = tuilesDe(id, 'fr').map((t) => ({ ...t, legende: '' }));
-      await rendre(navigateur, page(SPEC.widgets[id].forme, tuiles), path.join(PUBLIE, 'w', id, 'vignette.jpg'));
+      const seule = SPEC.widgets[id].vignette === 'seule';
+      const tuiles = tuilesDe(id, 'fr').slice(0, seule ? 1 : undefined).map((t) => ({ ...t, legende: '' }));
+      await rendre(navigateur, page(seule ? 'seule' : SPEC.widgets[id].forme, tuiles), path.join(PUBLIE, 'w', id, 'vignette.jpg'));
       console.log(`w/${id}/vignette.jpg`);
     }
     // La mosaïque des cinq : la vue principale de chacun, légendée de son nom. Les vignettes elles-mêmes,
