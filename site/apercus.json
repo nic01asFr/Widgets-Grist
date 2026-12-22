@@ -53,9 +53,10 @@
     "lecteur": {
       "nom": "Lecteur .grist",
       "forme": "principale",
+      "vignette": "seule",
       "vues": [
+        { "image": "vues/accueil.jpg", "cadrage": "50% 50%", "legende": { "fr": "Déposer un document", "en": "Drop a document" } },
         { "image": "vues/pages.jpg", "cadrage": "0% 0%", "legende": { "fr": "Un document et ses widgets", "en": "A document and its widgets" } },
-        { "image": "vues/tableau.jpg", "cadrage": "0% 0%", "legende": { "fr": "Les tableaux, modifiables", "en": "Editable tables" } },
         { "image": "vues/creer.jpg", "cadrage": "0% 0%", "legende": { "fr": "Créer un fichier .html", "en": "Creating an .html file" } }
       ]
     }
