@@ -1152,13 +1152,13 @@
   <script src="shared/formats.js"></script>
   <script src="shared/enrichir.js"></script>
   <script src="shared/saisies.js"></script>
+  <script src="shared/ensure-schema.js"></script>
   <script src="shared/externe.js"></script>
   <script src="shared/prefill.js"></script>
   <script src="shared/synthese.js"></script>
   <script src="shared/synthese-vue.js"></script>
 <script src="runtime/engine.js"></script>
 <script src="shared/survey-project.js"></script>
-<script src="shared/ensure-schema.js"></script>
 <script src="shared/audience-setup.js"></script>
 <script src="shared/formulaires-table.js"></script>
 <script src="shared/publish.js"></script>
@@ -5990,12 +5990,12 @@ function renderPublishStep() {
         <thead><tr><th></th><th>Dans le document</th><th>Lien d’un formulaire natif Grist</th><th>Page hors de Grist</th></tr></thead>
         <tbody>
           <tr><th scope="row">Qui peut répondre</th><td>un éditeur du document (ou un lien public en édition)</td><td>n’importe qui, sans compte</td><td>n’importe qui, sans compte</td></tr>
-          <tr><th scope="row">Voit les réponses des autres</th><td>oui, sauf si vous le cachez (« Qui voit les réponses ? », plus bas)</td><td>non</td><td>non</td></tr>
+          <tr><th scope="row">Voit les réponses des autres</th><td>oui, sauf si vous le cachez (« Qui voit les réponses ? », plus bas)</td><td>non</td><td>non avec un formulaire Grist ; <strong>oui</strong> si elle écrit dans un document public</td></tr>
           <tr><th scope="row">Étapes, conditions, carte, formats</th><td>oui</td><td>non</td><td>oui</td></tr>
           <tr><th scope="row">Pièces jointes, photo, signature</th><td>oui</td><td>oui</td><td>non</td></tr>
           <tr><th scope="row">Places restantes affichées</th><td>oui</td><td>non</td><td>non (la page ne lit rien)</td></tr>
         </tbody></table></div>
-      <p class="fr-text--sm">Pour des personnes sans compte, <strong>la page hors de Grist</strong> est la façon de partager un lien sans rien montrer des autres réponses.</p>
+      <p class="fr-text--sm">Pour des personnes sans compte, <strong>la page hors de Grist</strong> est la façon de partager un lien sans rien montrer des autres réponses, à condition de passer par un formulaire Grist publié.</p>
     </details>
     <section class="carte-publication" aria-labelledby="pub-doc">
     <h3 class="carte-publication__titre" id="pub-doc">Dans votre document Grist</h3>
@@ -6234,38 +6234,49 @@ function renderExterneBloc() {
   const x = S.externe = S.externe || {};
   let plan = null;
   try { plan = E.planExterne(def, existantExterne(def)); } catch (e) { plan = null; }
-  const guichet = E.lireAdresseFormulaire(x.adresse);
+  const voie = x.voie === 'document' ? 'document' : 'formulaire';
+  const directe = voie === 'document';
+  const lu = E.lireAdresse(x.adresse);
+  const guichet = lu && lu.mode === voie ? lu : null;
+  const choix = (valeur, titre, aide) => `
+        <div class="fr-radio-group fr-mb-1w">
+          <input type="radio" id="ext-voie-${valeur}" name="ext-voie" value="${valeur}" ${voie === valeur ? 'checked' : ''} onchange="App.externeVoie(this.value)">
+          <label class="fr-label" for="ext-voie-${valeur}"><span><strong>${titre}</strong><br><span class="fr-text--sm">${aide}</span></span></label>
+        </div>`;
   const avertissements = plan ? plan.avertissements : [];
   const erreurs = plan && !plan.ok ? plan.errors : [];
   return `
     <details class="fr-mt-3w" ${x.ouvert ? 'open' : ''} ontoggle="App.externeOuvrir(this.open)">
       <summary class="fr-label">Préparer la page hors de Grist</summary>
-      <div class="fr-alert fr-alert--warning fr-mt-1w"><p><strong>À savoir avant de l’ouvrir.</strong>
-        Toute personne qui a la page peut envoyer, sans limite : Grist accepte la ligne, puis une colonne la juge (« Conforme »).
-        Rien n’est refusé. Les pièces jointes, dessins et signatures ne peuvent pas partir depuis une page hors de Grist.
-        Ce qui est collecté ainsi l’est sur une page publique : le dire est de votre responsabilité.</p></div>
+      <fieldset class="fr-fieldset fr-mt-2w">
+        <legend class="fr-fieldset__legend">Comment la page enregistre-t-elle les réponses ?</legend>
+        ${choix('formulaire', 'Par un formulaire Grist publié (recommandé)', 'Le document reste privé. La page ne peut qu’ajouter des lignes.')}
+        ${choix('document', 'Directement dans le document', 'Il doit rester public avec le rôle Éditeur : chacun peut le lire et le modifier, sauf ce que vos règles d’accès protègent.')}
+      </fieldset>
+      <div class="fr-alert fr-alert--warning fr-mt-1w"><p>Rien n’est refusé à l’envoi : chaque réponse est enregistrée, puis triée dans la colonne « Conforme ».
+        Ni pièce jointe, ni dessin, ni signature. La page est publique : informer les personnes vous revient.</p></div>
       ${erreurs.length ? `<div class="fr-alert fr-alert--warning fr-mt-1w"><p><strong>À régler d’abord :</strong> ${erreurs.map(esc).join(' ')}</p></div>` : ''}
       ${avertissements.length ? `<div class="fr-alert fr-alert--info fr-mt-1w"><p>${avertissements.map(esc).join('<br>')}</p></div>` : ''}
 
-      <h3 class="fr-h6 fr-mt-2w">1. Préparer la table</h3>
-      <p class="fr-text--sm">Crée la table des réponses avec ses colonnes de tri (reçu, motifs, conformité), une table de traitement privée
-        (statut, réponse, notes internes) et une page de formulaire natif. Le statut et les notes ne sont jamais dans la table que la page peut écrire.</p>
-      <button class="fr-btn fr-btn--secondary" ${erreurs.length ? 'disabled' : ''} onclick="App.externePreparer()">Préparer la table et le formulaire natif</button>
+      <h3 class="fr-h6" style="margin-top:1.75rem">1. Préparer la table</h3>
+      <p class="fr-text--sm">Crée la table des réponses et une table de traitement privée (statut, réponse, notes internes).</p>
+      <button class="fr-btn fr-btn--secondary fr-mb-1w" ${erreurs.length ? 'disabled' : ''} onclick="App.externePreparer()">${directe ? 'Préparer la table' : 'Préparer la table et le formulaire natif'}</button>
       ${x.message ? `<p class="fr-text--sm fr-mt-1w" role="status">${esc(x.message)}</p>` : ''}
 
-      <h3 class="fr-h6 fr-mt-2w">2. Publier le formulaire natif</h3>
-      <p class="fr-text--sm">Dans Grist, ouvrez la page de formulaire créée sur ${def.tableId ? 'la table « ' + esc(def.tableId) + ' »' : 'la table des réponses'}, cliquez sur <strong>Publier</strong>,
-        puis sur <strong>Partager</strong> et copiez le lien. La clé n’apparaît qu’à cet endroit, et Grist ne la donne à aucun programme.</p>
+      <h3 class="fr-h6" style="margin-top:1.75rem">${directe ? '2. Ouvrir le document au public' : '2. Publier le formulaire natif'}</h3>
+      <p class="fr-text--sm">${directe
+        ? 'Dans Grist, menu de partage, « Gérer les utilisateurs » : activez l’accès public avec le rôle <strong>Éditeur</strong>. Retirez-le dès que la collecte est finie.'
+        : `Dans Grist, ouvrez la page de formulaire créée sur ${def.tableId ? 'la table « ' + esc(def.tableId) + ' »' : 'la table des réponses'}, cliquez sur <strong>Publier</strong>, puis sur <strong>Partager</strong> et copiez le lien.`}</p>
 
-      <h3 class="fr-h6 fr-mt-2w">3. Coller le lien</h3>
-      <div class="fr-input-group"><label class="fr-label" for="ext-adresse">Lien du formulaire publié</label>
-        <input class="fr-input" id="ext-adresse" value="${esc(x.adresse || '')}" placeholder="https://…/forms/…/…"
+      <h3 class="fr-h6" style="margin-top:1.75rem">${directe ? '3. Coller l’adresse du document' : '3. Coller le lien du formulaire'}</h3>
+      <div class="fr-input-group"><label class="fr-label" for="ext-adresse">${directe ? 'Adresse du document' : 'Lien du formulaire publié'}</label>
+        <input class="fr-input" id="ext-adresse" value="${esc(x.adresse || '')}" placeholder="${directe ? 'https://…/…/nom-du-document' : 'https://…/forms/…/…'}"
           oninput="App.externeAdresse(this.value)"></div>
-      <p class="fr-text--sm" id="ext-adresse-etat" role="status">${x.adresse ? (guichet ? 'Lien reconnu.' : 'Ce lien n’est pas celui d’un formulaire publié.') : ''}</p>
+      <p class="fr-text--sm" id="ext-adresse-etat" role="status">${x.adresse ? etatAdresseExterne(lu, voie) : ''}</p>
 
-      <h3 class="fr-h6 fr-mt-2w">4. Générer la page</h3>
-      <p class="fr-text--sm">Une page autonome, à déposer où vous voulez (un site, un dépôt). La clé y est écrite : elle ne permet qu’<em>ajouter</em> des lignes dans la table des réponses.
-        Pour désigner un objet depuis un QR code, ajoutez le paramètre déclaré à l’adresse de la page (<code>?objet=123</code>).</p>
+      <h3 class="fr-h6" style="margin-top:1.75rem">4. Générer la page</h3>
+      <p class="fr-text--sm">Une page autonome, à déposer sur un site ou à afficher dans un cadre (iframe).
+        Pour désigner un objet depuis un QR code, ajoutez le paramètre déclaré à son adresse (<code>?objet=123</code>).</p>
       <button class="fr-btn" id="ext-generer" data-erreurs="${erreurs.length ? '1' : '0'}" ${guichet && !erreurs.length ? '' : 'disabled'} onclick="App.externeGenerer()">Générer la page</button>
       ${x.page ? `<button class="fr-btn fr-btn--secondary fr-ml-1w" onclick="App.externeTelecharger()">Télécharger ${esc(x.nom)} (${Math.round(x.page.length / 1024)} Ko)</button>` : ''}
     </details>`;
@@ -6275,16 +6286,36 @@ function externeOuvrir(ouvert) {
   (S.externe = S.externe || {}).ouvert = !!ouvert;
 }
 
+function externeVoie(voie) {
+  const x = S.externe = S.externe || {};
+  x.voie = voie === 'document' ? 'document' : 'formulaire';
+  x.adresse = '';
+  x.page = null;
+  x.message = '';
+  renderPublishStep();
+  const coche = document.getElementById('ext-voie-' + x.voie);
+  if (coche) coche.focus();
+}
+
 function externeAdresse(valeur) {
   const x = S.externe = S.externe || {};
   x.adresse = String(valeur || '').trim();
   x.page = null;
   const etat = document.getElementById('ext-adresse-etat');
   const E = window.FormExterne;
-  if (etat && E) etat.textContent = x.adresse ? (E.lireAdresseFormulaire(x.adresse) ? 'Lien reconnu.' : 'Ce lien n’est pas celui d’un formulaire publié.') : '';
+  const voie = x.voie === 'document' ? 'document' : 'formulaire';
+  if (etat && E) etat.textContent = x.adresse ? etatAdresseExterne(E.lireAdresse(x.adresse), voie) : '';
   // Le bouton suit le lien sans attendre que l'écran soit redessiné.
   const gen = document.getElementById('ext-generer');
-  if (gen && E) gen.disabled = !E.lireAdresseFormulaire(x.adresse) || gen.getAttribute('data-erreurs') === '1';
+  if (gen && E) gen.disabled = (E.lireAdresse(x.adresse) || {}).mode !== voie || gen.getAttribute('data-erreurs') === '1';
+}
+
+function etatAdresseExterne(lu, voie) {
+  if (lu && lu.mode === voie) return voie === 'formulaire' ? 'Lien de formulaire reconnu.' : 'Adresse de document reconnue.';
+  if (lu) return voie === 'formulaire'
+    ? 'C’est l’adresse d’un document, pas le lien d’un formulaire publié.'
+    : 'C’est le lien d’un formulaire : choisissez « Par un formulaire Grist publié ».';
+  return voie === 'formulaire' ? 'Ce lien n’est pas celui d’un formulaire publié.' : 'Ce n’est pas l’adresse d’un document.';
 }
 
 async function externePreparer() {
@@ -6308,12 +6339,13 @@ async function externePreparer() {
     await applyVisibleColMeta(def);
     const table = S.tables.find(t => t.tableId === def.tableId);
     let formulaire = '';
-    if (table && !x.formulaireCree) {
+    if (table && !x.formulaireCree && x.voie !== 'document') {
       await GristBridge.applyUserActions(E.actionsFormulaireNatif(table.id));
       x.formulaireCree = true;
       formulaire = ' Une page de formulaire natif a été créée.';
     }
     x.message = 'Table prête (' + plan.actions.length + ' action(s)).' + formulaire + ' Passez à l’étape 2.';
+    x.page = null;
     toast('Table préparée', 'success');
     renderPublishStep();
   } catch (e) {
@@ -6328,6 +6360,9 @@ async function externeGenerer() {
   const def = S.currentDef;
   const x = S.externe = S.externe || {};
   if (!E || !def) return;
+  if ((E.lireAdresse(x.adresse) || {}).mode === 'document' &&
+      !confirm('Sans lien de formulaire, la page écrit directement dans le document.\nIl doit être public avec le rôle Éditeur : quiconque a la page ' +
+        'peut alors lire et modifier tout ce que vos règles d’accès ne protègent pas.\n\nContinuer ?')) return;
   try {
     const [typesJs, sessionContextJs, carteJs, referentielJs, formatsJs, enrichirJs, saisiesJs, prefillJs, conditionsJs, limitesJs, themeJs, themeDefJs, engineJs, cssText] = await Promise.all([
       fetchScriptSource('shared/types.js'),
@@ -6352,9 +6387,22 @@ async function externeGenerer() {
     if (T && ['document', 'grist'].indexOf(T.apparenceDe(def).mode) !== -1 && S.themeDocument && S.themeDocument.themedef) {
       defExt = Object.assign({}, def, { apparence: { mode: 'formulaire', themedef: S.themeDocument.themedef } });
     }
-    x.page = E.buildExternalDocument(defExt,
+    // Les listes liées partent avec la page, qui ne pourra lire aucune table.
+    const lues = {};
+    for (const t of E.figerReferences(defExt, {}).manquantes) {
+      try { lues[t] = await GristBridge.fetchTable(t); } catch (eLecture) { /* signalée plus bas */ }
+    }
+    const listes = E.figerReferences(defExt, lues, { colonneLibelle: window.FormEngine.colonneLibelle });
+    if (listes.manquantes.length) {
+      toast('Page non générée : impossible de lire ' + listes.manquantes.join(', ') + '.', 'error');
+      return;
+    }
+    if (listes.resume.length && !confirm('Ces valeurs seront copiées dans la page, lisibles par quiconque l’obtient :\n' +
+        listes.resume.map(r => '- ' + r.table + ' : ' + r.colonnes.join(', ') + ' (' + r.lignes + ' ligne(s))').join('\n') +
+        '\n\nContinuer ?')) return;
+    x.page = E.buildExternalDocument(listes.def,
       { typesJs, sessionContextJs, carteJs, referentielJs, formatsJs, enrichirJs, saisiesJs, prefillJs, conditionsJs, limitesJs, themeJs, themeDefJs, engineJs, cssText },
-      { adresse: x.adresse });
+      { adresse: x.adresse, references: listes.references });
     x.nom = (def.id || 'formulaire') + '.html';
     toast('Page générée', 'success');
     renderPublishStep();
@@ -6614,7 +6662,7 @@ window.App = {
   typeAjout, ajouterDepuisTexte, deplacerChamp, deplacerVersEtape, dupliquerChamp, basculerVerification, inspecteur,
   onFieldRangs, onFieldRang, onFieldMax, onFieldAutre, onFieldAutreCol, ajouterChoixALaColonne, apercuLargeur,
   ouvrirPlan, allerA, fermerModale,
-  onReferentiel, onReferentielAnnexe, onReferentielAnnexeCase, onValidation, onPrefill, onEnrichir, onOptionNombre, onOptionTexte, onOptionPresets, onDepart, onCouleurs, onSaisieLieu, onPrecision, onClavier, onMeta, onGroupe, onGroupeDef, onLimite, onLimiteChoix, onLimiteQuestion, onValidationMode, onAcces, accesLire, accesAppliquer, accesMettreAJour, accesRetirer, accesCopier, choisirSurClic, choisirAuClavier, ajouterIdentite, externeOuvrir, externeAdresse, externePreparer, externeGenerer, externeTelecharger,
+  onReferentiel, onReferentielAnnexe, onReferentielAnnexeCase, onValidation, onPrefill, onEnrichir, onOptionNombre, onOptionTexte, onOptionPresets, onDepart, onCouleurs, onSaisieLieu, onPrecision, onClavier, onMeta, onGroupe, onGroupeDef, onLimite, onLimiteChoix, onLimiteQuestion, onValidationMode, onAcces, accesLire, accesAppliquer, accesMettreAJour, accesRetirer, accesCopier, choisirSurClic, choisirAuClavier, ajouterIdentite, externeOuvrir, externeVoie, externeAdresse, externePreparer, externeGenerer, externeTelecharger,
   onDessin, onDessinFichier, onExtraction, onExtractionChamp, onApparenceMode, onApparenceTexte, onApparenceFichier, outilSuit, outilEssayer,
   onIllustrationType, onIllustration, onIllustrationFichier, illustrationRepere, illustrationViderReperes, downloadSurveyManifest, downloadFormDef, copierFormDef, ouvrirReglages, publishForm
 };

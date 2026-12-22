@@ -4901,6 +4901,7 @@
     isFieldVisible: isFieldVisible,
     collectSubmitData: collectSubmitData,
     filterCascadeOptions: filterCascadeOptions,
+    colonneLibelle: colonneLibelle,
     filterDynamicOptions: filterDynamicOptions,
     resolveParentFilterValue: resolveParentFilterValue,
     escapeHtml: escapeHtml,

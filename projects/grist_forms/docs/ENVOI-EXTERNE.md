@@ -46,9 +46,17 @@ Mesuré avec trois envois : un habitant d'Abbeville et un d'Amiens arrivent chez
 
 C'est ce que ni le formulaire natif (pas d'adresse certifiée, pas de code) ni le widget dans Grist (exige un accès au document) ne permettent.
 
+## Listes liées
+
+La page ne peut lire aucune table. `figerReferences` copie donc dans la page les lignes des tables liées, réduites à l'identifiant, au libellé et aux colonnes qui filtrent (`cascade`, `dynamicFilter`) ; le moteur filtre ensuite comme dans Grist. Ces valeurs sont lisibles par quiconque a la page, et datent du jour de la génération. Une référence part comme identifiant de ligne : mesuré, Grist l'enregistre comme une référence.
+
+## Sans clé : écrire dans le document
+
+Le compositeur propose une seconde voie, à partir de l'adresse du document : la page poste sur `/api/docs/<doc>/tables/<table>/records`. Elle n'accepte un envoi anonyme que si le document est **public avec le rôle Éditeur** ; chacun peut alors le lire et le modifier, hors règles d'accès. Mesuré : envoi accepté depuis une autre origine, puis refusé (403) dès l'accès public retiré. La voie par clé reste la recommandée.
+
 ## Ce qui est livré
 
-- **`shared/externe.js`** — `planExterne` (le schéma), `buildExternalDocument` (la page autonome), `lireAdresseFormulaire` (la clé, lue dans le lien du formulaire publié).
+- **`shared/externe.js`** — `planExterne` (le schéma), `figerReferences` (les listes copiées), `buildExternalDocument` (la page autonome), `lireAdresse` (le lien d'un formulaire publié, ou l'adresse d'un document).
 - **La table de réception** ne contient que ce que la personne remplit, plus `Recu`, `Premier` (premier envoi de ce reçu), `Motifs` (ce qui ne va pas) et `Conforme`.
 - **La table `<table>_Traitements`**, privée : `Reception` (référence), `Statut`, `Reponse`, `Interne`. La réception affiche `StatutAffiche` et `ReponseAffichee` : la personne qui a son reçu
   peut les lire, jamais les notes internes.

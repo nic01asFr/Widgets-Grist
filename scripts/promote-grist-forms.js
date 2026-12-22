@@ -15,7 +15,7 @@ const COPY_FILES = ['builder.html', 'design-system.html', 'README.md'];
 
 // Ce qui vit dans published/ et ne vient PAS des sources : la fiche de vitrine
 // est ecrite la, et la promotion ne doit pas l'emporter en faisant le menage.
-const A_PRESERVER = ['vitrine.json'];
+const A_PRESERVER = ['vitrine.json', 'vitrine.en.json'];
 
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
