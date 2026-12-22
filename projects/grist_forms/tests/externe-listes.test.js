@@ -161,3 +161,22 @@ describe('Compositeur — le choix de la voie d’envoi', () => {
     assert.match(listes[0], /« Regions », « Communes »/);
   });
 });
+
+describe('Moteur — une liste filtrée à choix multiple garde sa sélection', () => {
+  const options = [{ value: 10 }, { value: 12 }];
+
+  it('garde les choix toujours proposés, en nombres comme en texte', () => {
+    assert.deepEqual(Engine.valeurFiltree(['10', '12'], options, 'RefList'), ['10', '12']);
+    assert.deepEqual(Engine.valeurFiltree([10], options, 'RefList:Communes'), [10]);
+  });
+
+  it('retire ceux que le parent écarte, et eux seuls', () => {
+    assert.deepEqual(Engine.valeurFiltree(['10', '11'], options, 'RefList'), ['10']);
+    assert.deepEqual(Engine.valeurFiltree(['11'], options, 'RefList'), []);
+  });
+
+  it('une référence simple écartée est vidée', () => {
+    assert.equal(Engine.valeurFiltree('10', options, 'Ref'), '10');
+    assert.equal(Engine.valeurFiltree('11', options, 'Ref'), null);
+  });
+});

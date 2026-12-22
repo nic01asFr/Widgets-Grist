@@ -627,6 +627,19 @@
     });
   }
 
+  /**
+   * Ce qui reste d'une valeur quand le choix du parent réduit la liste. Une liste à choix multiple garde les choix
+   * encore proposés : comparer le tableau entier à une option le vidait à chaque fois.
+   */
+  function valeurFiltree(cur, options, type) {
+    function propose(v) {
+      return options.some(function (o) { return sameRefValue(o.value, v); });
+    }
+    if (Array.isArray(cur)) return cur.filter(propose);
+    if (propose(cur)) return cur;
+    return typeRef(type) === 'RefList' ? [] : null;
+  }
+
   function findFieldInFormDef(formDef, colId) {
     if (!formDef || !colId) return null;
     var sections = formDef.sections || [];
@@ -3131,11 +3144,7 @@
               !(field.dynamicFilter && field.dynamicFilter.parentField)) return;
           var cur = values[field.colId];
           if (cur == null || cur === '') return;
-          var opts = resolveOptionsForField(field) || [];
-          var ok = opts.some(function (o) { return sameRefValue(o.value, cur); });
-          if (!ok) {
-            values[field.colId] = typeRef(field.type) === 'RefList' ? [] : null;
-          }
+          values[field.colId] = valeurFiltree(cur, resolveOptionsForField(field) || [], field.type);
         });
       });
     }
@@ -4902,6 +4911,7 @@
     collectSubmitData: collectSubmitData,
     filterCascadeOptions: filterCascadeOptions,
     colonneLibelle: colonneLibelle,
+    valeurFiltree: valeurFiltree,
     filterDynamicOptions: filterDynamicOptions,
     resolveParentFilterValue: resolveParentFilterValue,
     escapeHtml: escapeHtml,
