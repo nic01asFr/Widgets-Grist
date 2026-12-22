@@ -19,11 +19,14 @@ A collaborative spreadsheet already holds the data, the permissions and the hist
 
 Five published widgets, each with its own page: what it shows, the address to paste into Grist and the access level it asks for.
 
+And one application: the .grist reader, to open a document with no instance.
+
 - Atlas : Atlas shows Grist tables on a map: inside Grist, on a phone or in a website, in its owner’s colours. The map stays current without any export, and the data stays on its instance.
 - TaskFlow : A project management suite that works on the document’s own tables: the same tasks as a board, a schedule, a calendar, a workload per person. The view changes, not the data.
 - Form Builder : Form answers land in the document’s columns as they are sent. Designing, publishing and reviewing happen in the same document, and the summary reads answers with the definition that produced them.
 - qgis2grist : A QGIS project becomes a Grist document: layers, attributes and symbology are imported, and the table schema is inferred from the data. Version 2 shows the map with the Atlas component and writes a Scene Manifest that Atlas can read.
 - Artefactory : A workshop to write custom widgets without leaving Grist: compose, preview, save. The artefact lives in the document.
+- .grist reader : Open a .grist document with no Grist instance, in the browser, and turn it into a single .html file. Not a widget: an application.
 
 ## What holds the projects together
 

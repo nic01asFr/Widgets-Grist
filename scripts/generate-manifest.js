@@ -126,6 +126,9 @@ for (const entry of entries) {
         // jamais visible dans le selecteur — et l'ancien message, un
         // `console.log` parmi vingt autres, ne prevenait personne. Deux widgets
         // prepares dans un depot voisin sont arrives ici dans cet etat.
+        // Une application (section `application`) a sa page de vitrine mais n'est pas un widget Grist.
+        if (pkg.application) continue;
+
         if (!pkg.grist) {
             ignores.push(entry.name);
             continue;

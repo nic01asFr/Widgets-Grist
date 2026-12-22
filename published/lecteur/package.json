@@ -1,0 +1,11 @@
+{
+  "name": "lecteur-grist",
+  "version": "1.0.0",
+  "description": "Ouvrir un document .grist dans le navigateur, sans instance Grist, et en faire un fichier .html autonome",
+  "authors": [{ "name": "nic01asfr", "url": "https://github.com/nic01asfr" }],
+  "application": {
+    "name": "Lecteur .grist",
+    "url": "",
+    "description": "Ouvrir un document .grist dans le navigateur, sans instance Grist"
+  }
+}

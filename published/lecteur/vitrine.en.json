@@ -1,0 +1,50 @@
+{
+  "nom": "Lecteur .grist",
+  "pitch": "Open a .grist document in the browser, with no Grist instance and nothing to install: pages, tables, widgets and formulas. The document can become a single .html file that opens with a double-click.",
+  "tags": [
+    "Application",
+    ".grist document",
+    "No server"
+  ],
+  "points": [
+    {
+      "titre": "The file stays on the computer",
+      "texte": "The document is read and edited in the browser. The reader sends it to no server."
+    },
+    {
+      "titre": "The pages of the document",
+      "texte": "tables with sorting, filters and inline editing, cards, charts and custom widgets."
+    },
+    {
+      "titre": "Formulas",
+      "texte": "an embedded Python engine recomputes columns after an edit, for a subset of Grist functions."
+    },
+    {
+      "titre": "Code needs consent",
+      "texte": "widgets and formulas of an unknown document run only once allowed."
+    },
+    {
+      "titre": "Create an .html file",
+      "texte": "the document, its appearance and the code of its widgets fit in one file, opened with a double-click."
+    },
+    {
+      "titre": "Access rules",
+      "texte": "an .html file is created for a profile: data the rules forbid to it is removed from the file."
+    },
+    {
+      "titre": "Limits",
+      "texte": "this is not Grist: no accounts, no live sharing, and write rules are not enforced."
+    }
+  ],
+  "produit": {
+    "apercu": {
+      "mention": "The preview opens the example document, with fictitious data. About 12 MB to load."
+    }
+  },
+  "journal": [
+    {
+      "version": "1.0.0",
+      "texte": "First release."
+    }
+  ]
+}

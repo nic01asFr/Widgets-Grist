@@ -1,0 +1,116 @@
+<style id="themeDocCss">/* kit-ui — primitives (boutons, champs, étiquettes, alertes) COPIÉES de grist_forms/shared/dsfr-like.css, déjà branchées sur les variables --kit-* (repli = valeur d'origine).
+   Copie mécanique, ne pas modifier à la main. source sha256 8371674f0aba465f39e23b01924f8d0f376f502a061cfa3ba600e4b4db352868 */
+:root{--blue-france:#000091;--blue-france-hover:#1212ff;--blue-france-active:#2323ff;--grey-950:#eee;--bord:#ddd;--radius:6px;--error:#ce0500}
+.fr-label { display: block; font-weight: 500; font-size: 0.875rem; margin-bottom: 0.35rem; color: var(--kit-texte, var(--grey-200)); }
+.fr-input-group, .fr-select-group, .fr-checkbox-group { margin-bottom: 1rem; }
+.fr-input, .fr-select, textarea.fr-input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--kit-texte, var(--grey-200));
+  background: var(--kit-surface, var(--grey-1000));
+  border: 1px solid var(--kit-bord-champ, var(--kit-bord, var(--grey-900)));
+  border-radius: var(--radius);
+  box-shadow: inset 0 -2px 0 0 var(--kit-accent, var(--blue-france));
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fr-input:focus, .fr-select:focus, textarea.fr-input:focus {
+  outline: 2px solid var(--kit-focus, var(--kit-accent, var(--blue-france)));
+  outline-offset: 2px;
+  border-color: var(--kit-accent, var(--blue-france));
+}
+.fr-input[type="checkbox"], .fr-input[type="radio"] {
+  width: auto;
+  box-shadow: none;
+  margin-right: 0.5rem;
+  accent-color: var(--kit-accent, var(--blue-france));
+}
+.fr-checkbox-group .fr-label, .fr-radio-group .fr-label { margin-bottom: 0; font-weight: 400; }
+.fr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  color: var(--kit-action-texte, #fff);
+  background: var(--kit-action, var(--blue-france));
+  border: 1px solid var(--kit-action, var(--blue-france));
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+}
+.fr-btn:hover { background: var(--kit-action-survol, var(--blue-france-hover)); border-color: var(--kit-action-survol, var(--blue-france-hover)); }
+.fr-btn:active { background: var(--kit-action-actif, var(--blue-france-active)); }
+.fr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fr-btn--secondary {
+  color: var(--kit-accent, var(--blue-france));
+  background: var(--kit-surface, #fff);
+  border-color: var(--kit-accent, var(--blue-france));
+}
+.fr-btn--secondary:hover { background: var(--kit-accent-fond, #f0f0ff); }
+.fr-btn--tertiary {
+  background: transparent;
+  color: var(--kit-accent, var(--blue-france));
+  border: 1px solid var(--kit-bord, var(--bord));
+}
+.fr-btn--tertiary:hover { background: var(--kit-surface-2, var(--grey-950)); }
+.fr-btn--sm { min-height: 2rem; padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+.fr-btn--tertiary-no-outline {
+  color: var(--kit-accent, var(--blue-france));
+  background: transparent;
+  border-color: transparent;
+  padding: 0.35rem 0.5rem;
+}
+.fr-btn--tertiary-no-outline:hover { background: var(--kit-surface-2, var(--grey-950)); }
+.fr-btn--sm { padding: 0.25rem 0.65rem; font-size: 0.875rem; }
+.fr-alert {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  border-left: 4px solid var(--kit-info, var(--info));
+  background: var(--kit-info-fond, var(--info-fond, #e8edff));
+  margin: 1rem 0;
+}
+.fr-alert--success { border-left-color: var(--kit-ok, var(--success)); background: var(--kit-ok-fond, var(--ok-fond, #e3fadb)); }
+.fr-alert--error { border-left-color: var(--kit-alerte, var(--error)); background: var(--kit-alerte-fond, #ffe9e9); }
+.fr-alert--info { border-left-color: var(--kit-info, var(--info)); background: var(--kit-info-fond, var(--info-fond, #e8edff)); }
+.fr-alert--warning { border-left-color: var(--kit-attention, var(--warning)); background: var(--kit-attention-fond, var(--attention-fond, #ffe9e0)); }
+.fr-alert p { margin: 0; }
+.fr-radio-group .fr-label, .fr-checkbox-group .fr-label { font-weight: 400; }
+.fr-dessin__barre .fr-btn[disabled] { opacity: 0.45; cursor: default; }
+.fr-btn { color: var(--kit-action-texte, var(--bouton-texte, #fff)); }
+.fr-btn--secondary, .fr-btn--tertiary, .fr-btn--tertiary-no-outline { color: var(--kit-accent, var(--blue-france)); }
+.fr-btn--secondary { background: var(--kit-surface, var(--bouton-secondaire-fond, #fff)); }
+.fr-btn--secondary:hover { background: var(--kit-accent-fond, var(--bouton-secondaire-survol, #f0f0ff)); }
+.fr-alert--error, .fr-badge--error { background: var(--kit-alerte-fond, var(--erreur-fond, #ffe9e9)); }
+.fr-btn { border: 1px solid ButtonText; }
+.fr-btn:hover, .fr-btn:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+.fr-input, .fr-select, textarea.fr-input { border: 1px solid FieldText; }
+.fr-input, .fr-select, textarea.fr-input { border-width: 2px; border-color: currentColor; }
+.fr-radio-rich, .fr-btn--secondary, .fr-btn--tertiary { border-color: currentColor; }
+/* composants kit ajoutés : badge, table (copie mécanique de grist_forms/shared/dsfr-like.css) */
+.fr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--kit-surface-2, var(--grey-950));
+  color: var(--kit-texte, var(--grey-425));
+}
+.fr-badge--info { background: var(--kit-info-fond, var(--info-fond, #e8edff)); color: var(--kit-info, var(--info)); }
+.fr-badge--success { background: var(--kit-ok-fond, var(--ok-fond, #e3fadb)); color: var(--kit-ok, var(--success)); }
+.fr-badge--warning { background: var(--kit-attention-fond, var(--attention-fond, #ffe9e0)); color: var(--kit-attention, var(--warning)); }
+.fr-badge--error { background: var(--kit-alerte-fond, #ffe9e9); color: var(--kit-alerte, var(--error)); }
+.fr-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.fr-table th, .fr-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--kit-bord, var(--grey-925)); }
+.fr-table th { background: var(--kit-surface-2, var(--grey-975)); font-weight: 600; color: var(--kit-texte, var(--grey-425)); }
+.fr-table tbody tr:hover { background: var(--kit-accent-fond, #fafaff); }
+
+</style>

@@ -24,3 +24,7 @@ published/atlas/lib/bi/client-hote.js -text
 # Dependances externes embarquees (tools/vendoriser-web.mjs) : octets EXACTS, jamais de conversion de fins de ligne,
 # sinon les empreintes du verrou (vendor/verrou-externe.json) ne correspondent plus apres une extraction sous Windows.
 published/atlas/vendor/** -text
+
+# Lecteur .grist : binaires assemblés dans le fichier publié
+*.gz binary
+*.grist binary

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fr" data-pack="maison">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecteur .grist — application</title>
+<meta name="description" content="Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules. Le document peut devenir un seul fichier .html qui s’ouvre d’un double-clic.">
+<link rel="canonical" href="https://nic01asfr.github.io/Widgets-Grist/w/lecteur/">
+<link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/Widgets-Grist/w/lecteur/">
+<link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/Widgets-Grist/en/w/lecteur/">
+<link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/Widgets-Grist/w/lecteur/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Widgets Grist">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://nic01asfr.github.io/Widgets-Grist/w/lecteur/">
+<meta property="og:title" content="Lecteur .grist — application">
+<meta property="og:description" content="Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules. Le document peut devenir un seul fichier .html qui s’ouvre d’un double-clic.">
+<meta property="og:image" content="https://nic01asfr.github.io/Widgets-Grist/w/lecteur/vignette.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lecteur .grist — application">
+<meta name="twitter:description" content="Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules. Le document peut devenir un seul fichier .html qui s’ouvre d’un double-clic.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Lecteur .grist","description":"Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules. Le document peut devenir un seul fichier .html qui s’ouvre d’un double-clic.","url":"https://nic01asfr.github.io/Widgets-Grist/w/lecteur/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/lecteur_grist"}</script>
+<link rel="preload" href="../../maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../maison/maison.css">
+<link rel="stylesheet" href="../../maison/hote.css">
+<style>
+:root { --papier: var(--kit-fond); --surface: var(--kit-surface); --encre: var(--kit-texte);
+  --plume: var(--kit-texte-2); --filet: var(--kit-bord); --accent: var(--kit-accent);
+  --sur-accent: var(--kit-fond); --vert: var(--kit-ok); color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--papier); color: var(--encre);
+  font-family: var(--ff-texte); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--kit-focus); outline-offset: 2px; }
+main { max-width: 60rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }
+h1, h2, h3 { font-family: var(--ff-titre); font-weight: 600;
+  line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+p { margin: 0 0 1rem; color: var(--plume); }
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--plume); margin-bottom: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.tag { font-size: .875rem; padding: .2rem .6rem; border-radius: var(--rayon-pastille);
+  border: 1px solid var(--filet); color: var(--plume); }
+.faits { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: baseline;
+  font-size: .9rem; color: var(--plume); margin: 1.4rem 0 2rem; }
+.faits b { color: var(--encre); font-weight: 600; }
+.vif { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--kit-ok); margin-right: .4rem; vertical-align: middle; }
+.pied { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  border-top: 1px solid var(--filet); font-size: .9rem; color: var(--plume); }
+code { font-family: var(--ff-chiffres, ui-monospace, monospace); font-size: .875em;
+  background: var(--kit-surface-2); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
+  padding: .1rem .35rem; }
+
+:root { --marque-principale: #3E5DE7; }
+/* Pas collant ici : le sommaire d'une page produit (.ancres) l'est deja, deux bandeaux colles mangeraient l'ecran. */
+.v-entete { position: relative; background: var(--kit-fond); border-bottom: 1px solid var(--kit-bord); }
+.v-entete .v-l { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; gap: .75rem; min-height: 64px; flex-wrap: wrap; }
+.v-marque, .v-nom { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-family: var(--ff-titre); font-weight: 700; font-size: 1.125rem; color: var(--kit-texte); text-decoration: none; }
+.v-nom { padding-left: .75rem; border-left: 1px solid var(--kit-bord); }
+.v-nom svg { color: var(--kit-texte-2); }
+.v-menu { display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
+.v-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; color: var(--kit-texte-2); text-decoration: none; font-size: .875rem; font-weight: 700; border-radius: var(--rayon-moyen); }
+.v-menu a:hover { color: var(--kit-texte); background: var(--kit-surface-2); }
+.v-menu a.v-langue { border: 1px solid var(--kit-bord); color: var(--kit-texte); }
+@media (max-width: 40rem) { .v-menu { margin-left: 0; width: 100%; } }
+
+.retour { display: inline-block; font-size: .88rem; color: var(--plume);
+  text-decoration: none; margin-bottom: 2rem; }
+.retour:hover { color: var(--accent); }
+.chapeau { font-size: 1.15rem; line-height: 1.55; color: var(--encre);
+  max-width: 40rem; margin: 1rem 0 0; }
+.accroche { max-width: 40rem; margin: .8rem 0 0; font-size: 1rem; }
+.boutons { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0 3rem; }
+.bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .7rem 1.3rem; border-radius: var(--rayon-moyen);
+  font-size: .95rem; font-weight: 600; text-decoration: none;
+  background: var(--accent); color: var(--sur-accent); border: 1px solid var(--accent); }
+.bouton.creux { background: none; color: var(--encre); border-color: var(--filet);
+  font-weight: 500; }
+.bouton.creux:hover { border-color: var(--accent); }
+section { margin: 0 0 3rem; }
+.liste { display: flex; flex-direction: column; gap: .6rem; }
+.vue { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; padding: .9rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-moyen); }
+.vue b { font-weight: 600; min-width: 8.5rem; }
+.vue span { color: var(--plume); font-size: .9rem; flex: 1 1 12rem; }
+.vue a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; color: var(--accent);
+  white-space: nowrap; }
+/* Une version precedente reste atteignable — son adresse vit dans des
+   documents — mais elle ne se presente plus comme le chemin a prendre. */
+.vue.passee { background: none; border-style: dashed; }
+.vue.passee b { color: var(--plume); }
+.vue.passee em { font-style: normal; font-weight: 400; font-size: .875rem;
+  color: var(--plume); }
+.points { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.points li { padding-left: 1.1rem; position: relative; color: var(--plume);
+  line-height: 1.55; }
+.points li::before { content: ''; position: absolute; left: 0; top: .55em;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.points li b { color: var(--encre); font-weight: 600; }
+.journal { border-left: 2px solid var(--filet); padding-left: 1.2rem; }
+.journal div { margin-bottom: 1.1rem; }
+.journal b { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
+.journal p { margin: .2rem 0 0; font-size: .92rem; }
+.encart { background: var(--surface); border: 1px solid var(--filet);
+  border-left: 3px solid var(--accent); border-radius: 10px; padding: 1.3rem 1.4rem; }
+.encart h2 { font-size: 1.2rem; margin-bottom: .5rem; }
+.apercu { margin-top: 0; }
+.vues { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vues figure { margin: 0; }
+.vues img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--kit-bord); border-radius: var(--rayon-grand, 4px); background: var(--kit-surface); }
+.vues .portrait img { object-fit: contain; background: var(--kit-accent-fond); padding: .5rem; }
+.vues figcaption { font-size: .9375rem; margin-top: .4rem; color: var(--kit-texte-2); }
+.cadre { position: relative; border: 1px solid var(--filet); border-radius: 12px;
+  overflow: hidden; background: var(--surface); aspect-ratio: 1200 / 630; }
+.cadre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cadre.vivant { aspect-ratio: auto; height: 70vh; min-height: 26rem; }
+/* Une demonstration d'application (figure vivante) a besoin de largeur : la colonne de la page la ferait tenir sur un telephone, carte
+   hors de vue. Lancee, elle passe au premier plan, presque plein ecran, et se referme (bouton ou Echap). */
+.cadre.plein { position: fixed; inset: 3vh 3vw; z-index: 60; height: auto; min-height: 0; border-radius: 10px; background: var(--kit-surface); display: flex; flex-direction: column;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--kit-texte) 62%, transparent); }
+.cadre.plein iframe { flex: 1; min-height: 0; height: auto; }
+.barre { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .4rem .6rem .4rem .9rem; border-bottom: 1px solid var(--kit-bord);
+  background: var(--kit-surface); color: var(--kit-texte); font-size: .875rem; border-radius: 10px 10px 0 0; }
+.fermer { flex: none; min-height: 44px; padding: .35rem 1rem; border: 1px solid var(--kit-texte); border-radius: var(--rayon-moyen); background: var(--kit-surface); color: var(--kit-texte); font: inherit; font-size: .875rem; cursor: pointer; }
+.fermer:hover { background: var(--kit-surface-2); }
+.lancer { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content;
+  padding: .8rem 1.4rem; border-radius: 999px; border: 0; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--sur-accent); background: var(--accent);
+  box-shadow: var(--kit-ombre); }
+.lancer:hover { filter: brightness(1.08); }
+.mention { font-size: .875rem; margin-top: .7rem; }
+
+.chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  padding: 1.6rem 0; border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+.chiffres b { display: block; font-family: var(--ff-titre); font-size: 2rem;
+  line-height: 1; color: var(--accent); font-weight: 500; }
+.chiffres span { font-size: .88rem; color: var(--plume); }
+.contexte { display: grid; gap: 1.4rem; margin-bottom: 2.8rem;
+  grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .contexte { grid-template-columns: 17rem minmax(0, 1fr); gap: 2.2rem; } }
+.contexte h3 { font-size: 1.12rem; margin-bottom: .4rem; }
+.contexte p { font-size: .94rem; margin: 0 0 .7rem; }
+.contexte .role { font-size: .875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+.contexte .exemple { font-size: .875rem; color: var(--plume); margin: .9rem 0 0; padding: .6rem .8rem; background: var(--filet); border-radius: 8px; }
+.contexte .exemple b { color: var(--encre); font-weight: 600; margin-right: .3rem; }
+.contexte .utilise { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .9rem 0 0; }
+.contexte .utilise li { font-size: .875rem; padding: .1rem .55rem; border: 1px solid var(--filet); border-radius: 999px; color: var(--plume); }
+/* Ce que ce contexte apporte que les autres n'apportent pas : c'est la seule
+   raison de montrer une capture de plus. */
+.contexte .pourquoi { font-size: .88rem; padding-left: .85rem;
+  border-left: 2px solid var(--accent); margin-bottom: 0; }
+.contexte figure { margin: 0 0 1rem; }
+.contexte .large img { width: 100%; height: auto; display: block; border-radius: 12px;
+  border: 1px solid var(--filet); }
+.contexte figcaption { font-size: .875rem; color: var(--plume); margin-top: .6rem; }
+.telephones { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+/* Un cadre : sans lui, une capture verticale se lit comme une image mal recadree. */
+/* Un téléphone n'est pas plus large qu'un téléphone : seul dans sa colonne, il ne s'étire pas. */
+.telephone { max-width: 17rem; }
+.telephone .ecran { border: 8px solid var(--encre); border-radius: 26px; overflow: hidden;
+  background: var(--encre); box-shadow: var(--kit-ombre); }
+/* Le cadre suit l image, au lieu de lui imposer un rapport : une capture prise
+   sur un autre appareil se trouvait rognee, et c est le haut de l ecran — la
+   barre du produit — qui disparaissait. */
+.telephone .ecran img { width: 100%; height: auto; display: block; }
+.telephone figcaption { text-align: center; }
+.sequence ol { list-style: none; counter-reset: pas; padding: 0; margin: 0;
+  display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.sequence li { counter-increment: pas; padding-top: 2.6rem; position: relative; }
+.sequence li::before { content: counter(pas); position: absolute; top: 0; left: 0;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center;
+  font-size: .875rem; font-weight: 600; color: var(--sur-accent); background: var(--accent); }
+.sequence li b { display: block; margin-bottom: .3rem; }
+.sequence li p { font-size: .93rem; margin: 0; }
+.facons .groupes { display: grid; gap: 2rem 2.6rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .facons .groupes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.facons h3 { font-size: 1.12rem; margin-bottom: .4rem; }
+.groupe-points { font-size: 1rem; margin: 1.4rem 0 .6rem; color: var(--plume); font-weight: 600; }
+.facons .intro { font-size: .92rem; color: var(--plume); margin: 0 0 .9rem; }
+.facons ul { list-style: none; padding: 0; margin: 0; }
+.facons li { padding: .8rem 0; border-top: 1px solid var(--filet); }
+.facons li p { font-size: .9rem; margin: .25rem 0 0; }
+.facons .porte { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
+/* Ou la porte tourne : c'est ce qui decide laquelle choisir. */
+.facons .ou { font-size: .875rem; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: .05rem .5rem; }
+.contexte code, .sequence code, .facons code, .journal code, .mention code { font-size: .88em; padding: .05em .3em;
+  border-radius: 4px; background: var(--filet); overflow-wrap: anywhere; }
+/* La revelation accompagne le defilement ; elle ne le commande pas. */
+.reveler { opacity: 0; transform: translateY(14px);
+  transition: opacity .5s ease, transform .5s ease; }
+.reveler.vu { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveler { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/" title="Tous les projets"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><a class="v-nom" href="../../" title="Grist">Widgets-Grist <svg viewBox="316 164 394 362" width="16" height="16" aria-hidden="true"><g transform="matrix(2.2207784,0,0,2.2207784,176.539,6.0918981)"><g><g transform="matrix(1.22035,0,0,1.18387,65.308,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-105.803)"><path fill="currentColor" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,-47.8026)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,237.493,10.1974)"><path fill="currentColor" fill-opacity=".7" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,-47.8026)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(-1.22035,0,0,1.18387,299.993,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g><g transform="matrix(1.22035,0,0,1.18387,65.308,10.1974)"><path fill="currentColor" fill-opacity=".38" d="m 142.043,150.384 -22.092,0 c -10.194,0 -18.47,8.531 -18.47,19.039 l 0,18.972 22.266,0 c 10.098,0 18.296,-8.451 18.296,-18.86 l 0,-19.151 z" /></g></g></g></svg></a>
+<nav class="v-menu" aria-label="Navigation"><a href="../../#s-apercu-1">Tous les widgets</a><a href="../../#s-demarrer-6">Démarrer</a><a class="v-langue" href="https://nic01asfr.github.io/Widgets-Grist/en/w/lecteur/" hreflang="en">English</a></nav></div></header>
+<main>
+  <p class="eyebrow">Application</p>
+  <h1>Lecteur .grist</h1>
+  <p class="chapeau">Ouvrir un document .grist dans le navigateur, sans instance Grist ni installation : pages, tableaux, widgets et formules. Le document peut devenir un seul fichier .html qui s’ouvre d’un double-clic.</p>
+  
+  <div class="tags"><span class="tag">Application</span><span class="tag">Document .grist</span><span class="tag">Sans serveur</span></div>
+  <div class="faits">
+    
+  </div>
+  <div class="boutons">
+    <a class="bouton" href="https://nic01asfr.github.io/Widgets-Grist/lecteur/" target="_blank" rel="noopener">Ouvrir l’application</a>
+    <a class="bouton creux" href="https://github.com/nic01asFr/Widgets-Grist/tree/main/projects/lecteur_grist" target="_blank" rel="noopener">Le code</a>
+    
+  </div>
+  <section class="apercu">
+    <div class="cadre" data-widget="https://nic01asfr.github.io/Widgets-Grist/lecteur/?vitrine=1">
+      <img src="vues/pages.jpg" alt="Aperçu de Lecteur .grist" loading="lazy">
+      <button type="button" class="lancer">Lancer l’aperçu</button>
+    </div>
+    <p class="mention">L’aperçu ouvre le document d’exemple, aux données fictives. Environ 12 Mo à charger.</p>
+    <div class="vues">
+      <figure><img src="vues/tableau.jpg" alt="Les tableaux, modifiables" loading="lazy" style="object-position:0% 0%"><figcaption>Les tableaux, modifiables</figcaption></figure>
+      <figure><img src="vues/creer.jpg" alt="Créer un fichier .html" loading="lazy" style="object-position:0% 0%"><figcaption>Créer un fichier .html</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Ce qu’il fait</h2>
+    <ul class="points">
+      <li><b>Le fichier reste sur le poste</b> — Le document est lu et modifié dans le navigateur. Il n’est envoyé à aucun serveur par le lecteur.</li>
+      <li><b>Les pages du document</b> — tableaux avec tri, filtres et édition en ligne, fiches, graphiques et widgets personnalisés.</li>
+      <li><b>Les formules</b> — un moteur Python embarqué recalcule les colonnes après une saisie, pour une partie des fonctions de Grist.</li>
+      <li><b>Le code demande un accord</b> — les widgets et les formules d’un document inconnu ne s’exécutent qu’après accord.</li>
+      <li><b>Créer un .html</b> — le document, son apparence et le code de ses widgets tiennent dans un seul fichier, à ouvrir d’un double-clic.</li>
+      <li><b>Règles d’accès</b> — un .html se crée pour un profil : les données que les règles lui interdisent sont retirées du fichier.</li>
+      <li><b>Ses limites</b> — ce n’est pas Grist : pas de comptes, pas de partage en direct, et les règles d’écriture ne sont pas appliquées.</li>
+    </ul>
+
+  </section>
+  <section>
+      <h2>Journal</h2>
+      <div class="journal">
+        <div><b>1.0.0</b><p>Première publication.</p></div>
+      </div>
+    </section>
+</main>
+<script>
+  function armer(cadre) {
+    var bouton = cadre.querySelector('.lancer');
+    if (!bouton) return;
+    var origine = cadre.innerHTML;
+    var grand = !!cadre.closest('figure.vivante');
+    bouton.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = cadre.dataset.widget;
+      var EN = document.documentElement.lang === 'en';
+      f.title = EN ? 'Preview' : 'Aperçu';
+      f.loading = 'lazy';
+      f.allow = 'fullscreen';
+      cadre.innerHTML = '';
+      cadre.appendChild(f);
+      cadre.classList.add('vivant');
+      if (!grand) return;
+      cadre.classList.add('plein');
+      var barre = document.createElement('div'); barre.className = 'barre';
+      var libelleDemo = cadre.dataset.titre || (EN ? 'Demo, fictitious data' : 'Démonstration, données fictives');
+      var titre = document.createElement('span'); titre.textContent = libelleDemo; barre.appendChild(titre);
+      f.title = libelleDemo; cadre.setAttribute('role', 'dialog'); cadre.setAttribute('aria-modal', 'true'); cadre.setAttribute('aria-label', libelleDemo);
+      var garde = function (e) { if (!cadre.contains(e.target)) x.focus(); };   // tant que la démonstration est ouverte, le focus ne sort pas du cadre
+      document.addEventListener('focusin', garde);
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'fermer'; x.textContent = EN ? 'Close' : 'Fermer';
+      barre.appendChild(x);
+      x.addEventListener('click', function () {
+        cadre.classList.remove('vivant', 'plein');
+        cadre.removeAttribute('role'); cadre.removeAttribute('aria-modal'); cadre.removeAttribute('aria-label');
+        document.removeEventListener('focusin', garde);
+        cadre.innerHTML = origine;
+        armer(cadre);
+        var relancer = cadre.querySelector('.lancer'); if (relancer) relancer.focus();   // le focus revient au bouton qui a ouvert la démonstration
+      });
+      cadre.insertBefore(barre, f);
+      x.focus();
+    });
+  }
+  document.querySelectorAll('.cadre').forEach(armer);
+  document.addEventListener('keydown', function (e) {
+    var x = e.key === 'Escape' && document.querySelector('.cadre.plein .fermer');
+    if (x) x.click();
+  });
+</script>
+<script>
+  (function () {
+    var blocs = document.querySelectorAll('.reveler');
+    if (!('IntersectionObserver' in window)) {
+      blocs.forEach(function (b) { b.classList.add('vu'); });
+      return;
+    }
+    var o = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('vu'); o.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    blocs.forEach(function (b) { o.observe(b); });
+  })();
+</script>
+<footer class="pied">
+  <p>Adresse : <code>https://nic01asfr.github.io/Widgets-Grist/lecteur/</code></p>
+</footer>
+<script src="https://nic01asfr.github.io/reseau.js" data-projet="widgets-grist" defer></script>
+</body>
+</html>

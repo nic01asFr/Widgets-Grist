@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr" data-pack="maison">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecteur .grist</title>
+@@inclure css/theme-document.css@@
+@@inclure css/theme-maison.css@@
+@@inclure css/lecteur.css@@
+</head>
+<body>
+
+<div id="hero">
+  <div>
+    <div class="titre-app"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin,#c83f49)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale,#3e5de7)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale,#3e5de7)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale,#3e5de7)" opacity=".55"/></svg><h1>Lecteur .grist</h1></div>
+    <p class="sub">Déposez un document Grist — les tables, vues et liens se lisent directement dans le navigateur, sans passer par une instance en ligne.</p>
+  </div>
+  <div id="dropzone" role="button" tabindex="0" aria-label="Choisir un fichier .grist ou le glisser ici">
+    <div class="icon">.grist</div>
+    <div class="main-label">Glissez un fichier ici</div>
+    <div class="hint">ou cliquez pour parcourir</div>
+    <input type="file" id="fileInput" accept=".grist">
+  </div>
+  <button id="tryExample">Essayer avec un exemple (suivi de projet TaskFlow)</button>
+  <div id="status" role="status"></div>
+</div>
+
+<div id="app">
+  <div id="sidebar">
+    <div id="docTitle" contenteditable="true" spellcheck="false" role="textbox" aria-label="Titre du document"></div>
+    <div id="navSection" role="navigation" aria-label="Pages du document">
+      <div class="nav-label">Pages</div>
+      <div id="viewList"></div>
+    </div>
+    <div id="sidebarFooter">
+      <div class="view-item" id="navData"><span class="kind">Brut</span><span>Données</span></div>
+      <div class="view-item" id="navWidgets" style="display:none"><span class="kind couverture"></span><span>Widgets</span></div>
+      <button class="btn action-fichier" id="saveGrist"><span>Enregistrer</span><span>.grist</span></button>
+      <button type="button" class="btn primary action-fichier" id="navAspect" style="display:none" aria-label="Créer mon app (fichier .html)" title="Créer mon app"><span>Créer</span><span>.html</span></button>
+      <input type="file" id="packInput" accept=".json,application/json" style="display:none">
+      
+    </div>
+  </div>
+  <div id="main">
+    <div id="mainHeader"><h1 id="mainTitle"></h1></div>
+    <div id="mainBody"></div>
+  </div>
+</div>
+
+<div id="avis" role="status"><span id="avisTexte"></span><button type="button" id="avisFermer">Fermer</button></div>
+
+<!-- sqljs:debut : généré par outils/embarquer_sqljs.py -->
+<script>
+@@inclure vendor/sql-asm.js@@
+</script>
+<!-- sqljs:fin -->
+<!-- embarqueur:debut : généré par outils/embarquer_embarqueur.py depuis outils/embarqueur-widgets.js (sha256 4bdbae2170633aca) -->
+<script>
+@@inclure js/embarqueur-widgets.js@@
+</script>
+<!-- embarqueur:fin -->
+<script>
+@@inclure js/exemple.js@@
+@@inclure js/donnees.js@@
+@@inclure js/widgets-origine.js@@
+@@inclure js/widgets-hote.js@@
+@@inclure js/widgets-api-locale.js@@
+@@inclure js/widgets-section.js@@
+@@inclure js/liens.js@@
+@@inclure js/widgets-copies.js@@
+@@inclure js/widgets-autonomes.js@@
+@@inclure js/regles-acces.js@@
+@@inclure js/pages.js@@
+@@inclure js/donnees-brutes.js@@
+@@inclure js/grille.js@@
+@@inclure js/graphiques-fiches-formulaires.js@@
+@@inclure js/confiance.js@@
+@@inclure js/enregistrement.js@@
+</script>
+
+@@fichier wasm@@
+@@fichier mjs@@
+@@fichier zip@@
+@@fichier lock@@
+@@fichier loader@@
+@@fichier gristcalc@@
+<script>
+@@inclure js/theme-document.js@@
+@@inclure js/moteur-formules.js@@
+@@inclure js/coque.js@@
+@@inclure js/enregistrement-app.js@@
+</script>
+<script id="dsClavier">
+@@inclure js/clavier.js@@
+</script>
+</body>
+</html>
